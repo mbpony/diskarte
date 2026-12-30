@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "savedAtDay": 1,
+  "clock": {
+    "day": 1,
+    "minutes": 450
+  },
+  "wallet": {
+    "cash": 500000,
+    "bank": 0
+  },
+  "needs": {
+    "hunger": 32,
+    "energy": 94,
+    "mood": 67
+  },
+  "inventory": [],
+  "documentsOwned": [],
+  "documentsPending": [],
+  "career": {
+    "skills": {
+      "educationTier": 1,
+      "communication": 0.65,
+      "technical": 0.6,
+      "intelligence": 0.5,
+      "experience": 0.2,
+      "reputation": 0.5
+    },
+    "currentJob": null,
+    "workedDays": [],
+    "educationProgress": 0
+  },
+  "overdue": [],
+  "prices": [
+    [
+      "item_pandesal",
+      1500
+    ],
+    [
+      "item_spanish_bread",
+      2000
+    ],
+    [
+      "item_ensaymada",
+      3500
+    ],
+    [
+      "item_lugaw",
+      4000
+    ],
+    [
+      "item_silog",
+      8500
+    ],
+    [
+      "item_extra_rice",
+      1500
+    ],
+    [
+      "item_coffee",
+      1200
+    ],
+    [
+      "item_water",
+      2000
+    ],
+    [
+      "item_load_50",
+      5000
+    ],
+    [
+      "item_market_fish",
+      3500
+    ],
+    [
+      "item_market_veg",
+      1800
+    ],
+    [
+      "item_market_fruit",
+      1500
+    ],
+    [
+      "item_cup_noodles",
+      2500
+    ],
+    [
+      "item_sardines",
+      2200
+    ],
+    [
+      "item_milo",
+      1800
+    ],
+    [
+      "item_haircut",
+      6000
+    ]
+  ],
+  "ledger": []
+}

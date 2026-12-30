@@ -129,6 +129,9 @@ export const useGameStore = create<GameState>()(() => ({
 
 export const FRAME_MS = 250;
 
+// §25.4: the clock pauses when the page is hidden and resumes at the prior speed.
+let preHideSpeed: 0 | 1 | 2 | 4 | null = null;
+
 function bump(): void {
   useGameStore.setState((s) => ({ frame: s.frame + 1 }));
 }
@@ -268,5 +271,20 @@ export const actions = {
   },
   clearToast(): void {
     useGameStore.setState({ toast: null });
+  },
+  pauseForHidden(): void {
+    const { clock } = useGameStore.getState();
+    const speed = clock.now().speed;
+    if (speed !== 0) preHideSpeed = speed;
+    clock.setSpeed(0);
+    bump();
+  },
+  resumeFromHidden(): void {
+    const { clock } = useGameStore.getState();
+    if (preHideSpeed !== null) {
+      clock.setSpeed(preHideSpeed);
+      preHideSpeed = null;
+      bump();
+    }
   },
 };

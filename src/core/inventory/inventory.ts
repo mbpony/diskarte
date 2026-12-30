@@ -9,7 +9,9 @@ export class Inventory {
   remove(itemId: string, qty = 1): Result<void> {
     const have = this.items.get(itemId) ?? 0;
     if (have < qty) return err(`Not enough ${itemId}`);
-    this.items.set(itemId, have - qty);
+    const remaining = have - qty;
+    if (remaining === 0) this.items.delete(itemId);
+    else this.items.set(itemId, remaining);
     return ok(undefined);
   }
   has(itemId: string, qty = 1): boolean { return (this.items.get(itemId) ?? 0) >= qty; }

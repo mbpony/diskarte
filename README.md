@@ -25,9 +25,13 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates: 105 automated tests including an **automated run of the Appendix D
-playtest script** (create → breakfast → documents → apply → hired → shift → payday →
-save/reload). The human think-aloud sessions (5 players) remain a manual milestone task.
+Quality gates (GDD §25–§27): 126 automated tests including **property tests** (300
+seeded random sequences, money-conservation invariants), **save-migration fixtures**
+(`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
+(create → breakfast → documents → apply → hired → shift → payday → save/reload).
+Clock pauses when the tab is hidden (§25.4); layout scales to 360px (§25.14); perf
+baseline recorded in [`docs/BASELINE.md`](docs/BASELINE.md). The human think-aloud
+sessions (5 players) remain a manual M9 task.
 
 **M1 prototype — core loop playable:**
 

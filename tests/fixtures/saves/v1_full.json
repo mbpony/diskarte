@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "savedAtDay": 3,
+  "clock": {
+    "day": 3,
+    "minutes": 930
+  },
+  "wallet": {
+    "cash": 428500,
+    "bank": 0
+  },
+  "needs": {
+    "hunger": 0,
+    "energy": 0,
+    "mood": 0
+  },
+  "inventory": [],
+  "documentsOwned": [
+    "doc_barangay_clearance",
+    "doc_resume"
+  ],
+  "documentsPending": [],
+  "career": {
+    "skills": {
+      "educationTier": 1,
+      "communication": 0.75,
+      "technical": 0.6,
+      "intelligence": 0.55,
+      "experience": 0.112,
+      "reputation": 0.506
+    },
+    "currentJob": {
+      "jobId": "job_retail_assistant",
+      "startedDay": 1,
+      "promoted": false
+    },
+    "workedDays": [
+      1
+    ],
+    "educationProgress": 0
+  },
+  "overdue": [],
+  "prices": [
+    [
+      "item_pandesal",
+      1500
+    ],
+    [
+      "item_spanish_bread",
+      2000
+    ],
+    [
+      "item_ensaymada",
+      3500
+    ],
+    [
+      "item_lugaw",
+      4000
+    ],
+    [
+      "item_silog",
+      8500
+    ],
+    [
+      "item_extra_rice",
+      1500
+    ],
+    [
+      "item_coffee",
+      1200
+    ],
+    [
+      "item_water",
+      2000
+    ],
+    [
+      "item_load_50",
+      5000
+    ],
+    [
+      "item_market_fish",
+      3500
+    ],
+    [
+      "item_market_veg",
+      1800
+    ],
+    [
+      "item_market_fruit",
+      1500
+    ],
+    [
+      "item_cup_noodles",
+      2500
+    ],
+    [
+      "item_sardines",
+      2200
+    ],
+    [
+      "item_milo",
+      1800
+    ],
+    [
+      "item_haircut",
+      6000
+    ]
+  ],
+  "events": {
+    "active": [
+      {
+        "id": "evt_bagyo",
+        "startedDay": 3,
+        "durationDays": 2
+      }
+    ],
+    "lastRolledDay": 3
+  },
+  "favors": [
+    [
+      "fav_rosa_load",
+      {
+        "status": "active",
+        "readyDay": 0
+      }
+    ]
+  ],
+  "ledger": [
+    {
+      "id": "led_1",
+      "ts": 1798671147020,
+      "kind": "purchase",
+      "amount": 1500,
+      "balanceAfter": 448500,
+      "reason": "Bought Pandesal"
+    },
+    {
+      "id": "led_2",
+      "ts": 1798671147020,
+      "kind": "purchase",
+      "amount": 15000,
+      "balanceAfter": 433500,
+      "reason": "Secured Barangay Clearance"
+    },
+    {
+      "id": "led_3",
+      "ts": 1798671147020,
+      "kind": "purchase",
+      "amount": 5000,
+      "balanceAfter": 428500,
+      "reason": "Secured Resume (printed)"
+    }
+  ]
+}

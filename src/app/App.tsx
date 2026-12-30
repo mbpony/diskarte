@@ -17,7 +17,16 @@ export function App(): JSX.Element {
   useEffect(() => {
     if (phase !== 'playing') return;
     const t = setInterval(actions.tickFrame, FRAME_MS);
-    return () => clearInterval(t);
+    // §25.4: pause the clock while the tab is hidden.
+    const onVisibility = (): void => {
+      if (document.hidden) actions.pauseForHidden();
+      else actions.resumeFromHidden();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [phase]);
 
   if (phase === 'title') return <TitleScreen />;
@@ -41,9 +50,11 @@ function GameLayout(): JSX.Element {
         </div>
         <TopBar />
       </header>
-      <main className="flex flex-1 gap-4">
-        <GameCanvas />
-        <aside className="flex w-72 flex-col gap-4">
+      <main className="flex flex-1 flex-col gap-4 lg:flex-row">
+        <div className="min-w-0 flex-1">
+          <GameCanvas />
+        </div>
+        <aside className="flex w-full flex-col gap-4 lg:w-72">
           <InventoryPanel />
           <LedgerPanel ledger={useGameStore((s) => s.ledger)} />
           <SavePanel />

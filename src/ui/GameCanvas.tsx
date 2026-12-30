@@ -15,6 +15,8 @@ export function GameCanvas(): JSX.Element {
       width: GAME_WIDTH,
       height: GAME_HEIGHT,
       backgroundColor: '#1e2a26',
+      // §25.14: playable down to a 360px viewport — FIT scales the canvas.
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       physics: { default: 'arcade', arcade: { debug: false } },
       scene: [BarangayScene],
     });
@@ -27,7 +29,7 @@ export function GameCanvas(): JSX.Element {
   return (
     <div
       ref={host}
-      className="overflow-hidden rounded-lg border border-white/10"
+      className="mx-auto aspect-[8/5] w-full max-w-[1024px] overflow-hidden rounded-lg border border-white/10"
       role="application"
       aria-label="Diskarte barangay map"
     />
