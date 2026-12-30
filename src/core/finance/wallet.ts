@@ -5,6 +5,7 @@ export interface WalletState { cash: Centavos; bank: Centavos; }
 export class Wallet {
   private state: WalletState = { cash: toCentavos(500000), bank: toCentavos(0) };
   balance(): WalletState { return { ...this.state }; }
+  restore(state: WalletState): void { this.state = { ...state }; }
   total(): Centavos { return toCentavos(this.state.cash + this.state.bank); }
   canAfford(amount: Centavos): boolean { return this.total() >= amount; }
   debit(amount: Centavos, from: 'cash' | 'bank' = 'cash'): Result<void> {

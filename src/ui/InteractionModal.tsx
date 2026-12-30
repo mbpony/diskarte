@@ -1,6 +1,6 @@
 import { actions, useGameStore } from '../state/store';
 import { catalogForPoi } from '../core/economy/shop';
-import { EDUCATION_LABELS } from '../core/career/career';
+import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
 import { formatPesoShort, toCentavos } from '../types/money';
 
 const KIND_CHIP: Record<string, string> = {
@@ -13,15 +13,26 @@ const KIND_CHIP: Record<string, string> = {
 
 export function InteractionModal(): JSX.Element | null {
   const activePoiId = useGameStore((s) => s.activePoiId);
-  const { data, career, documents, priceEngine, sim } = useGameStore.getState();
+  const { data, career, documents, priceEngine, sim, scheduler, clock } = useGameStore.getState();
   if (!activePoiId) return null;
   const poi = data.pois.find((p) => p.id === activePoiId);
   if (!poi) return null;
 
   const catalog = catalogForPoi(poi, data.items);
   const docsHere = data.documents.filter((d) => d.sourcePoiId === poi.id);
+  const trainingHere = data.training.filter((t) => t.poiId === poi.id);
   const currentJob = sim.currentJobData();
   const canWorkHere = currentJob !== null && currentJob.locationId === poi.id;
+  const promotionEligible = sim.promotionEligible();
+
+  // Who's on shift here right now, and what do they say?
+  const now = clock.now();
+  const hour = Math.floor(now.minutes / 60);
+  const npcIds = scheduler.atPoi(poi.id, hour);
+  const speaker = npcIds.length > 0 ? data.npcs.find((n) => n.id === npcIds[0]) : undefined;
+  const dialogueLine = speaker
+    ? speaker.dialogue[(now.day + hour) % speaker.dialogue.length]
+    : null;
 
   return (
     <div
@@ -53,6 +64,15 @@ export function InteractionModal(): JSX.Element | null {
           </button>
         </header>
 
+        {speaker && dialogueLine && (
+          <blockquote className="mb-3 rounded-lg bg-black/25 p-3 text-sm italic text-white/80">
+            “{dialogueLine}”
+            <span className="mt-1 block text-[11px] not-italic text-white/40">
+              — {speaker.name}, {speaker.role}
+            </span>
+          </blockquote>
+        )}
+
         {canWorkHere && currentJob && (
           <Section title={`Your job — ${currentJob.title}`}>
             <div className="flex items-center justify-between gap-2 text-xs">
@@ -61,10 +81,41 @@ export function InteractionModal(): JSX.Element | null {
               </span>
               <ActionButton label="Work shift" onClick={() => actions.run((s) => s.workShift(poi.id))} />
             </div>
+            {promotionEligible && currentJob.promotion && (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded border border-amber-400/30 bg-amber-400/10 p-2 text-xs">
+                <span>
+                  <strong className="text-amber-200">Promotion available:</strong> {currentJob.promotion.title}
+                  {' · '}
+                  {formatPesoShort(toCentavos(currentJob.promotion.payCentavosPerDay ?? Math.round((currentJob.promotion.payCentavosPerMonth ?? 0) / 22)))}/day
+                </span>
+                <ActionButton label="Accept" onClick={() => actions.run((s) => s.acceptPromotion())} />
+              </div>
+            )}
           </Section>
         )}
 
         {poi.kind === 'job_board' && <JobBoard />}
+
+        {trainingHere.length > 0 && (
+          <Section
+            title={`Training · education: ${EDUCATION_LABELS[career.skills.educationTier]} (${career.educationProgress}/${EDUCATION_SESSIONS_NEEDED} to next tier)`}
+          >
+            <ul className="space-y-1.5">
+              {trainingHere.map((t) => (
+                <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
+                  <span>
+                    {t.name}
+                    <span className="ml-2 text-xs text-white/50">
+                      {formatPesoShort(toCentavos(t.costCentavos))} · ~{t.durationMinutes} min
+                      {t.skill ? ` · +${Math.round(t.skillGain * 100)}% ${t.skill}` : ' · toward next tier'}
+                    </span>
+                  </span>
+                  <ActionButton label="Train" onClick={() => actions.run((s) => s.train(t.id, poi.id))} />
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
         {catalog.length > 0 && (
           <Section title="For sale">
@@ -119,7 +170,7 @@ export function InteractionModal(): JSX.Element | null {
         {poi.kind === 'home' && (
           <Section title="Rest">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">Sleep until 6:00 AM. Restores energy, bills get settled at midnight.</span>
+              <span className="text-white/70">Sleep until 6:00 AM. Restores energy, autosaves, bills get settled at midnight.</span>
               <ActionButton label="Sleep" onClick={() => actions.run((s) => s.sleep())} />
             </div>
           </Section>
@@ -131,7 +182,9 @@ export function InteractionModal(): JSX.Element | null {
           </p>
         )}
 
-        {catalog.length === 0 && docsHere.length === 0 && poi.kind !== 'job_board' && poi.kind !== 'home' && poi.kind !== 'travel' && (
+        {catalog.length === 0 && docsHere.length === 0 && trainingHere.length === 0
+          && poi.kind !== 'job_board' && poi.kind !== 'home' && poi.kind !== 'travel'
+          && !canWorkHere && (
           <p className="rounded bg-white/5 p-3 text-xs text-white/50">Nothing to do here yet.</p>
         )}
 

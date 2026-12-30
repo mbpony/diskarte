@@ -14,7 +14,11 @@ export const jobSchema = z.object({
   payFrequency: z.string(), hoursPerDay: z.number().int().positive(),
   requires: z.object({ educationTier: z.number().int(), documents: z.array(z.string()) }),
   skillMatch: z.string(), trainingDays: z.number().int().nonnegative(),
-  promotion: z.object({ title: z.string() }).passthrough(),
+  promotion: z.object({
+    title: z.string(),
+    payCentavosPerDay: z.number().int().nonnegative().optional(),
+    payCentavosPerMonth: z.number().int().nonnegative().optional(),
+  }),
 });
 export const documentSchema = z.object({
   id: z.string(), name: z.string(), sourcePoiId: z.string(),
@@ -37,4 +41,14 @@ export const expenseSchema = z.object({
   amountCentavos: z.number().int().positive(),
   cadence: z.enum(['weekly']),
   chargeDayMod: z.number().int().positive(),
+});
+export const trainingSchema = z.object({
+  id: z.string(), name: z.string(),
+  skill: z.enum(['communication', 'technical', 'intelligence']).nullable(),
+  skillGain: z.number().min(0).max(1),
+  costCentavos: z.number().int().nonnegative(),
+  durationMinutes: z.number().int().positive(),
+  energyCost: z.number().int().nonnegative(),
+  grantsEducationProgress: z.boolean(),
+  poiId: z.string(),
 });

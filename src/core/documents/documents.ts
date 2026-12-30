@@ -12,6 +12,10 @@ export class DocumentsService {
   canAcquire(id: string): boolean { return !this.isOwned(id) && !this.isPending(id); }
   ownedList(): string[] { return [...this.owned]; }
   pendingList(): PendingDocument[] { return [...this.pending]; }
+  restore(owned: string[], pending: PendingDocument[]): void {
+    this.owned = new Set(owned);
+    this.pending = pending.map((p) => ({ ...p }));
+  }
 
   acquire(id: string, day: number, waitDays: number): Result<void> {
     if (!this.canAcquire(id)) return err('Already owned or in progress');

@@ -1,0 +1,36 @@
+import { actions, useGameStore } from '../state/store';
+import { storageMode } from '../persistence/save';
+
+export function SavePanel(): JSX.Element {
+  const clock = useGameStore((s) => s.clock);
+  return (
+    <section className="rounded-lg bg-white/5 p-3" aria-label="Save and load">
+      <h2 className="mb-2 text-sm font-semibold">Save</h2>
+      <p className="mb-2 text-[11px] text-white/50">
+        Autosaves when you sleep · storage: {storageMode() === 'localStorage' ? 'browser' : 'session'}
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          className="rounded bg-white/10 px-2 py-1 text-xs hover:bg-white/20"
+          onClick={() => actions.saveNow()}
+        >
+          Save now
+        </button>
+        <button
+          className="rounded bg-white/10 px-2 py-1 text-xs hover:bg-white/20"
+          onClick={() => actions.loadAutosave()}
+        >
+          Load
+        </button>
+        <button
+          className="rounded bg-rose-500/30 px-2 py-1 text-xs text-rose-100 hover:bg-rose-500/50"
+          onClick={() => actions.newGame()}
+          title="Discards the current save and starts over"
+        >
+          New game
+        </button>
+      </div>
+      <p className="mt-2 text-[10px] text-white/30">{clock.format()}</p>
+    </section>
+  );
+}

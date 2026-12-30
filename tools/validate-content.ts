@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ZodTypeAny } from 'zod';
 import {
-  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema,
 } from '../src/data/schemas';
 
 const checks: [string, ZodTypeAny][] = [
@@ -12,6 +12,7 @@ const checks: [string, ZodTypeAny][] = [
   ['npcs.json', npcSchema],
   ['pois.json', poiSchema],
   ['expenses.json', expenseSchema],
+  ['training.json', trainingSchema],
 ];
 
 let failed = false;

@@ -15,6 +15,10 @@ A single-player Filipino life & economic simulation set in a fictional, parallel
 - Work shifts (7 AM–6 PM), daily wages at midnight, semi-monthly paydays on the 15th/30th
 - Rent and utilities every week — miss them and they go overdue
 - Needs (hunger/energy/mood) decay in real time; sleep at home until 6 AM
+- Talk to NPCs (Aling Rosa, Kuya Ben, Ate Liza, Dr. Cruz, Mang Domeng) at their POIs
+- Train skills at the Employment Center; 3 equivalency sessions raise your education tier
+- Get promoted after 10 worked days (new title, higher pay)
+- Save/load with autosave on sleep, versioned save schema (v1), storage fallback
 - Live ledger records every centavo
 
 Full design lives in [`docs/GDD.md`](docs/GDD.md).

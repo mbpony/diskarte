@@ -12,6 +12,10 @@ export class PriceEngine {
     if (!p) throw new Error(`Unknown item: ${itemId}`);
     return p;
   }
+  snapshot(): [string, number][] { return [...this.prices.entries()].map(([id, c]) => [id, c]); }
+  restore(pairs: [string, number][]): void {
+    this.prices = new Map(pairs.map(([id, n]) => [id, toCentavos(n)]));
+  }
   applyWeeklyDrift(): void {
     for (const [id, price] of this.prices) {
       const drift = (this.rng.next() - 0.5) * 0.16; // ±8%

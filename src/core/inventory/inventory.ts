@@ -14,4 +14,6 @@ export class Inventory {
   }
   has(itemId: string, qty = 1): boolean { return (this.items.get(itemId) ?? 0) >= qty; }
   count(itemId: string): number { return this.items.get(itemId) ?? 0; }
+  snapshot(): [string, number][] { return [...this.items.entries()]; }
+  restore(pairs: [string, number][]): void { this.items = new Map(pairs); }
 }

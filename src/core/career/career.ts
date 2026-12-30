@@ -7,9 +7,27 @@ export interface PlayerSkills {
   reputation: number; // 0..1
 }
 
-export interface JobAssignment { jobId: string; startedDay: number; }
+export type TrainableSkill = 'communication' | 'technical' | 'intelligence';
+
+export interface JobAssignment {
+  jobId: string;
+  startedDay: number;
+  promoted?: boolean;
+}
 
 export const EDUCATION_LABELS = ['None', 'High School', 'Vocational', 'College'] as const;
+export const PROMOTION_AFTER_DAYS = 10;
+export const EDUCATION_SESSIONS_NEEDED = 3;
+export const MAX_EDUCATION_TIER = 3;
+
+export interface CareerSaveState {
+  skills: PlayerSkills;
+  currentJob: JobAssignment | null;
+  workedDays: number[];
+  educationProgress: number;
+}
+
+export interface TrainResult { tierUp: boolean; educationProgress: number; }
 
 export class CareerService {
   readonly skills: PlayerSkills = {
@@ -22,10 +40,16 @@ export class CareerService {
   };
   private current: JobAssignment | null = null;
   private workedDays = new Set<number>();
+  private eduProgress = 0;
 
   currentJob(): JobAssignment | null { return this.current; }
   assignJob(jobId: string, day: number): void { this.current = { jobId, startedDay: day }; }
+  markPromoted(): void {
+    if (this.current) this.current = { ...this.current, promoted: true };
+  }
   resign(): void { this.current = null; }
+
+  get educationProgress(): number { return this.eduProgress; }
 
   markWorked(day: number): void { this.workedDays.add(day); }
   hasWorked(day: number): boolean { return this.workedDays.has(day); }
@@ -34,8 +58,26 @@ export class CareerService {
     for (let d = fromDay; d <= toDay; d++) if (this.workedDays.has(d)) n++;
     return n;
   }
+  allWorkedDays(): number[] { return [...this.workedDays]; }
   clearWorkedDays(fromDay: number, toDay: number): void {
     for (let d = fromDay; d <= toDay; d++) this.workedDays.delete(d);
+  }
+
+  // Training raises a skill (capped at 1.0); equivalency sessions build toward the next tier.
+  train(skill: TrainableSkill | null, gain: number, education: boolean): TrainResult {
+    if (skill) {
+      this.skills[skill] = Math.min(1, this.skills[skill] + gain);
+    }
+    let tierUp = false;
+    if (education) {
+      this.eduProgress += 1;
+      if (this.eduProgress >= EDUCATION_SESSIONS_NEEDED && this.skills.educationTier < MAX_EDUCATION_TIER) {
+        this.skills.educationTier += 1;
+        this.eduProgress = 0;
+        tierUp = true;
+      }
+    }
+    return { tierUp, educationProgress: this.eduProgress };
   }
 
   skillByName(name: string): number {
@@ -45,5 +87,12 @@ export class CareerService {
       case 'intelligence': return this.skills.intelligence;
       default: return 0;
     }
+  }
+
+  restoreState(state: CareerSaveState): void {
+    Object.assign(this.skills, state.skills);
+    this.current = state.currentJob ? { ...state.currentJob } : null;
+    this.workedDays = new Set(state.workedDays);
+    this.eduProgress = state.educationProgress;
   }
 }

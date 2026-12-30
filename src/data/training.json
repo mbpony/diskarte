@@ -1,0 +1,22 @@
+[
+  {
+    "id": "train_communication", "name": "Communication seminar", "skill": "communication",
+    "skillGain": 0.1, "costCentavos": 5000, "durationMinutes": 120, "energyCost": 15,
+    "grantsEducationProgress": false, "poiId": "poi_employment_center"
+  },
+  {
+    "id": "train_technical", "name": "Technical course", "skill": "technical",
+    "skillGain": 0.1, "costCentavos": 7500, "durationMinutes": 180, "energyCost": 20,
+    "grantsEducationProgress": false, "poiId": "poi_employment_center"
+  },
+  {
+    "id": "train_intelligence", "name": "Review sessions", "skill": "intelligence",
+    "skillGain": 0.1, "costCentavos": 7500, "durationMinutes": 180, "energyCost": 20,
+    "grantsEducationProgress": false, "poiId": "poi_employment_center"
+  },
+  {
+    "id": "train_equivalency", "name": "Equivalency program", "skill": null,
+    "skillGain": 0, "costCentavos": 20000, "durationMinutes": 240, "energyCost": 25,
+    "grantsEducationProgress": true, "poiId": "poi_employment_center"
+  }
+]

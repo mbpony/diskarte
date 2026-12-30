@@ -3,6 +3,7 @@ import { GameCanvas } from '../ui/GameCanvas';
 import { TopBar } from '../ui/TopBar';
 import { InventoryPanel } from '../ui/InventoryPanel';
 import { LedgerPanel } from '../ui/LedgerPanel';
+import { SavePanel } from '../ui/SavePanel';
 import { InteractionModal } from '../ui/InteractionModal';
 import { Toast } from '../ui/Toast';
 import { FRAME_MS, actions, useGameStore } from '../state/store';
@@ -31,6 +32,7 @@ export function App(): JSX.Element {
         <aside className="flex w-72 flex-col gap-4">
           <InventoryPanel />
           <LedgerPanel ledger={useGameStore((s) => s.ledger)} />
+          <SavePanel />
         </aside>
       </main>
       <InteractionModal />

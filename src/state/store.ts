@@ -9,19 +9,23 @@ import { CareerService } from '../core/career/career';
 import { DocumentsService } from '../core/documents/documents';
 import { ExpenseService } from '../core/economy/expenses';
 import { PriceEngine } from '../core/economy/priceEngine';
+import { Scheduler, type NpcSchedule } from '../core/npc/scheduler';
 import { Simulation, type JobOutcome } from '../core/simulation';
 import type { Result } from '../types/result';
+import { loadGame, saveGame, clearSave } from '../persistence/save';
+import type { SaveDataV1 } from '../persistence/saveSchema';
 import itemsJson from '../data/items.json';
 import jobsJson from '../data/jobs.json';
 import documentsJson from '../data/documents.json';
 import npcsJson from '../data/npcs.json';
 import poisJson from '../data/pois.json';
 import expensesJson from '../data/expenses.json';
+import trainingJson from '../data/training.json';
 import {
-  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema,
 } from '../data/schemas';
 import type {
-  ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData,
+  ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData,
 } from '../data/types';
 
 const items: ItemData[] = itemSchema.array().parse(itemsJson);
@@ -30,8 +34,13 @@ const documentDefs: DocumentData[] = documentSchema.array().parse(documentsJson)
 const npcs: NpcData[] = npcSchema.array().parse(npcsJson);
 const pois: PoiData[] = poiSchema.array().parse(poisJson);
 const expenseDefs: ExpenseData[] = expenseSchema.array().parse(expensesJson);
+const trainingDefs: TrainingData[] = trainingSchema.array().parse(trainingJson);
 
-function createGame() {
+const schedules: NpcSchedule[] = npcs.map((n) => ({
+  npcId: n.id, role: n.role, startHour: n.startHour, endHour: n.endHour, poiId: n.poiId,
+}));
+
+function createGame(save?: SaveDataV1) {
   const clock = new Clock();
   const wallet = new Wallet();
   const ledger = new Ledger();
@@ -42,11 +51,13 @@ function createGame() {
   const career = new CareerService();
   const priceEngine = new PriceEngine(1337);
   const expenses = new ExpenseService(expenseDefs);
+  const scheduler = new Scheduler(schedules);
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
-    expenses, priceEngine, items, documentDefs, jobs, expenseDefs, pois,
+    expenses, priceEngine, items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
-  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine };
+  if (save) sim.applySave(save);
+  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler };
 }
 
 export interface GameState {
@@ -64,30 +75,37 @@ export interface GameState {
   career: CareerService;
   expenses: ExpenseService;
   priceEngine: PriceEngine;
+  scheduler: Scheduler;
   data: {
-    items: ItemData[]; jobs: JobData[]; documents: DocumentData[];
-    npcs: NpcData[]; pois: PoiData[]; expenses: ExpenseData[];
+    items: ItemData[]; jobs: JobData[]; documents: DocumentData[]; npcs: NpcData[];
+    pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
   };
 }
 
-const game = createGame();
+// Boot: restore the autosave if one exists, otherwise start fresh.
+const bootSave = loadGame();
+const game = createGame(bootSave ?? undefined);
 
 export const useGameStore = create<GameState>()(() => ({
   frame: 0,
   activePoiId: null,
-  toast: null,
+  toast: bootSave ? `Welcome back — Day ${bootSave.savedAtDay}.` : null,
   lastOutcome: null,
   ...game,
-  data: { items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs },
+  data: { items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs, training: trainingDefs },
 }));
 
 export const FRAME_MS = 250;
+
+function bump(): void {
+  useGameStore.setState((s) => ({ frame: s.frame + 1 }));
+}
 
 export const actions = {
   tickFrame(): void {
     const { sim } = useGameStore.getState();
     sim.tick(FRAME_MS);
-    useGameStore.setState((s) => ({ frame: s.frame + 1 }));
+    bump();
   },
   openPoi(id: string): void {
     useGameStore.setState({ activePoiId: id, lastOutcome: null });
@@ -95,11 +113,13 @@ export const actions = {
   closePoi(): void {
     useGameStore.setState({ activePoiId: null, lastOutcome: null });
   },
+  // Runs a simulation action; Result<string> success values become toasts.
   run(fn: (sim: Simulation) => Result<unknown>): boolean {
     const { sim } = useGameStore.getState();
     const result = fn(sim);
     if (!result.ok) useGameStore.setState({ toast: result.error });
-    useGameStore.setState((s) => ({ frame: s.frame + 1 }));
+    else if (typeof result.value === 'string') useGameStore.setState({ toast: result.value });
+    bump();
     return result.ok;
   },
   applyToJob(jobId: string): void {
@@ -113,12 +133,38 @@ export const actions = {
     } else {
       useGameStore.setState({ toast: result.error });
     }
-    useGameStore.setState((s) => ({ frame: s.frame + 1 }));
+    bump();
   },
   setSpeed(speed: 0 | 1 | 2 | 4): void {
     const { clock } = useGameStore.getState();
     clock.setSpeed(speed);
-    useGameStore.setState((s) => ({ frame: s.frame + 1 }));
+    bump();
+  },
+  saveNow(): void {
+    const { sim } = useGameStore.getState();
+    const data = sim.exportSave();
+    const saved = saveGame(data);
+    useGameStore.setState({
+      toast: saved ? `Saved — Day ${data.savedAtDay}.` : 'Saving unavailable in this environment.',
+    });
+    bump();
+  },
+  loadAutosave(): void {
+    const data = loadGame();
+    if (!data) {
+      useGameStore.setState({ toast: 'No save found.' });
+      bump();
+      return;
+    }
+    const fresh = createGame(data);
+    useGameStore.setState({ ...fresh, toast: `Loaded Day ${data.savedAtDay}.`, activePoiId: null, lastOutcome: null });
+    bump();
+  },
+  newGame(): void {
+    clearSave();
+    const fresh = createGame();
+    useGameStore.setState({ ...fresh, toast: 'New game started — ₱5,000 in your pocket.', activePoiId: null, lastOutcome: null });
+    bump();
   },
   clearToast(): void {
     useGameStore.setState({ toast: null });

@@ -33,4 +33,10 @@ export class ExpenseService {
   clearOverdue(expenseId: string): void { this.overdue.delete(expenseId); }
   overdueCount(): number { return this.overdue.size; }
   overdueExpenseIds(): string[] { return [...this.overdue.keys()]; }
+  overdueSnapshot(): [string, { amount: Centavos; dayDue: number }][] {
+    return [...this.overdue.entries()].map(([id, o]) => [id, { ...o }]);
+  }
+  restoreOverdue(entries: [string, { amount: Centavos; dayDue: number }][]): void {
+    this.overdue = new Map(entries);
+  }
 }

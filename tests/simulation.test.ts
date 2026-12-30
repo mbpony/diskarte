@@ -11,13 +11,14 @@ import { DocumentsService } from '../src/core/documents/documents';
 import { ExpenseService } from '../src/core/economy/expenses';
 import { PriceEngine } from '../src/core/economy/priceEngine';
 import {
-  itemSchema, jobSchema, documentSchema, poiSchema, expenseSchema,
+  itemSchema, jobSchema, documentSchema, poiSchema, expenseSchema, trainingSchema,
 } from '../src/data/schemas';
 import itemsJson from '../src/data/items.json';
 import jobsJson from '../src/data/jobs.json';
 import documentsJson from '../src/data/documents.json';
 import poisJson from '../src/data/pois.json';
 import expensesJson from '../src/data/expenses.json';
+import trainingJson from '../src/data/training.json';
 import { toCentavos } from '../src/types/money';
 
 const items = itemSchema.array().parse(itemsJson);
@@ -25,6 +26,7 @@ const jobs = jobSchema.array().parse(jobsJson);
 const documentDefs = documentSchema.array().parse(documentsJson);
 const pois = poiSchema.array().parse(poisJson);
 const expenseDefs = expenseSchema.array().parse(expensesJson);
+const trainingDefs = trainingSchema.array().parse(trainingJson);
 
 function makeSim() {
   const clock = new Clock();
@@ -39,7 +41,7 @@ function makeSim() {
   const expenses = new ExpenseService(expenseDefs);
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
-    expenses, priceEngine, items, documentDefs, jobs, expenseDefs, pois,
+    expenses, priceEngine, items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   return { sim, clock, wallet, ledger, needs, inventory, documents, career };
 }

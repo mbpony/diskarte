@@ -15,4 +15,9 @@ export class Ledger {
     return filter?.kind ? this.entries.filter((e) => e.kind === filter.kind) : [...this.entries];
   }
   get size(): number { return this.entries.length; }
+  snapshot(limit = 30): LedgerEntry[] { return this.entries.slice(-limit); }
+  restore(entries: LedgerEntry[]): void {
+    this.entries = entries.map((e) => ({ ...e }));
+    this.seq = entries.length;
+  }
 }

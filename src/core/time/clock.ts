@@ -21,6 +21,7 @@ export class Clock {
   sleep(): Result<void> { return this.skip(8 * 60); }
   setSpeed(s: Speed): void { this.state = { ...this.state, speed: s }; }
   now(): ClockState { return { ...this.state }; }
+  restore(state: ClockState): void { this.state = { ...state, speed: 1 }; }
   format(): string {
     const h = Math.floor(this.state.minutes / 60);
     const m = Math.floor(this.state.minutes % 60);

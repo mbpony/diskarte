@@ -7,12 +7,14 @@ import type { TransactionService } from './finance/transaction';
 import type { Needs } from './needs/needs';
 import type { Inventory } from './inventory/inventory';
 import type { CareerService } from './career/career';
+import { PROMOTION_AFTER_DAYS } from './career/career';
 import { evaluateHiring } from './career/hiring';
 import { computePayDue } from './career/payroll';
 import type { DocumentsService } from './documents/documents';
 import type { ExpenseService } from './economy/expenses';
 import type { PriceEngine } from './economy/priceEngine';
-import type { ItemData, DocumentData, JobData, ExpenseData, PoiData } from '../data/types';
+import type { ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData } from '../data/types';
+import type { SaveDataV1 } from '../persistence/saveSchema';
 
 export const WORK_HOUR_START = 7;
 export const WORK_HOUR_END = 18;
@@ -33,6 +35,7 @@ export interface SimulationDeps {
   jobs: JobData[];
   expenseDefs: ExpenseData[];
   pois: PoiData[];
+  training: TrainingData[];
 }
 
 export interface JobOutcome { accepted: boolean; reason: string; breakdown: string; }
@@ -49,10 +52,6 @@ export class Simulation {
   // --- time -----------------------------------------------------------------
 
   tick(realMs: number): void {
-    this.advanceByTick(realMs);
-  }
-
-  private advanceByTick(realMs: number): void {
     const before = this.deps.clock.now();
     this.deps.clock.tick(realMs);
     this.afterTimeMoved(before);
@@ -64,12 +63,12 @@ export class Simulation {
     this.afterTimeMoved(before);
   }
 
-  sleep(): Result<void> {
+  sleep(): Result<string> {
     const now = this.deps.clock.now();
     const minutesTo6AM = 24 * 60 - Math.floor(now.minutes) + 6 * 60;
     this.advanceMinutes(minutesTo6AM);
     this.deps.needs.apply({ energy: 90, mood: 10 });
-    return ok(undefined);
+    return ok('Slept until 6:00 AM — a new day begins.');
   }
 
   private afterTimeMoved(before: ClockState): void {
@@ -81,24 +80,17 @@ export class Simulation {
       this.deps.needs.decay(1);
       this.pendingDecayMinutes -= 60;
     }
-    this.processDayBoundaries(before.day, after.day);
-  }
-
-  private processDayBoundaries(fromDay: number, toDay: number): void {
-    for (let d = fromDay + 1; d <= toDay; d++) this.endOfDay(d - 1);
+    for (let d = before.day + 1; d <= after.day; d++) this.endOfDay(d - 1);
   }
 
   private endOfDay(completedDay: number): void {
-    // payroll
-    const assignment = this.deps.career.currentJob();
-    if (assignment) {
-      const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
-      if (job) {
-        const credit = computePayDue(job, this.deps.career, completedDay);
-        if (credit) {
-          this.deps.tx.salary(credit.amount, credit.label);
-          this.deps.career.clearWorkedDays(credit.fromDay, credit.toDay);
-        }
+    // payroll (uses the promoted job data when a promotion is active)
+    const job = this.currentJobData();
+    if (job) {
+      const credit = computePayDue(job, this.deps.career, completedDay);
+      if (credit) {
+        this.deps.tx.salary(credit.amount, credit.label);
+        this.deps.career.clearWorkedDays(credit.fromDay, credit.toDay);
       }
     }
     // documents arriving overnight
@@ -115,7 +107,7 @@ export class Simulation {
 
   // --- shopping -------------------------------------------------------------
 
-  buyItem(itemId: string, poiId: string): Result<void> {
+  buyItem(itemId: string, poiId: string): Result<string> {
     const item = this.deps.items.find((i) => i.id === itemId);
     if (!item) return err(`Unknown item: ${itemId}`);
     const poi = this.deps.pois.find((p) => p.id === poiId);
@@ -128,10 +120,10 @@ export class Simulation {
     if (!paid.ok) return paid;
     this.deps.inventory.add(itemId, 1);
     this.advanceMinutes(item.durationMinutes);
-    return ok(undefined);
+    return ok(`Bought ${item.name} for ${Math.round(price / 100)} pesos.`);
   }
 
-  consumeItem(itemId: string): Result<void> {
+  consumeItem(itemId: string): Result<string> {
     const item = this.deps.items.find((i) => i.id === itemId);
     if (!item) return err(`Unknown item: ${itemId}`);
     const removed = this.deps.inventory.remove(itemId, 1);
@@ -139,7 +131,7 @@ export class Simulation {
     const e = item.effects;
     this.deps.needs.apply({ hunger: e.hunger, energy: e.energy, mood: e.mood });
     this.advanceMinutes(item.durationMinutes);
-    return ok(undefined);
+    return ok(`Used ${item.name}.`);
   }
 
   // --- documents ------------------------------------------------------------
@@ -148,7 +140,7 @@ export class Simulation {
     return this.deps.documentDefs.filter((d) => d.sourcePoiId === poiId);
   }
 
-  acquireDocument(docId: string): Result<void> {
+  acquireDocument(docId: string): Result<string> {
     const doc = this.deps.documentDefs.find((d) => d.id === docId);
     if (!doc) return err(`Unknown document: ${docId}`);
     if (!this.deps.documents.canAcquire(docId)) return err('Already owned or in progress');
@@ -156,7 +148,9 @@ export class Simulation {
     if (!paid.ok) return paid;
     this.deps.documents.acquire(docId, this.deps.clock.now().day, doc.waitDays);
     this.advanceMinutes(doc.durationMinutes);
-    return ok(undefined);
+    return ok(doc.waitDays > 0
+      ? `${doc.name} processing — pick it up on Day ${this.deps.clock.now().day + doc.waitDays}.`
+      : `${doc.name} secured.`);
   }
 
   // --- career ---------------------------------------------------------------
@@ -196,10 +190,10 @@ export class Simulation {
     return ok(outcome);
   }
 
-  workShift(atPoiId: string): Result<void> {
+  workShift(atPoiId: string): Result<string> {
     const assignment = this.deps.career.currentJob();
     if (!assignment) return err('You are not employed yet');
-    const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
+    const job = this.currentJobData();
     if (!job) return err('Job data missing');
     if (job.locationId !== atPoiId) return err('Go to your workplace first');
     if (this.deps.career.hasWorked(this.deps.clock.now().day)) return err('Already worked today');
@@ -211,16 +205,120 @@ export class Simulation {
     this.deps.career.markWorked(this.deps.clock.now().day);
     this.advanceMinutes(job.hoursPerDay * 60);
     this.deps.needs.apply({ energy: -25, mood: -5 });
-    return ok(undefined);
+    return ok('Shift complete.');
+  }
+
+  promotionEligible(): boolean {
+    const assignment = this.deps.career.currentJob();
+    if (!assignment || assignment.promoted) return false;
+    const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
+    if (!job?.promotion) return false;
+    const today = this.deps.clock.now().day;
+    return this.deps.career.workedDaysIn(assignment.startedDay, today) >= PROMOTION_AFTER_DAYS;
+  }
+
+  acceptPromotion(): Result<string> {
+    if (!this.promotionEligible()) return err('Promotion not available yet');
+    const assignment = this.deps.career.currentJob();
+    if (!assignment) return err('You are not employed');
+    const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
+    if (!job) return err('Job data missing');
+    this.deps.career.markPromoted();
+    return ok(`Promoted to ${job.promotion.title}!`);
+  }
+
+  // --- training ---------------------------------------------------------------
+
+  train(trainingId: string, atPoiId: string): Result<string> {
+    const def = this.deps.training.find((t) => t.id === trainingId);
+    if (!def) return err(`Unknown training: ${trainingId}`);
+    if (def.poiId !== atPoiId) return err('That course is not offered here');
+    const paid = this.deps.tx.purchase(toCentavos(def.costCentavos), `Trained: ${def.name}`);
+    if (!paid.ok) return paid;
+    const result = this.deps.career.train(def.skill, def.skillGain, def.grantsEducationProgress);
+    this.advanceMinutes(def.durationMinutes);
+    this.deps.needs.apply({ energy: -def.energyCost, mood: 5 });
+    return ok(result.tierUp
+      ? 'Education tier increased! New opportunities may open up.'
+      : def.grantsEducationProgress
+        ? `Equivalency progress ${result.educationProgress}/3.`
+        : 'Training complete. You feel more capable.');
+  }
+
+  // --- persistence ------------------------------------------------------------
+
+  exportSave(): SaveDataV1 {
+    const d = this.deps;
+    const clock = d.clock.now();
+    const assignment = d.career.currentJob();
+    return {
+      version: 1,
+      savedAtDay: clock.day,
+      clock: { day: clock.day, minutes: clock.minutes },
+      wallet: d.wallet.balance(),
+      needs: d.needs.get(),
+      inventory: d.inventory.snapshot(),
+      documentsOwned: d.documents.ownedList(),
+      documentsPending: d.documents.pendingList().map((p) => [p.documentId, p.readyDay]),
+      career: {
+        skills: { ...d.career.skills },
+        currentJob: assignment
+          ? { jobId: assignment.jobId, startedDay: assignment.startedDay, promoted: assignment.promoted ?? false }
+          : null,
+        workedDays: d.career.allWorkedDays(),
+        educationProgress: d.career.educationProgress,
+      },
+      overdue: d.expenses.overdueSnapshot(),
+      prices: d.priceEngine.snapshot(),
+      ledger: d.ledger.snapshot(30),
+    };
+  }
+
+  applySave(save: SaveDataV1): void {
+    const d = this.deps;
+    d.clock.restore({ day: save.clock.day, minutes: save.clock.minutes, speed: 1 });
+    // Re-brand money from the (untrusted) save file back into Centavos.
+    d.wallet.restore({
+      cash: toCentavos(save.wallet.cash),
+      bank: toCentavos(save.wallet.bank),
+    });
+    d.needs.restore(save.needs);
+    d.inventory.restore(save.inventory);
+    d.documents.restore(save.documentsOwned, save.documentsPending.map(([documentId, readyDay]) => ({ documentId, readyDay })));
+    d.career.restoreState({ ...save.career, currentJob: save.career.currentJob ? { ...save.career.currentJob } : null });
+    d.expenses.restoreOverdue(
+      save.overdue.map(([id, o]) => [id, { amount: toCentavos(o.amount), dayDue: o.dayDue }]),
+    );
+    d.priceEngine.restore(save.prices);
+    d.ledger.restore(
+      save.ledger.map((e) => ({
+        id: e.id,
+        ts: e.ts,
+        kind: e.kind,
+        amount: toCentavos(e.amount),
+        balanceAfter: toCentavos(e.balanceAfter),
+        reason: e.reason,
+        ...(e.refId !== undefined ? { refId: e.refId } : {}),
+      })),
+    );
   }
 
   // --- queries for HUD ------------------------------------------------------
 
   overdueCount(): number { return this.deps.expenses.overdueCount(); }
 
+  // Merges the promotion into the job data when one is active.
   currentJobData(): JobData | null {
     const assignment = this.deps.career.currentJob();
     if (!assignment) return null;
-    return this.deps.jobs.find((j) => j.id === assignment.jobId) ?? null;
+    const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
+    if (!job) return null;
+    if (!assignment.promoted) return job;
+    return {
+      ...job,
+      title: job.promotion.title,
+      payCentavosPerDay: job.promotion.payCentavosPerDay ?? job.payCentavosPerDay,
+      payCentavosPerMonth: job.promotion.payCentavosPerMonth ?? job.payCentavosPerMonth,
+    };
   }
 }
