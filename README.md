@@ -6,9 +6,22 @@ A single-player Filipino life & economic simulation set in a fictional, parallel
 
 ## Status
 
-**Title screen & character creation (GDD §4.1–4.2):** pick a name, a starting
-background (6 options with distinct cash, education, skills and obligations) and a
-difficulty (Easy ₱10,000 → Survival ₱500). Randomize button included.
+**M1 — San Isidro: COMPLETE (v0.1.0).** One barangay, one complete employment journey,
+plus the social and survival texture that makes it a life rather than a spreadsheet:
+
+- **Character creation (GDD §4.1–4.2):** 6 backgrounds, 4 difficulties, randomize button
+- **Employment journey (GDD §12.9):** job board → documents → transparent hiring odds →
+  shifts → payroll (daily wage / semi-monthly) → promotions
+- **Survival loop (GDD §9.6):** hunger/energy/mood, weekly rent + utilities with overdue
+  handling, price drift and event-driven price shocks
+- **Social slice (GDD §15.1):** favors for all 5 NPCs, recurring fiesta, NPC dialogue
+- **Progression (GDD §12.5):** training, education tiers, experience/reputation growth
+- **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
+- **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
+
+Quality gates: 105 automated tests including an **automated run of the Appendix D
+playtest script** (create → breakfast → documents → apply → hired → shift → payday →
+save/reload). The human think-aloud sessions (5 players) remain a manual milestone task.
 
 **M1 prototype — core loop playable:**
 
