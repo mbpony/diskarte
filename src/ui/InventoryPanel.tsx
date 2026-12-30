@@ -4,7 +4,7 @@ import { formatPesoShort } from '../types/money';
 export function InventoryPanel(): JSX.Element {
   const needs = useGameStore((s) => s.needs);
   const inventory = useGameStore((s) => s.inventory);
-  const priceEngine = useGameStore((s) => s.priceEngine);
+  const sim = useGameStore((s) => s.sim);
   const { items } = useGameStore((s) => s.data);
   const n = needs.get();
   const held = items.filter((i) => inventory.count(i.id) > 0);
@@ -28,7 +28,7 @@ export function InventoryPanel(): JSX.Element {
                 {item.name}
                 <span className="ml-1.5 text-white/60">×{inventory.count(item.id)}</span>
                 <span className="ml-1.5 text-white/30">
-                  {formatPesoShort(priceEngine.priceOf(item.id))}
+                  {formatPesoShort(sim.priceOf(item.id))}
                 </span>
               </span>
               <button

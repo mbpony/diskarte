@@ -18,6 +18,9 @@ A single-player Filipino life & economic simulation set in a fictional, parallel
 - Talk to NPCs (Aling Rosa, Kuya Ben, Ate Liza, Dr. Cruz, Mang Domeng) at their POIs
 - Train skills at the Employment Center; 3 equivalency sessions raise your education tier
 - Get promoted after 10 worked days (new title, higher pay)
+- Working shifts builds experience and reputation, improving future hiring odds
+- Barangay events (GDD §15): a recurring fiesta every 10 days, bagyo, brownouts,
+  supply delays, small windfalls and neighbor favors — prices react per category
 - Save/load with autosave on sleep, versioned save schema (v1), storage fallback
 - Live ledger records every centavo
 

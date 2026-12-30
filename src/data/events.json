@@ -1,0 +1,41 @@
+[
+  {
+    "id": "evt_fiesta", "name": "Fiesta sa barangay!", "kind": "festival",
+    "description": "The whole street smells like lechon. Food is cheaper and everyone's smiling.",
+    "weight": 0, "durationDays": 1, "recurring": true, "recurringEvery": 10,
+    "priceMultiplier": 0.8, "targetCategory": "food",
+    "cashDeltaCentavos": 0, "needs": { "mood": 12 }
+  },
+  {
+    "id": "evt_bagyo", "name": "Bagyo", "kind": "weather",
+    "description": "Heavy rain floods the street. Everything is harder to get today.",
+    "weight": 2, "durationDays": 2,
+    "priceMultiplier": 1.4, "targetCategory": "food",
+    "cashDeltaCentavos": 0, "needs": { "mood": -8, "energy": -5 }
+  },
+  {
+    "id": "evt_supply_delay", "name": "Biyahe delay", "kind": "economy",
+    "description": "The delivery jeep broke down. Drinks cost more until new stock arrives.",
+    "weight": 2, "durationDays": 2,
+    "priceMultiplier": 1.3, "targetCategory": "drink",
+    "cashDeltaCentavos": 0, "needs": {}
+  },
+  {
+    "id": "evt_nakahanap", "name": "Nakahanap ka ng pera!", "kind": "social",
+    "description": "₱20 in an old jacket pocket. Small wins count.",
+    "weight": 3, "durationDays": 0,
+    "priceMultiplier": 1, "cashDeltaCentavos": 2000, "needs": { "mood": 5 }
+  },
+  {
+    "id": "evt_tulong", "name": "Tulong sa kapitbahay", "kind": "social",
+    "description": "Aling Nena needs help with medicine. You chip in ₱50.",
+    "weight": 2, "durationDays": 0,
+    "priceMultiplier": 1, "cashDeltaCentavos": -5000, "needs": { "mood": 10 }
+  },
+  {
+    "id": "evt_brownout", "name": "Brownout", "kind": "weather",
+    "description": "Power's out for hours. Hot, bored, and your phone is dying.",
+    "weight": 2, "durationDays": 0,
+    "priceMultiplier": 1, "cashDeltaCentavos": 0, "needs": { "energy": -10, "mood": -5 }
+  }
+]

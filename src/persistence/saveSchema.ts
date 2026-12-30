@@ -36,6 +36,14 @@ export const saveDataSchema = z.object({
     z.tuple([z.string(), z.object({ amount: z.number().int().positive(), dayDue: z.number().int().positive() })]),
   ),
   prices: z.array(z.tuple([z.string(), z.number().int().positive()])),
+  events: z
+    .object({
+      active: z.array(
+        z.object({ id: z.string(), startedDay: z.number().int().positive(), durationDays: z.number().int().nonnegative() }),
+      ),
+      lastRolledDay: z.number().int().nonnegative(),
+    })
+    .optional(),
   ledger: z.array(
     z.object({
       id: z.string(),

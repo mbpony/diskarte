@@ -1,5 +1,5 @@
 import { ok, err, type Result } from '../../types/result';
-import type { Centavos } from '../../types/money';
+import { toCentavos, type Centavos } from '../../types/money';
 import { Wallet } from './wallet';
 import { Ledger } from './ledger';
 
@@ -17,6 +17,19 @@ export class TransactionService {
     const credit = this.wallet.credit(amount, 'bank');
     if (!credit.ok) return credit;
     this.ledger.record('salary', amount, this.wallet.total(), reason);
+    return ok(undefined);
+  }
+  // Event money: found cash credits the pocket; forced expenses debit cash only.
+  eventCash(amount: Centavos, reason: string): Result<void> {
+    if (amount >= 0) {
+      const credit = this.wallet.credit(amount, 'cash');
+      if (!credit.ok) return credit;
+      this.ledger.record('event', amount, this.wallet.total(), reason);
+      return ok(undefined);
+    }
+    const debit = this.wallet.debit(toCentavos(-amount), 'cash');
+    if (!debit.ok) return err(`Not enough cash for ${reason}`);
+    this.ledger.record('event', amount, this.wallet.total(), reason);
     return ok(undefined);
   }
 }

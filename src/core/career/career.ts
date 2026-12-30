@@ -52,6 +52,13 @@ export class CareerService {
   get educationProgress(): number { return this.eduProgress; }
 
   markWorked(day: number): void { this.workedDays.add(day); }
+
+  // Each completed shift builds experience and street credibility (GDD §12.7).
+  recordShift(): { experience: number; reputation: number } {
+    this.skills.experience = Math.min(1, this.skills.experience + 0.012);
+    this.skills.reputation = Math.min(1, this.skills.reputation + 0.006);
+    return { experience: this.skills.experience, reputation: this.skills.reputation };
+  }
   hasWorked(day: number): boolean { return this.workedDays.has(day); }
   workedDaysIn(fromDay: number, toDay: number): number {
     let n = 0;

@@ -10,6 +10,7 @@ import { DocumentsService } from '../core/documents/documents';
 import { ExpenseService } from '../core/economy/expenses';
 import { PriceEngine } from '../core/economy/priceEngine';
 import { Scheduler, type NpcSchedule } from '../core/npc/scheduler';
+import { EventEngine } from '../core/events/eventEngine';
 import { Simulation, type JobOutcome } from '../core/simulation';
 import type { Result } from '../types/result';
 import { loadGame, saveGame, clearSave } from '../persistence/save';
@@ -21,11 +22,12 @@ import npcsJson from '../data/npcs.json';
 import poisJson from '../data/pois.json';
 import expensesJson from '../data/expenses.json';
 import trainingJson from '../data/training.json';
+import eventsJson from '../data/events.json';
 import {
-  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema,
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
 } from '../data/schemas';
 import type {
-  ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData,
+  ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData, EventData,
 } from '../data/types';
 
 const items: ItemData[] = itemSchema.array().parse(itemsJson);
@@ -35,6 +37,7 @@ const npcs: NpcData[] = npcSchema.array().parse(npcsJson);
 const pois: PoiData[] = poiSchema.array().parse(poisJson);
 const expenseDefs: ExpenseData[] = expenseSchema.array().parse(expensesJson);
 const trainingDefs: TrainingData[] = trainingSchema.array().parse(trainingJson);
+const eventDefs: EventData[] = eventSchema.array().parse(eventsJson);
 
 const schedules: NpcSchedule[] = npcs.map((n) => ({
   npcId: n.id, role: n.role, startHour: n.startHour, endHour: n.endHour, poiId: n.poiId,
@@ -52,12 +55,13 @@ function createGame(save?: SaveDataV1) {
   const priceEngine = new PriceEngine(1337);
   const expenses = new ExpenseService(expenseDefs);
   const scheduler = new Scheduler(schedules);
+  const events = new EventEngine(20260, eventDefs);
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
-    expenses, priceEngine, items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
+    expenses, priceEngine, events, items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   if (save) sim.applySave(save);
-  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler };
+  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events };
 }
 
 export interface GameState {
@@ -76,6 +80,7 @@ export interface GameState {
   expenses: ExpenseService;
   priceEngine: PriceEngine;
   scheduler: Scheduler;
+  events: EventEngine;
   data: {
     items: ItemData[]; jobs: JobData[]; documents: DocumentData[]; npcs: NpcData[];
     pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
@@ -105,6 +110,8 @@ export const actions = {
   tickFrame(): void {
     const { sim } = useGameStore.getState();
     sim.tick(FRAME_MS);
+    const notice = sim.consumeNotice();
+    if (notice) useGameStore.setState({ toast: notice });
     bump();
   },
   openPoi(id: string): void {

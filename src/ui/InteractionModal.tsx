@@ -13,7 +13,7 @@ const KIND_CHIP: Record<string, string> = {
 
 export function InteractionModal(): JSX.Element | null {
   const activePoiId = useGameStore((s) => s.activePoiId);
-  const { data, career, documents, priceEngine, sim, scheduler, clock } = useGameStore.getState();
+  const { data, career, documents, sim, scheduler, clock } = useGameStore.getState();
   if (!activePoiId) return null;
   const poi = data.pois.find((p) => p.id === activePoiId);
   if (!poi) return null;
@@ -125,7 +125,7 @@ export function InteractionModal(): JSX.Element | null {
                   <span>
                     {item.name}
                     <span className="ml-2 text-xs text-white/50">
-                      {formatPesoShort(priceEngine.priceOf(item.id))}
+                      {formatPesoShort(sim.priceOf(item.id))}
                     </span>
                   </span>
                   <ActionButton

@@ -52,3 +52,20 @@ export const trainingSchema = z.object({
   grantsEducationProgress: z.boolean(),
   poiId: z.string(),
 });
+export const eventSchema = z.object({
+  id: z.string(), name: z.string(),
+  kind: z.enum(['festival', 'weather', 'economy', 'social']),
+  description: z.string(),
+  weight: z.number().min(0).max(10),
+  durationDays: z.number().int().min(0),
+  recurring: z.boolean().optional(),
+  recurringEvery: z.number().int().positive().optional(),
+  priceMultiplier: z.number().min(0.5).max(2),
+  targetCategory: z.string().optional(),
+  cashDeltaCentavos: z.number().int(),
+  needs: z.object({
+    hunger: z.number().optional(),
+    energy: z.number().optional(),
+    mood: z.number().optional(),
+  }),
+});

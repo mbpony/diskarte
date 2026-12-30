@@ -30,6 +30,15 @@ export function TopBar(): JSX.Element {
           ⚠ {overdue} overdue bill{overdue > 1 ? 's' : ''}
         </span>
       )}
+      {sim.activeEvents().map((e) => (
+        <span
+          key={e.id}
+          className="rounded bg-violet-500/25 px-2 py-0.5 text-xs font-semibold text-violet-200"
+          title={e.description}
+        >
+          {e.name}
+        </span>
+      ))}
       <div className="flex gap-1" role="group" aria-label="Game speed">
         {SPEEDS.map((s) => (
           <button

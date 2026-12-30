@@ -13,6 +13,7 @@ import { computePayDue } from './career/payroll';
 import type { DocumentsService } from './documents/documents';
 import type { ExpenseService } from './economy/expenses';
 import type { PriceEngine } from './economy/priceEngine';
+import type { EventEngine } from './events/eventEngine';
 import type { ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData } from '../data/types';
 import type { SaveDataV1 } from '../persistence/saveSchema';
 
@@ -30,6 +31,7 @@ export interface SimulationDeps {
   career: CareerService;
   expenses: ExpenseService;
   priceEngine: PriceEngine;
+  events: EventEngine;
   items: ItemData[];
   documentDefs: DocumentData[];
   jobs: JobData[];
@@ -44,6 +46,7 @@ export interface JobOutcome { accepted: boolean; reason: string; breakdown: stri
 // Domain services stay pure; every rule that touches several systems lives here.
 export class Simulation {
   private pendingDecayMinutes = 0;
+  private notice: string | null = null;
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
@@ -80,7 +83,39 @@ export class Simulation {
       this.deps.needs.decay(1);
       this.pendingDecayMinutes -= 60;
     }
-    for (let d = before.day + 1; d <= after.day; d++) this.endOfDay(d - 1);
+    for (let d = before.day + 1; d <= after.day; d++) {
+      this.endOfDay(d - 1);
+      this.startOfDay(d);
+    }
+  }
+
+  // Barangay texture: one roll per day — festival, weather, economy, or quiet.
+  private startOfDay(newDay: number): void {
+    const event = this.deps.events.rollForDay(newDay);
+    if (event) this.applyEvent(event);
+  }
+
+  private applyEvent(event: { name: string; description: string; needs: { hunger?: number | undefined; energy?: number | undefined; mood?: number | undefined }; cashDeltaCentavos: number }): void {
+    this.deps.needs.apply(event.needs);
+    if (event.cashDeltaCentavos !== 0) {
+      this.deps.tx.eventCash(toCentavos(event.cashDeltaCentavos), event.name);
+    }
+    this.notice = `${event.name} — ${event.description}`;
+  }
+
+  // Debug/tooling hook (GDD §19.6): force an event now, applying its full effects.
+  debugTriggerEvent(eventId: string): boolean {
+    const event = this.deps.events.force(eventId, this.deps.clock.now().day);
+    if (!event) return false;
+    this.applyEvent(event);
+    return true;
+  }
+
+  // One-shot notice for the UI (toast); null when nothing new happened.
+  consumeNotice(): string | null {
+    const n = this.notice;
+    this.notice = null;
+    return n;
   }
 
   private endOfDay(completedDay: number): void {
@@ -115,7 +150,7 @@ export class Simulation {
     if (!item.vendors.some((v) => poi.vendorIds.includes(v))) {
       return err(`${item.name} is not sold here`);
     }
-    const price: Centavos = this.deps.priceEngine.priceOf(itemId);
+    const price: Centavos = this.priceOf(itemId);
     const paid = this.deps.tx.purchase(price, `Bought ${item.name}`);
     if (!paid.ok) return paid;
     this.deps.inventory.add(itemId, 1);
@@ -203,6 +238,7 @@ export class Simulation {
     }
     if (this.deps.needs.get().energy < 15) return err('Too exhausted to work — sleep first');
     this.deps.career.markWorked(this.deps.clock.now().day);
+    this.deps.career.recordShift();
     this.advanceMinutes(job.hoursPerDay * 60);
     this.deps.needs.apply({ energy: -25, mood: -5 });
     return ok('Shift complete.');
@@ -270,6 +306,7 @@ export class Simulation {
       },
       overdue: d.expenses.overdueSnapshot(),
       prices: d.priceEngine.snapshot(),
+      events: d.events.snapshot(),
       ledger: d.ledger.snapshot(30),
     };
   }
@@ -289,6 +326,7 @@ export class Simulation {
     d.expenses.restoreOverdue(
       save.overdue.map(([id, o]) => [id, { amount: toCentavos(o.amount), dayDue: o.dayDue }]),
     );
+    if (save.events) d.events.restore({ active: save.events.active, lastRolledDay: save.events.lastRolledDay });
     d.priceEngine.restore(save.prices);
     d.ledger.restore(
       save.ledger.map((e) => ({
@@ -306,6 +344,19 @@ export class Simulation {
   // --- queries for HUD ------------------------------------------------------
 
   overdueCount(): number { return this.deps.expenses.overdueCount(); }
+
+  // Effective price of an item, including active event multipliers (integer centavos).
+  priceOf(itemId: string): Centavos {
+    const base = this.deps.priceEngine.priceOf(itemId);
+    const item = this.deps.items.find((i) => i.id === itemId);
+    if (!item) return base;
+    const m = this.deps.events.categoryMultiplier(item.category, this.deps.clock.now().day);
+    return toCentavos(Math.max(100, Math.round(base * m)));
+  }
+
+  activeEvents() {
+    return this.deps.events.activeEvents(this.deps.clock.now().day);
+  }
 
   // Merges the promotion into the job data when one is active.
   currentJobData(): JobData | null {
