@@ -1,0 +1,17 @@
+import { ok, err, type Result } from '../../types/result';
+export class Inventory {
+  private items = new Map<string, number>();
+  add(itemId: string, qty = 1): Result<void> {
+    if (qty <= 0) return err('Qty must be positive');
+    this.items.set(itemId, (this.items.get(itemId) ?? 0) + qty);
+    return ok(undefined);
+  }
+  remove(itemId: string, qty = 1): Result<void> {
+    const have = this.items.get(itemId) ?? 0;
+    if (have < qty) return err(`Not enough ${itemId}`);
+    this.items.set(itemId, have - qty);
+    return ok(undefined);
+  }
+  has(itemId: string, qty = 1): boolean { return (this.items.get(itemId) ?? 0) >= qty; }
+  count(itemId: string): number { return this.items.get(itemId) ?? 0; }
+}

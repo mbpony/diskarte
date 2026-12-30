@@ -1,0 +1,11 @@
+[
+  { "id": "item_pandesal", "name": "Pandesal", "category": "food", "basePriceCentavos": 1500, "effects": { "hunger": 25 }, "durationMinutes": 15, "vendors": ["shop_bakery"] },
+  { "id": "item_spanish_bread", "name": "Spanish Bread", "category": "food", "basePriceCentavos": 2000, "effects": { "hunger": 30 }, "durationMinutes": 15, "vendors": ["shop_bakery"] },
+  { "id": "item_ensaymada", "name": "Ensaymada", "category": "food", "basePriceCentavos": 3500, "effects": { "hunger": 35 }, "durationMinutes": 15, "vendors": ["shop_bakery"] },
+  { "id": "item_lugaw", "name": "Lugaw", "category": "food", "basePriceCentavos": 4000, "effects": { "hunger": 40, "mood": 5 }, "durationMinutes": 20, "vendors": ["shop_karinderya"] },
+  { "id": "item_silog", "name": "Silog Meal", "category": "food", "basePriceCentavos": 8500, "effects": { "hunger": 60, "mood": 8 }, "durationMinutes": 30, "vendors": ["shop_karinderya"] },
+  { "id": "item_extra_rice", "name": "Extra Rice", "category": "food", "basePriceCentavos": 1500, "effects": { "hunger": 15 }, "durationMinutes": 5, "vendors": ["shop_karinderya"] },
+  { "id": "item_coffee", "name": "Coffee (sachet)", "category": "drink", "basePriceCentavos": 1200, "effects": { "hunger": 5, "energy": 15 }, "durationMinutes": 5, "vendors": ["shop_sari_sari"] },
+  { "id": "item_water", "name": "Bottled Water", "category": "drink", "basePriceCentavos": 2000, "effects": { "hunger": 5 }, "durationMinutes": 5, "vendors": ["shop_sari_sari"] },
+  { "id": "item_load_50", "name": "Load ₱50", "category": "service", "basePriceCentavos": 5000, "effects": {}, "durationMinutes": 5, "vendors": ["shop_sari_sari", "shop_internet_cafe"] }
+]

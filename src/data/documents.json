@@ -1,0 +1,8 @@
+[
+  { "id": "doc_barangay_clearance", "name": "Barangay Clearance", "sourcePoiId": "poi_barangay_hall", "costCentavos": 15000, "durationMinutes": 30, "waitDays": 0 },
+  { "id": "doc_police_clearance", "name": "Police Clearance", "sourcePoiId": "poi_barangay_hall", "costCentavos": 25000, "durationMinutes": 30, "waitDays": 1 },
+  { "id": "doc_medical", "name": "Medical Certificate", "sourcePoiId": "poi_clinic", "costCentavos": 40000, "durationMinutes": 45, "waitDays": 0 },
+  { "id": "doc_nbi", "name": "NBI-equivalent Clearance", "sourcePoiId": "poi_barangay_hall", "costCentavos": 30000, "durationMinutes": 30, "waitDays": 2 },
+  { "id": "doc_resume", "name": "Resume (printed)", "sourcePoiId": "poi_internet_cafe", "costCentavos": 5000, "durationMinutes": 15, "waitDays": 0 },
+  { "id": "doc_valid_id", "name": "Valid ID", "sourcePoiId": "poi_barangay_hall", "costCentavos": 20000, "durationMinutes": 30, "waitDays": 3 }
+]
