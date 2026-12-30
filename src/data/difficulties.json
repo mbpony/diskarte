@@ -1,0 +1,6 @@
+[
+  { "id": "diff_easy", "name": "Easy Start", "startingCashCentavos": 1000000, "description": "Extra cushion — learn the systems without starving." },
+  { "id": "diff_normal", "name": "Normal", "startingCashCentavos": null, "description": "The intended balance — your background's starting cash." },
+  { "id": "diff_hard", "name": "Hard", "startingCashCentavos": 200000, "description": "Tight. Every peso matters." },
+  { "id": "diff_survival", "name": "Survival", "startingCashCentavos": 50000, "description": "One bad week from the street." }
+]

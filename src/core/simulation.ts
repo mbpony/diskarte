@@ -14,7 +14,10 @@ import type { DocumentsService } from './documents/documents';
 import type { ExpenseService } from './economy/expenses';
 import type { PriceEngine } from './economy/priceEngine';
 import type { EventEngine } from './events/eventEngine';
-import type { ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData } from '../data/types';
+import type {
+  ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData,
+  BackgroundData, DifficultyData,
+} from '../data/types';
 import type { SaveDataV1 } from '../persistence/saveSchema';
 
 export const WORK_HOUR_START = 7;
@@ -282,6 +285,22 @@ export class Simulation {
   }
 
   // --- persistence ------------------------------------------------------------
+
+  // Character creation (GDD §4.1): apply background + difficulty to a fresh game.
+  applyBackground(bg: BackgroundData, difficulty: DifficultyData): void {
+    const cash = difficulty.startingCashCentavos ?? bg.startingCashCentavos;
+    this.deps.wallet.restore({ cash: toCentavos(cash), bank: toCentavos(0) });
+    Object.assign(this.deps.career.skills, {
+      educationTier: bg.educationTier,
+      communication: bg.skills.communication,
+      technical: bg.skills.technical,
+      intelligence: bg.skills.intelligence,
+      experience: bg.skills.experience,
+      reputation: bg.skills.reputation,
+    });
+    this.deps.career.setEducationProgress(bg.educationProgress);
+    if (bg.extraExpense) this.deps.expenses.addExpense(bg.extraExpense);
+  }
 
   exportSave(): SaveDataV1 {
     const d = this.deps;

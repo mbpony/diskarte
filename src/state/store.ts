@@ -23,11 +23,15 @@ import poisJson from '../data/pois.json';
 import expensesJson from '../data/expenses.json';
 import trainingJson from '../data/training.json';
 import eventsJson from '../data/events.json';
+import backgroundsJson from '../data/backgrounds.json';
+import difficultiesJson from '../data/difficulties.json';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
+  backgroundSchema, difficultySchema,
 } from '../data/schemas';
 import type {
   ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData, EventData,
+  BackgroundData, DifficultyData,
 } from '../data/types';
 
 const items: ItemData[] = itemSchema.array().parse(itemsJson);
@@ -38,6 +42,8 @@ const pois: PoiData[] = poiSchema.array().parse(poisJson);
 const expenseDefs: ExpenseData[] = expenseSchema.array().parse(expensesJson);
 const trainingDefs: TrainingData[] = trainingSchema.array().parse(trainingJson);
 const eventDefs: EventData[] = eventSchema.array().parse(eventsJson);
+const backgrounds: BackgroundData[] = backgroundSchema.array().parse(backgroundsJson);
+const difficulties: DifficultyData[] = difficultySchema.array().parse(difficultiesJson);
 
 const schedules: NpcSchedule[] = npcs.map((n) => ({
   npcId: n.id, role: n.role, startHour: n.startHour, endHour: n.endHour, poiId: n.poiId,
@@ -64,7 +70,11 @@ function createGame(save?: SaveDataV1) {
   return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events };
 }
 
+export type Phase = 'title' | 'creation' | 'playing';
+
 export interface GameState {
+  phase: Phase;
+  playerName: string;
   frame: number;
   activePoiId: string | null;
   toast: string | null;
@@ -84,6 +94,7 @@ export interface GameState {
   data: {
     items: ItemData[]; jobs: JobData[]; documents: DocumentData[]; npcs: NpcData[];
     pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
+    backgrounds: BackgroundData[]; difficulties: DifficultyData[];
   };
 }
 
@@ -92,12 +103,17 @@ const bootSave = loadGame();
 const game = createGame(bootSave ?? undefined);
 
 export const useGameStore = create<GameState>()(() => ({
+  phase: bootSave ? 'playing' : 'title',
+  playerName: 'Newcomer',
   frame: 0,
   activePoiId: null,
   toast: bootSave ? `Welcome back — Day ${bootSave.savedAtDay}.` : null,
   lastOutcome: null,
   ...game,
-  data: { items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs, training: trainingDefs },
+  data: {
+    items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs,
+    training: trainingDefs, backgrounds, difficulties,
+  },
 }));
 
 export const FRAME_MS = 250;
@@ -167,10 +183,42 @@ export const actions = {
     useGameStore.setState({ ...fresh, toast: `Loaded Day ${data.savedAtDay}.`, activePoiId: null, lastOutcome: null });
     bump();
   },
-  newGame(): void {
+  // Character creation confirm (GDD §4.1–4.2).
+  startNewGame(name: string, backgroundId: string, difficultyId: string): void {
+    const { data } = useGameStore.getState();
+    const bg = data.backgrounds.find((b) => b.id === backgroundId);
+    const diff = data.difficulties.find((d) => d.id === difficultyId);
+    if (!bg || !diff) return;
     clearSave();
     const fresh = createGame();
-    useGameStore.setState({ ...fresh, toast: 'New game started — ₱5,000 in your pocket.', activePoiId: null, lastOutcome: null });
+    fresh.sim.applyBackground(bg, diff);
+    const cash = diff.startingCashCentavos ?? bg.startingCashCentavos;
+    useGameStore.setState({
+      ...fresh,
+      phase: 'playing',
+      playerName: name.trim() || 'Newcomer',
+      activePoiId: null,
+      lastOutcome: null,
+      toast: `Day 1 in San Isidro — ${diff.name}, ₱${(cash / 100).toLocaleString('en-US')} in your pocket.`,
+    });
+    bump();
+  },
+  openCreation(): void {
+    useGameStore.setState({ phase: 'creation', activePoiId: null, lastOutcome: null, toast: null });
+    bump();
+  },
+  toTitle(): void {
+    useGameStore.setState({ phase: 'title', activePoiId: null, lastOutcome: null, toast: null });
+    bump();
+  },
+  continueGame(): void {
+    if (!loadGame()) {
+      useGameStore.setState({ toast: 'No save found.' });
+      bump();
+      return;
+    }
+    actions.loadAutosave();
+    useGameStore.setState({ phase: 'playing' });
     bump();
   },
   clearToast(): void {

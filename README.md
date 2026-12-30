@@ -6,6 +6,10 @@ A single-player Filipino life & economic simulation set in a fictional, parallel
 
 ## Status
 
+**Title screen & character creation (GDD §4.1–4.2):** pick a name, a starting
+background (6 options with distinct cash, education, skills and obligations) and a
+difficulty (Easy ₱10,000 → Survival ₱500). Randomize button included.
+
 **M1 prototype — core loop playable:**
 
 - Walk the barangay (arrows/WASD), press **E** to interact with 9 POIs

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "bg_college_grad", "name": "College graduate", "startingCashCentavos": 500000,
+    "educationTier": 3, "educationProgress": 0,
+    "skills": { "communication": 0.7, "technical": 0.55, "intelligence": 0.75, "experience": 0.0, "reputation": 0.5 },
+    "advantage": "Degree-gated roles open",
+    "challenge": "No work experience; student loan optional",
+    "extraExpense": null
+  },
+  {
+    "id": "bg_senior_high", "name": "Senior high graduate", "startingCashCentavos": 450000,
+    "educationTier": 1, "educationProgress": 0,
+    "skills": { "communication": 0.75, "technical": 0.6, "intelligence": 0.55, "experience": 0.1, "reputation": 0.5 },
+    "advantage": "Fast entry-level hiring",
+    "challenge": "Fewer professional doors",
+    "extraExpense": null
+  },
+  {
+    "id": "bg_vocational", "name": "Vocational graduate", "startingCashCentavos": 550000,
+    "educationTier": 2, "educationProgress": 0,
+    "skills": { "communication": 0.6, "technical": 0.75, "intelligence": 0.55, "experience": 0.15, "reputation": 0.5 },
+    "advantage": "Trade skills start at level 2",
+    "challenge": "Needs tools for best-paying work",
+    "extraExpense": null
+  },
+  {
+    "id": "bg_undergrad", "name": "Undergraduate", "startingCashCentavos": 400000,
+    "educationTier": 1, "educationProgress": 2,
+    "skills": { "communication": 0.65, "technical": 0.6, "intelligence": 0.6, "experience": 0.05, "reputation": 0.45 },
+    "advantage": "Partial credits; can return to study cheaper",
+    "challenge": "No completed degree",
+    "extraExpense": null
+  },
+  {
+    "id": "bg_experienced", "name": "Experienced worker", "startingCashCentavos": 700000,
+    "educationTier": 1, "educationProgress": 0,
+    "skills": { "communication": 0.65, "technical": 0.65, "intelligence": 0.6, "experience": 0.45, "reputation": 0.55 },
+    "advantage": "Prior experience counts toward promotion",
+    "challenge": "Monthly family support obligation (₱2,000/mo)",
+    "extraExpense": {
+      "id": "exp_family_support", "name": "Family support (padala)",
+      "amountCentavos": 200000, "cadence": "monthly", "chargeDayMod": 30
+    }
+  },
+  {
+    "id": "bg_unemployed", "name": "Unemployed adult", "startingCashCentavos": 350000,
+    "educationTier": 1, "educationProgress": 0,
+    "skills": { "communication": 0.6, "technical": 0.6, "intelligence": 0.6, "experience": 0.05, "reputation": 0.35 },
+    "advantage": "No obligations; free respec of one skill",
+    "challenge": "Lowest starting credibility",
+    "extraExpense": null
+  }
+]

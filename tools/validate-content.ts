@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { ZodTypeAny } from 'zod';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
+  backgroundSchema, difficultySchema,
 } from '../src/data/schemas';
 
 const checks: [string, ZodTypeAny][] = [
@@ -14,6 +15,8 @@ const checks: [string, ZodTypeAny][] = [
   ['expenses.json', expenseSchema],
   ['training.json', trainingSchema],
   ['events.json', eventSchema],
+  ['backgrounds.json', backgroundSchema],
+  ['difficulties.json', difficultySchema],
 ];
 
 let failed = false;

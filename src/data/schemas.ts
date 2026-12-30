@@ -39,8 +39,29 @@ export const poiSchema = z.object({
 export const expenseSchema = z.object({
   id: z.string(), name: z.string(),
   amountCentavos: z.number().int().positive(),
-  cadence: z.enum(['weekly']),
+  cadence: z.enum(['weekly', 'monthly']),
   chargeDayMod: z.number().int().positive(),
+});
+export const backgroundSchema = z.object({
+  id: z.string(), name: z.string(),
+  startingCashCentavos: z.number().int().nonnegative(),
+  educationTier: z.number().int().min(0).max(3),
+  educationProgress: z.number().int().min(0).max(2),
+  skills: z.object({
+    communication: z.number().min(0).max(1),
+    technical: z.number().min(0).max(1),
+    intelligence: z.number().min(0).max(1),
+    experience: z.number().min(0).max(1),
+    reputation: z.number().min(0).max(1),
+  }),
+  advantage: z.string(),
+  challenge: z.string(),
+  extraExpense: expenseSchema.nullable(),
+});
+export const difficultySchema = z.object({
+  id: z.string(), name: z.string(),
+  startingCashCentavos: z.number().int().nonnegative().nullable(),
+  description: z.string(),
 });
 export const trainingSchema = z.object({
   id: z.string(), name: z.string(),

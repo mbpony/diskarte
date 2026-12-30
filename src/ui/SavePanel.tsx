@@ -24,10 +24,16 @@ export function SavePanel(): JSX.Element {
         </button>
         <button
           className="rounded bg-rose-500/30 px-2 py-1 text-xs text-rose-100 hover:bg-rose-500/50"
-          onClick={() => actions.newGame()}
-          title="Discards the current save and starts over"
+          onClick={() => actions.openCreation()}
+          title="Start over with a new character"
         >
           New game
+        </button>
+        <button
+          className="rounded bg-white/10 px-2 py-1 text-xs text-white/70 hover:bg-white/20"
+          onClick={() => actions.toTitle()}
+        >
+          Main menu
         </button>
       </div>
       <p className="mt-2 text-[10px] text-white/30">{clock.format()}</p>

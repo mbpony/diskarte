@@ -6,24 +6,38 @@ import { LedgerPanel } from '../ui/LedgerPanel';
 import { SavePanel } from '../ui/SavePanel';
 import { InteractionModal } from '../ui/InteractionModal';
 import { Toast } from '../ui/Toast';
+import { TitleScreen } from '../ui/TitleScreen';
+import { CreationScreen } from '../ui/CreationScreen';
 import { FRAME_MS, actions, useGameStore } from '../state/store';
 
 export function App(): JSX.Element {
+  const phase = useGameStore((s) => s.phase);
+
+  // The sim tick only runs during play.
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const t = setInterval(actions.tickFrame, FRAME_MS);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  if (phase === 'title') return <TitleScreen />;
+  if (phase === 'creation') return <CreationScreen />;
+  return <GameLayout />;
+}
+
+function GameLayout(): JSX.Element {
   // Subscribing to frame forces a re-render after every simulation tick.
   const frame = useGameStore((s) => s.frame);
   void frame;
-
-  useEffect(() => {
-    const t = setInterval(actions.tickFrame, FRAME_MS);
-    return () => clearInterval(t);
-  }, []);
 
   return (
     <div className="flex min-h-screen flex-col gap-4 bg-[#10231b] p-4 text-white">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">DISKARTE</h1>
-          <p className="text-xs text-white/60">Buhay at Hanapbuhay — M1 prototype</p>
+          <p className="text-xs text-white/60">
+            Buhay at Hanapbuhay — M1 prototype · <span className="text-white/80">{useGameStore((s) => s.playerName)}</span>
+          </p>
         </div>
         <TopBar />
       </header>

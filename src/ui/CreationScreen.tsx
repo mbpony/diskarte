@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import { actions, useGameStore } from '../state/store';
+import { EDUCATION_LABELS } from '../core/career/career';
+import { formatPesoShort, toCentavos } from '../types/money';
+
+const FIRST_NAMES = ['Juan', 'Maria', 'Pedro', 'Ana', 'Jose', 'Liza', 'Carlo', 'Bea', 'Nico', 'Rosa'];
+const SURNAMES = ['dela Cruz', 'Santos', 'Reyes', 'Bautista', 'Garcia', 'Mendoza', 'Torres', 'Lim'];
+
+export function CreationScreen(): JSX.Element {
+  const { backgrounds, difficulties } = useGameStore((s) => s.data);
+  const [name, setName] = useState(() => randomName());
+  const [bgId, setBgId] = useState('bg_senior_high');
+  const [diffId, setDiffId] = useState('diff_normal');
+
+  const bg = backgrounds.find((b) => b.id === bgId)!;
+  const diff = difficulties.find((d) => d.id === diffId)!;
+  const cash = diff.startingCashCentavos ?? bg.startingCashCentavos;
+
+  const randomize = (): void => {
+    setName(randomName());
+    setBgId(backgrounds[Math.floor(Math.random() * backgrounds.length)]!.id);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0c1a14] p-6 text-white">
+      <div className="mx-auto max-w-3xl">
+        <header className="mb-6 text-center">
+          <h1 className="text-3xl font-black tracking-tight text-amber-300">DISKARTE</h1>
+          <p className="text-sm text-white/60">Sino ka? Saan ka galing? (GDD §4.2 — under 90 seconds)</p>
+        </header>
+
+        <section className="mb-5 rounded-xl border border-white/10 bg-white/5 p-4">
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-white/60" htmlFor="player-name">
+            Pangalan
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="player-name"
+              className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-white outline-none focus:border-amber-400"
+              value={name}
+              maxLength={24}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <button
+              className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20"
+              onClick={randomize}
+              title="Randomize name and background (GDD §4.2)"
+            >
+              🎲 Randomize
+            </button>
+          </div>
+        </section>
+
+        <section className="mb-5">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Starting cash (difficulty)</h2>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {difficulties.map((d) => (
+              <button
+                key={d.id}
+                className={`rounded-lg border p-3 text-left ${
+                  diffId === d.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                }`}
+                onClick={() => setDiffId(d.id)}
+              >
+                <div className="text-sm font-bold">{d.name}</div>
+                <div className="text-xs text-emerald-300">
+                  {d.startingCashCentavos === null ? 'per background' : formatPesoShort(toCentavos(d.startingCashCentavos))}
+                </div>
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[11px] text-white/40">{diff.description}</p>
+        </section>
+
+        <section className="mb-6">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Background</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {backgrounds.map((b) => (
+              <button
+                key={b.id}
+                className={`rounded-lg border p-3 text-left ${
+                  bgId === b.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                }`}
+                onClick={() => setBgId(b.id)}
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-bold">{b.name}</span>
+                  <span className="text-xs text-emerald-300">{formatPesoShort(toCentavos(b.startingCashCentavos))}</span>
+                </div>
+                <div className="mt-0.5 text-[11px] text-white/50">
+                  {EDUCATION_LABELS[b.educationTier]} · exp {Math.round(b.skills.experience * 100)}%
+                </div>
+                <div className="mt-1.5 text-[11px] text-emerald-200/80">✓ {b.advantage}</div>
+                <div className="text-[11px] text-rose-200/80">✗ {b.challenge}</div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <div className="flex items-center justify-between gap-3">
+          <button
+            className="rounded-lg bg-white/10 px-5 py-2.5 text-sm font-semibold hover:bg-white/20"
+            onClick={() => actions.toTitle()}
+          >
+            Back
+          </button>
+          <div className="text-right">
+            <p className="text-[11px] text-white/40">
+              Starting: {formatPesoShort(toCentavos(cash))} · {bg.name} · {diff.name}
+            </p>
+            <button
+              className="mt-1 rounded-lg bg-amber-400 px-8 py-3 font-bold text-black hover:bg-amber-300"
+              onClick={() => actions.startNewGame(name, bgId, diffId)}
+            >
+              Simulan ang buhay
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function randomName(): string {
+  return `${FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)]} ${SURNAMES[Math.floor(Math.random() * SURNAMES.length)]}`;
+}

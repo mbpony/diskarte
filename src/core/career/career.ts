@@ -50,6 +50,7 @@ export class CareerService {
   resign(): void { this.current = null; }
 
   get educationProgress(): number { return this.eduProgress; }
+  setEducationProgress(n: number): void { this.eduProgress = n; }
 
   markWorked(day: number): void { this.workedDays.add(day); }
 

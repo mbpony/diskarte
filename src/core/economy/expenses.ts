@@ -11,6 +11,11 @@ export class ExpenseService {
 
   private name(id: string): string { return this.defs.find((d) => d.id === id)?.name ?? id; }
 
+  // Backgrounds can add obligations (e.g. family support) at character creation.
+  addExpense(def: ExpenseData): void {
+    if (!this.defs.some((d) => d.id === def.id)) this.defs.push(def);
+  }
+
   dueOn(day: number): ExpenseCharge[] {
     const charges: ExpenseCharge[] = [];
     for (const d of this.defs) {
