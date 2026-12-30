@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "savedAtDay": 3,
+  "savedAtDay": 16,
   "clock": {
-    "day": 3,
-    "minutes": 930
+    "day": 16,
+    "minutes": 450
   },
   "wallet": {
-    "cash": 428500,
-    "bank": 0
+    "cash": 366500,
+    "bank": 720874
   },
   "needs": {
     "hunger": 0,
     "energy": 0,
-    "mood": 0
+    "mood": 10
   },
   "inventory": [],
   "documentsOwned": [
@@ -26,18 +26,17 @@
       "communication": 0.75,
       "technical": 0.6,
       "intelligence": 0.55,
-      "experience": 0.112,
-      "reputation": 0.506
+      "experience": 0.1,
+      "reputation": 0.5
     },
     "currentJob": {
       "jobId": "job_retail_assistant",
       "startedDay": 1,
       "promoted": false
     },
-    "workedDays": [
-      1
-    ],
-    "educationProgress": 0
+    "workedDays": [],
+    "educationProgress": 0,
+    "orientationDaysDone": 1
   },
   "overdue": [],
   "prices": [
@@ -109,12 +108,12 @@
   "events": {
     "active": [
       {
-        "id": "evt_bagyo",
-        "startedDay": 3,
+        "id": "evt_supply_delay",
+        "startedDay": 15,
         "durationDays": 2
       }
     ],
-    "lastRolledDay": 3
+    "lastRolledDay": 16
   },
   "favors": [
     [
@@ -125,10 +124,44 @@
       }
     ]
   ],
+  "goal": {
+    "goalId": "goal_stable_life",
+    "counters": {
+      "daysEmployed": 13,
+      "rentPaidOnTime": 2,
+      "promotions": 0,
+      "shiftsWorked": 0,
+      "trainingsDone": 0,
+      "favorsCompleted": 0,
+      "fiestaAttended": 1,
+      "totalEarnedCentavos": 770000
+    },
+    "celebrated": false
+  },
+  "lastPayStub": {
+    "gross": 770000,
+    "deductions": [
+      {
+        "id": "ded_security",
+        "label": "Security fund share",
+        "kind": "contribution",
+        "amount": 27951
+      },
+      {
+        "id": "ded_health",
+        "label": "Health contribution",
+        "kind": "contribution",
+        "amount": 21175
+      }
+    ],
+    "net": 720874,
+    "daysPaid": 14,
+    "periodLabel": "1st half, days 1–15"
+  },
   "ledger": [
     {
       "id": "led_1",
-      "ts": 1798671147020,
+      "ts": 1798674139945,
       "kind": "purchase",
       "amount": 1500,
       "balanceAfter": 448500,
@@ -136,7 +169,7 @@
     },
     {
       "id": "led_2",
-      "ts": 1798671147020,
+      "ts": 1798674139946,
       "kind": "purchase",
       "amount": 15000,
       "balanceAfter": 433500,
@@ -144,11 +177,99 @@
     },
     {
       "id": "led_3",
-      "ts": 1798671147020,
+      "ts": 1798674139946,
       "kind": "purchase",
       "amount": 5000,
       "balanceAfter": 428500,
       "reason": "Secured Resume (printed)"
+    },
+    {
+      "id": "led_4",
+      "ts": 1798674139947,
+      "kind": "event",
+      "amount": 2000,
+      "balanceAfter": 430500,
+      "reason": "Nakahanap ka ng pera!"
+    },
+    {
+      "id": "led_5",
+      "ts": 1798674139947,
+      "kind": "purchase",
+      "amount": 18000,
+      "balanceAfter": 412500,
+      "reason": "Boarding house rent"
+    },
+    {
+      "id": "led_6",
+      "ts": 1798674139947,
+      "kind": "purchase",
+      "amount": 6500,
+      "balanceAfter": 406000,
+      "reason": "Utilities (kuryente at tubig)"
+    },
+    {
+      "id": "led_7",
+      "ts": 1798674139947,
+      "kind": "event",
+      "amount": -5000,
+      "balanceAfter": 401000,
+      "reason": "Tulong sa kapitbahay"
+    },
+    {
+      "id": "led_8",
+      "ts": 1798674139947,
+      "kind": "event",
+      "amount": -5000,
+      "balanceAfter": 396000,
+      "reason": "Tulong sa kapitbahay"
+    },
+    {
+      "id": "led_9",
+      "ts": 1798674139948,
+      "kind": "purchase",
+      "amount": 18000,
+      "balanceAfter": 378000,
+      "reason": "Boarding house rent"
+    },
+    {
+      "id": "led_10",
+      "ts": 1798674139948,
+      "kind": "purchase",
+      "amount": 6500,
+      "balanceAfter": 371500,
+      "reason": "Utilities (kuryente at tubig)"
+    },
+    {
+      "id": "led_11",
+      "ts": 1798674139962,
+      "kind": "salary",
+      "amount": 770000,
+      "balanceAfter": 1141500,
+      "reason": "Retail Assistant — 1st half pay (14 days × ₱550.00)"
+    },
+    {
+      "id": "led_12",
+      "ts": 1798674139962,
+      "kind": "contribution",
+      "amount": 27951,
+      "balanceAfter": 1113549,
+      "reason": "Security fund share"
+    },
+    {
+      "id": "led_13",
+      "ts": 1798674139962,
+      "kind": "contribution",
+      "amount": 21175,
+      "balanceAfter": 1092374,
+      "reason": "Health contribution"
+    },
+    {
+      "id": "led_14",
+      "ts": 1798674139962,
+      "kind": "event",
+      "amount": -5000,
+      "balanceAfter": 1087374,
+      "reason": "Tulong sa kapitbahay"
     }
   ]
 }

@@ -14,6 +14,7 @@ export const jobSchema = z.object({
   payFrequency: z.string(), hoursPerDay: z.number().int().positive(),
   requires: z.object({ educationTier: z.number().int(), documents: z.array(z.string()) }),
   skillMatch: z.string(), trainingDays: z.number().int().nonnegative(),
+  orientationDays: z.number().int().positive(),
   promotion: z.object({
     title: z.string(),
     payCentavosPerDay: z.number().int().nonnegative().optional(),
@@ -89,6 +90,26 @@ export const eventSchema = z.object({
     energy: z.number().optional(),
     mood: z.number().optional(),
   }),
+});
+export const lifeGoalSchema = z.object({
+  id: z.string(), name: z.string(), description: z.string(),
+  milestones: z.array(
+    z.object({
+      id: z.string(), label: z.string(),
+      metric: z.enum([
+        'daysEmployed', 'savingsCentavos', 'rentPaidOnTime', 'educationTier',
+        'promotions', 'shiftsWorked', 'trainingsDone', 'totalEarnedCentavos',
+        'favorsCompleted', 'fiestaAttended', 'reputationPercent',
+      ]),
+      target: z.number().int().positive(),
+    }),
+  ).min(3).max(3),
+});
+export const deductionSchema = z.object({
+  id: z.string(), label: z.string(),
+  kind: z.enum(['contribution', 'tax']),
+  percent: z.number().min(0).max(50),
+  appliesTo: z.enum(['salaried', 'monthly_salaried']),
 });
 export const transportSchema = z.object({
   jeepneyRoutes: z.array(

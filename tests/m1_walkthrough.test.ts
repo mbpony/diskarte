@@ -97,15 +97,19 @@ describe('Appendix D playtest script (automated walkthrough)', () => {
       expect(sim.sleep().ok).toBe(true);
     };
 
-    liveDay(); // day 1 (clock: 6:45 → meals → shift → 6 AM day 2)
-    expect(career.hasWorked(1)).toBe(true);
-    expect(wallet.balance().bank).toBe(0); // semi-monthly: nothing on day 1
-    for (let d = 2; d <= 15; d++) liveDay();
+    // Day 1: orientation (§25.10) — meals, orientation block, sleep.
+    expect(sim.buyItem('item_silog', 'poi_karinderya').ok).toBe(true);
+    expect(sim.consumeItem('item_silog').ok).toBe(true);
+    expect(sim.attendOrientation('poi_sari_sari').ok).toBe(true);
+    expect(sim.sleep().ok).toBe(true);
+    expect(wallet.balance().bank).toBe(0); // orientation days are unpaid
+    for (let d = 2; d <= 16; d++) liveDay(); // 15 shifts across days 2–16
 
     const pay = ledger.query({ kind: 'salary' }).find((e) => e.amount > 0);
     expect(pay?.reason).toMatch(/1st half/);
-    expect(pay?.amount).toBe(55000 * 15); // all 15 days worked
-    expect(wallet.balance().bank).toBe(pay!.amount);
+    expect(pay?.amount).toBe(55000 * 14); // days 2–15 in the 1st half window
+    const deducted = ledger.query().filter((e) => e.kind === 'contribution' || e.kind === 'tax').reduce((s, e) => s + e.amount, 0);
+    expect(wallet.balance().bank).toBe(pay!.amount - deducted);
   });
 
   it('task 7 — save, close, reload: zero progression loss', () => {

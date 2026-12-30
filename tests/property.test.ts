@@ -15,7 +15,8 @@ describe('money conservation under random play (GDD §25.13, §26)', () => {
     expect(balance.bank, `${tag} bank≥0 i${it_} s${step}`).toBeGreaterThanOrEqual(0);
     const total = wallet.total();
     // Ledger amounts are absolute; the sign comes from the kind
-    // (purchase/salary/event). balanceAfter is the authoritative chain.
+    // (salary inflow, event either way, purchase/contribution/tax outflow).
+    // balanceAfter is the authoritative chain.
     const signed = (e: { kind: string; amount: number }): number =>
       e.kind === 'salary' || (e.kind === 'event' && e.amount >= 0)
         ? e.amount

@@ -4,6 +4,8 @@ import { TopBar } from '../ui/TopBar';
 import { InventoryPanel } from '../ui/InventoryPanel';
 import { LedgerPanel } from '../ui/LedgerPanel';
 import { SavePanel } from '../ui/SavePanel';
+import { LifeGoalPanel } from '../ui/LifeGoalPanel';
+import { PayStubPanel } from '../ui/PayStubPanel';
 import { InteractionModal } from '../ui/InteractionModal';
 import { Toast } from '../ui/Toast';
 import { TitleScreen } from '../ui/TitleScreen';
@@ -55,7 +57,9 @@ function GameLayout(): JSX.Element {
           <GameCanvas />
         </div>
         <aside className="flex w-full flex-col gap-4 lg:w-72">
+          <LifeGoalPanel />
           <InventoryPanel />
+          <PayStubPanel />
           <LedgerPanel ledger={useGameStore((s) => s.ledger)} />
           <SavePanel />
         </aside>

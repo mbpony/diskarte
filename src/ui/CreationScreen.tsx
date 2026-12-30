@@ -7,10 +7,11 @@ const FIRST_NAMES = ['Juan', 'Maria', 'Pedro', 'Ana', 'Jose', 'Liza', 'Carlo', '
 const SURNAMES = ['dela Cruz', 'Santos', 'Reyes', 'Bautista', 'Garcia', 'Mendoza', 'Torres', 'Lim'];
 
 export function CreationScreen(): JSX.Element {
-  const { backgrounds, difficulties } = useGameStore((s) => s.data);
+  const { backgrounds, difficulties, lifeGoals } = useGameStore((s) => s.data);
   const [name, setName] = useState(() => randomName());
   const [bgId, setBgId] = useState('bg_senior_high');
   const [diffId, setDiffId] = useState('diff_normal');
+  const [goalId, setGoalId] = useState('goal_stable_life');
 
   const bg = backgrounds.find((b) => b.id === bgId)!;
   const diff = difficulties.find((d) => d.id === diffId)!;
@@ -19,6 +20,7 @@ export function CreationScreen(): JSX.Element {
   const randomize = (): void => {
     setName(randomName());
     setBgId(backgrounds[Math.floor(Math.random() * backgrounds.length)]!.id);
+    setGoalId(lifeGoals[Math.floor(Math.random() * lifeGoals.length)]!.id);
   };
 
   return (
@@ -72,6 +74,24 @@ export function CreationScreen(): JSX.Element {
           <p className="mt-1.5 text-[11px] text-white/40">{diff.description}</p>
         </section>
 
+        <section className="mb-5">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Life Goal (§4.4 — changeable later)</h2>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {lifeGoals.map((g) => (
+              <button
+                key={g.id}
+                className={`rounded-lg border p-3 text-left ${
+                  goalId === g.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                }`}
+                onClick={() => setGoalId(g.id)}
+              >
+                <div className="text-sm font-bold">{g.name}</div>
+                <div className="mt-0.5 text-[11px] text-white/50">{g.description}</div>
+              </button>
+            ))}
+          </div>
+        </section>
+
         <section className="mb-6">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Background</h2>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -110,7 +130,7 @@ export function CreationScreen(): JSX.Element {
             </p>
             <button
               className="mt-1 rounded-lg bg-amber-400 px-8 py-3 font-bold text-black hover:bg-amber-300"
-              onClick={() => actions.startNewGame(name, bgId, diffId)}
+              onClick={() => actions.startNewGame(name, bgId, diffId, goalId)}
             >
               Simulan ang buhay
             </button>

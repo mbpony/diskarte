@@ -31,6 +31,7 @@ export const saveDataSchema = z.object({
       .nullable(),
     workedDays: z.array(z.number().int().positive()),
     educationProgress: z.number().int().min(0),
+    orientationDaysDone: z.number().int().nonnegative().optional(),
   }),
   overdue: z.array(
     z.tuple([z.string(), z.object({ amount: z.number().int().positive(), dayDue: z.number().int().positive() })]),
@@ -51,6 +52,37 @@ export const saveDataSchema = z.object({
         z.object({ status: z.enum(['active', 'done']), readyDay: z.number().int().nonnegative() }),
       ]),
     )
+    .optional(),
+  goal: z
+    .object({
+      goalId: z.string().nullable(),
+      counters: z.object({
+        daysEmployed: z.number().int().nonnegative(),
+        rentPaidOnTime: z.number().int().nonnegative(),
+        promotions: z.number().int().nonnegative(),
+        shiftsWorked: z.number().int().nonnegative(),
+        trainingsDone: z.number().int().nonnegative(),
+        favorsCompleted: z.number().int().nonnegative(),
+        fiestaAttended: z.number().int().nonnegative(),
+        totalEarnedCentavos: z.number().int().nonnegative(),
+      }),
+      celebrated: z.boolean(),
+    })
+    .optional(),
+  lastPayStub: z
+    .object({
+      gross: z.number().int().nonnegative(),
+      net: z.number().int().nonnegative(),
+      daysPaid: z.number().int().positive(),
+      periodLabel: z.string(),
+      deductions: z.array(
+        z.object({
+          id: z.string(), label: z.string(),
+          kind: z.enum(['contribution', 'tax']),
+          amount: z.number().int().nonnegative(),
+        }),
+      ),
+    })
     .optional(),
   ledger: z.array(
     z.object({

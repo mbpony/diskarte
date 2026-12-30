@@ -12,6 +12,7 @@ import { PriceEngine } from '../core/economy/priceEngine';
 import { Scheduler, type NpcSchedule } from '../core/npc/scheduler';
 import { EventEngine } from '../core/events/eventEngine';
 import { FavorsService } from '../core/social/favors';
+import { LifeGoalService } from '../core/goals/lifeGoals';
 import { Simulation, type JobOutcome } from '../core/simulation';
 import type { Result } from '../types/result';
 import { loadGame, saveGame, clearSave } from '../persistence/save';
@@ -28,13 +29,17 @@ import backgroundsJson from '../data/backgrounds.json';
 import difficultiesJson from '../data/difficulties.json';
 import favorsJson from '../data/favors.json';
 import transportJson from '../data/transport.json';
+import lifeGoalsJson from '../data/lifeGoals.json';
+import deductionsJson from '../data/deductions.json';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
   backgroundSchema, difficultySchema, favorSchema, transportSchema,
+  lifeGoalSchema, deductionSchema,
 } from '../data/schemas';
 import type {
   ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData, EventData,
   BackgroundData, DifficultyData, FavorData, TransportData,
+  LifeGoalData, DeductionData,
 } from '../data/types';
 
 const items: ItemData[] = itemSchema.array().parse(itemsJson);
@@ -49,6 +54,8 @@ const backgrounds: BackgroundData[] = backgroundSchema.array().parse(backgrounds
 const difficulties: DifficultyData[] = difficultySchema.array().parse(difficultiesJson);
 const favorDefs: FavorData[] = favorSchema.array().parse(favorsJson);
 const transport: TransportData = transportSchema.parse(transportJson);
+const lifeGoals: LifeGoalData[] = lifeGoalSchema.array().parse(lifeGoalsJson);
+const deductionDefs: DeductionData[] = deductionSchema.array().parse(deductionsJson);
 
 const schedules: NpcSchedule[] = npcs.map((n) => ({
   npcId: n.id, role: n.role, startHour: n.startHour, endHour: n.endHour, poiId: n.poiId,
@@ -68,13 +75,15 @@ function createGame(save?: SaveDataV1) {
   const scheduler = new Scheduler(schedules);
   const events = new EventEngine(20260, eventDefs);
   const favors = new FavorsService();
+  const goals = new LifeGoalService();
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
+    deductionDefs, goals,
     items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   if (save) sim.applySave(save);
-  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events, favors };
+  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events, favors, goals };
 }
 
 export type Phase = 'title' | 'creation' | 'playing';
@@ -100,11 +109,12 @@ export interface GameState {
   scheduler: Scheduler;
   events: EventEngine;
   favors: FavorsService;
+  goals: LifeGoalService;
   data: {
     items: ItemData[]; jobs: JobData[]; documents: DocumentData[]; npcs: NpcData[];
     pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
     backgrounds: BackgroundData[]; difficulties: DifficultyData[]; favors: FavorData[];
-    transport: TransportData;
+    transport: TransportData; lifeGoals: LifeGoalData[];
   };
 }
 
@@ -124,6 +134,7 @@ export const useGameStore = create<GameState>()(() => ({
   data: {
     items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs,
     training: trainingDefs, backgrounds, difficulties, favors: favorDefs, transport,
+    lifeGoals,
   },
 }));
 
@@ -232,7 +243,7 @@ export const actions = {
     bump();
   },
   // Character creation confirm (GDD §4.1–4.2).
-  startNewGame(name: string, backgroundId: string, difficultyId: string): void {
+  startNewGame(name: string, backgroundId: string, difficultyId: string, goalId: string): void {
     const { data } = useGameStore.getState();
     const bg = data.backgrounds.find((b) => b.id === backgroundId);
     const diff = data.difficulties.find((d) => d.id === difficultyId);
@@ -240,6 +251,7 @@ export const actions = {
     clearSave();
     const fresh = createGame();
     fresh.sim.applyBackground(bg, diff);
+    fresh.sim.selectGoal(goalId);
     const cash = diff.startingCashCentavos ?? bg.startingCashCentavos;
     useGameStore.setState({
       ...fresh,

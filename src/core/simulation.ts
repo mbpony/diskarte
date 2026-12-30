@@ -9,16 +9,17 @@ import type { Inventory } from './inventory/inventory';
 import type { CareerService } from './career/career';
 import { PROMOTION_AFTER_DAYS } from './career/career';
 import { evaluateHiring } from './career/hiring';
-import { computePayDue } from './career/payroll';
+import { computePayWithStub, type PayStub } from './career/payroll';
 import type { DocumentsService } from './documents/documents';
 import type { ExpenseService } from './economy/expenses';
 import type { PriceEngine } from './economy/priceEngine';
 import type { EventEngine } from './events/eventEngine';
 import type { Scheduler } from './npc/scheduler';
 import type { FavorsService } from './social/favors';
+import type { LifeGoalService } from './goals/lifeGoals';
 import type {
   ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData,
-  BackgroundData, DifficultyData, FavorData, TransportData,
+  BackgroundData, DifficultyData, FavorData, TransportData, DeductionData,
 } from '../data/types';
 import type { SaveDataV1 } from '../persistence/saveSchema';
 
@@ -41,6 +42,8 @@ export interface SimulationDeps {
   favors: FavorsService;
   favorDefs: FavorData[];
   transport: TransportData;
+  deductionDefs: DeductionData[];
+  goals: LifeGoalService;
   items: ItemData[];
   documentDefs: DocumentData[];
   jobs: JobData[];
@@ -56,6 +59,7 @@ export interface JobOutcome { accepted: boolean; reason: string; breakdown: stri
 export class Simulation {
   private pendingDecayMinutes = 0;
   private notice: string | null = null;
+  private lastPayStub: PayStub | null = null;
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
@@ -104,11 +108,12 @@ export class Simulation {
     if (event) this.applyEvent(event);
   }
 
-  private applyEvent(event: { name: string; description: string; needs: { hunger?: number | undefined; energy?: number | undefined; mood?: number | undefined }; cashDeltaCentavos: number }): void {
+  private applyEvent(event: { id?: string; name: string; description: string; needs: { hunger?: number | undefined; energy?: number | undefined; mood?: number | undefined }; cashDeltaCentavos: number }): void {
     this.deps.needs.apply(event.needs);
     if (event.cashDeltaCentavos !== 0) {
       this.deps.tx.eventCash(toCentavos(event.cashDeltaCentavos), event.name);
     }
+    if (event.id === 'evt_fiesta') this.deps.goals.bump('fiestaAttended');
     this.notice = `${event.name} — ${event.description}`;
   }
 
@@ -131,18 +136,28 @@ export class Simulation {
     // payroll (uses the promoted job data when a promotion is active)
     const job = this.currentJobData();
     if (job) {
-      const credit = computePayDue(job, this.deps.career, completedDay);
+      const credit = computePayWithStub(job, this.deps.career, completedDay, this.deps.deductionDefs);
       if (credit) {
-        this.deps.tx.salary(credit.amount, credit.label);
+        // Gross credited, deductions debited as separate ledger lines (§12.7);
+        // the wallet therefore ends at net, and the stub explains every centavo.
+        this.deps.tx.salary(credit.stub.gross, credit.label);
+        for (const d of credit.stub.deductions) {
+          this.deps.tx.deduction(d.amount, d.kind, d.label);
+        }
+        this.lastPayStub = credit.stub;
+        this.deps.goals.addEarned(credit.stub.gross);
         this.deps.career.clearWorkedDays(credit.fromDay, credit.toDay);
       }
     }
+    // goal counters
+    if (this.deps.career.hasWorked(completedDay)) this.deps.goals.bump('daysEmployed');
     // documents arriving overnight
     this.deps.documents.tickDay(completedDay + 1);
     // bills
     for (const charge of this.deps.expenses.dueOn(completedDay)) {
       if (this.deps.tx.purchase(charge.amount, charge.label).ok) {
         this.deps.expenses.clearOverdue(charge.expenseId);
+        if (charge.expenseId === 'exp_rent') this.deps.goals.bump('rentPaidOnTime');
       } else {
         this.deps.expenses.markUnpaid(charge.expenseId, charge.amount, completedDay);
       }
@@ -234,12 +249,43 @@ export class Simulation {
     return ok(outcome);
   }
 
+  // §12.4: orientation days gate shifts. One attendance per day, an 8-hour block.
+  attendOrientation(atPoiId: string): Result<string> {
+    const assignment = this.deps.career.currentJob();
+    if (!assignment) return err('You are not employed yet');
+    const job = this.currentJobData();
+    if (!job) return err('Job data missing');
+    if (job.locationId !== atPoiId) return err('Orientation happens at your workplace');
+    if (this.deps.career.orientationDone >= job.orientationDays) {
+      return err('Orientation already complete — go to work');
+    }
+    if (this.deps.career.hasWorked(this.deps.clock.now().day)) {
+      return err('You already worked today — orientation waits for tomorrow');
+    }
+    if (this.deps.needs.get().energy < 15) return err('Too exhausted — sleep first');
+    this.deps.career.attendOrientation();
+    this.advanceMinutes(job.hoursPerDay * 60);
+    this.deps.needs.apply({ energy: -20, mood: 2 });
+    const done = this.deps.career.orientationDone >= job.orientationDays;
+    return ok(done
+      ? 'Orientation complete — your first real shift awaits.'
+      : `Orientation day ${this.deps.career.orientationDone} of ${job.orientationDays} done.`);
+  }
+
+  orientationComplete(): boolean {
+    const assignment = this.deps.career.currentJob();
+    if (!assignment) return true;
+    const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
+    return (job?.orientationDays ?? 1) <= this.deps.career.orientationDone;
+  }
+
   workShift(atPoiId: string): Result<string> {
     const assignment = this.deps.career.currentJob();
     if (!assignment) return err('You are not employed yet');
     const job = this.currentJobData();
     if (!job) return err('Job data missing');
     if (job.locationId !== atPoiId) return err('Go to your workplace first');
+    if (!this.orientationComplete()) return err('Complete your orientation first');
     if (this.deps.career.hasWorked(this.deps.clock.now().day)) return err('Already worked today');
     const hour = Math.floor(this.deps.clock.now().minutes / 60);
     if (hour < WORK_HOUR_START || hour >= WORK_HOUR_END) {
@@ -248,6 +294,7 @@ export class Simulation {
     if (this.deps.needs.get().energy < 15) return err('Too exhausted to work — sleep first');
     this.deps.career.markWorked(this.deps.clock.now().day);
     this.deps.career.recordShift();
+    this.deps.goals.bump('shiftsWorked');
     this.advanceMinutes(job.hoursPerDay * 60);
     this.deps.needs.apply({ energy: -25, mood: -5 });
     return ok('Shift complete.');
@@ -269,6 +316,7 @@ export class Simulation {
     const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
     if (!job) return err('Job data missing');
     this.deps.career.markPromoted();
+    this.deps.goals.bump('promotions');
     return ok(`Promoted to ${job.promotion.title}!`);
   }
 
@@ -281,6 +329,7 @@ export class Simulation {
     const paid = this.deps.tx.purchase(toCentavos(def.costCentavos), `Trained: ${def.name}`);
     if (!paid.ok) return paid;
     const result = this.deps.career.train(def.skill, def.skillGain, def.grantsEducationProgress);
+    this.deps.goals.bump('trainingsDone');
     this.advanceMinutes(def.durationMinutes);
     this.deps.needs.apply({ energy: -def.energyCost, mood: 5 });
     return ok(result.tierUp
@@ -396,6 +445,7 @@ export class Simulation {
       this.deps.tx.eventCash(toCentavos(favor.cashRewardCentavos), favor.title);
     }
     this.deps.favors.complete(favorId, this.deps.clock.now().day, favor.cooldownDays);
+    this.deps.goals.bump('favorsCompleted');
     return ok(
       favor.rewardHunger > 0
         ? `${favor.title} — done, and the free meal was worth it.`
@@ -441,11 +491,14 @@ export class Simulation {
           : null,
         workedDays: d.career.allWorkedDays(),
         educationProgress: d.career.educationProgress,
+        orientationDaysDone: d.career.orientationDone,
       },
       overdue: d.expenses.overdueSnapshot(),
       prices: d.priceEngine.snapshot(),
       events: d.events.snapshot(),
       favors: d.favors.snapshot(),
+      goal: d.goals.snapshot(),
+      ...(this.lastPayStub ? { lastPayStub: this.lastPayStub } : {}),
       ledger: d.ledger.snapshot(30),
     };
   }
@@ -461,12 +514,28 @@ export class Simulation {
     d.needs.restore(save.needs);
     d.inventory.restore(save.inventory);
     d.documents.restore(save.documentsOwned, save.documentsPending.map(([documentId, readyDay]) => ({ documentId, readyDay })));
-    d.career.restoreState({ ...save.career, currentJob: save.career.currentJob ? { ...save.career.currentJob } : null });
+    d.career.restoreState({
+      ...save.career,
+      orientationDaysDone: save.career.orientationDaysDone ?? 0,
+      currentJob: save.career.currentJob ? { ...save.career.currentJob } : null,
+    });
     d.expenses.restoreOverdue(
       save.overdue.map(([id, o]) => [id, { amount: toCentavos(o.amount), dayDue: o.dayDue }]),
     );
     if (save.events) d.events.restore({ active: save.events.active, lastRolledDay: save.events.lastRolledDay });
     if (save.favors) d.favors.restore(save.favors);
+    if (save.goal) d.goals.restore(save.goal);
+    if (save.lastPayStub) {
+      this.lastPayStub = {
+        gross: toCentavos(save.lastPayStub.gross),
+        net: toCentavos(save.lastPayStub.net),
+        daysPaid: save.lastPayStub.daysPaid,
+        periodLabel: save.lastPayStub.periodLabel,
+        deductions: save.lastPayStub.deductions.map((d) => ({
+          id: d.id, label: d.label, kind: d.kind, amount: toCentavos(d.amount),
+        })),
+      };
+    }
     d.priceEngine.restore(save.prices);
     d.ledger.restore(
       save.ledger.map((e) => ({
@@ -484,6 +553,10 @@ export class Simulation {
   // --- queries for HUD ------------------------------------------------------
 
   overdueCount(): number { return this.deps.expenses.overdueCount(); }
+
+  getPayStub(): PayStub | null { return this.lastPayStub; }
+
+  selectGoal(goalId: string): void { this.deps.goals.select(goalId); }
 
   // Effective price of an item, including active event multipliers (integer centavos).
   priceOf(itemId: string): Centavos {

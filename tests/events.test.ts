@@ -142,6 +142,11 @@ describe('shift growth (GDD §12.7)', () => {
     sim.acquireDocument('doc_resume');
     sim.applyToJob('job_retail_assistant');
     sim.advanceMinutes(60);
+    expect(sim.buyItem('item_silog', 'poi_karinderya').ok).toBe(true);
+    expect(sim.consumeItem('item_silog').ok).toBe(true);
+    expect(sim.attendOrientation('poi_sari_sari').ok).toBe(true);
+    expect(sim.sleep().ok).toBe(true); // recover before tomorrow's shift
+    sim.advanceMinutes(90); // 6:00 AM → 7:30 AM
     expect(sim.workShift('poi_sari_sari').ok).toBe(true);
     expect(career.skills.experience).toBeGreaterThan(0.2);
     expect(career.skills.reputation).toBeGreaterThan(0.5);

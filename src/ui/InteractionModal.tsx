@@ -88,8 +88,17 @@ export function InteractionModal(): JSX.Element | null {
               <span className="text-white/70">
                 Shift {currentJob.hoursPerDay}h · 7:00 AM–6:00 PM · {formatPesoShort(toCentavos(currentJob.payCentavosPerDay ?? Math.round((currentJob.payCentavosPerMonth ?? 0) / 22)))}/day
               </span>
-              <ActionButton label="Work shift" onClick={() => actions.run((s) => s.workShift(poi.id))} />
+              {sim.orientationComplete() ? (
+                <ActionButton label="Work shift" onClick={() => actions.run((s) => s.workShift(poi.id))} />
+              ) : (
+                <ActionButton label={`Orientation (${sim['deps'].career.orientationDone}/${currentJob.orientationDays ?? 1})`} onClick={() => actions.run((s) => s.attendOrientation(poi.id))} />
+              )}
             </div>
+            {!sim.orientationComplete() && (
+              <p className="mt-1.5 text-[11px] text-amber-200">
+                Attend {currentJob.orientationDays} day{currentJob.orientationDays > 1 ? 's' : ''} of orientation before your first shift.
+              </p>
+            )}
             {promotionEligible && currentJob.promotion && (
               <div className="mt-2 flex items-center justify-between gap-2 rounded border border-amber-400/30 bg-amber-400/10 p-2 text-xs">
                 <span>

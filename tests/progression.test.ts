@@ -78,7 +78,7 @@ describe('promotion (GDD §12.4)', () => {
   });
 
   it('pays the promoted wage on payday', () => {
-    const { sim, career, wallet } = makeSim();
+    const { sim, career, wallet, ledger } = makeSim();
     career.assignJob('job_retail_assistant', 1);
     for (let d = 1; d <= 15; d++) {
       career.markWorked(d);
@@ -86,8 +86,11 @@ describe('promotion (GDD §12.4)', () => {
       if (d === 10) expect(sim.acceptPromotion().ok).toBe(true);
     }
     // Prototype simplification: the payday window (1st–15th) is valued at the
-    // rate in effect on payday, so all 15 days pay the promoted ₱630 rate.
-    expect(wallet.balance().bank).toBe(63000 * 15);
+    // rate in effect on payday, so all 15 days pay the promoted ₱630 rate —
+    // minus the automatic contributions, which land as separate ledger lines.
+    const gross = 63000 * 15;
+    const deducted = ledger.query().filter((e) => e.kind === 'contribution' || e.kind === 'tax').reduce((s, e) => s + e.amount, 0);
+    expect(wallet.balance().bank).toBe(gross - deducted);
   });
 });
 

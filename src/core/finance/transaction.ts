@@ -19,6 +19,14 @@ export class TransactionService {
     this.ledger.record('salary', amount, this.wallet.total(), reason);
     return ok(undefined);
   }
+  // Withheld amounts: gross was credited, this debits the share — wallet ends net.
+  deduction(amount: Centavos, kind: 'contribution' | 'tax', reason: string): Result<void> {
+    const debit = this.wallet.debitBank(amount);
+    if (!debit.ok) return err(`Could not record ${reason}`);
+    this.ledger.record(kind, amount, this.wallet.total(), reason);
+    return ok(undefined);
+  }
+
   // Event money: found cash credits the pocket; forced expenses debit cash only.
   eventCash(amount: Centavos, reason: string): Result<void> {
     if (amount >= 0) {

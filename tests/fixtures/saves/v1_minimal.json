@@ -28,7 +28,8 @@
     },
     "currentJob": null,
     "workedDays": [],
-    "educationProgress": 0
+    "educationProgress": 0,
+    "orientationDaysDone": 0
   },
   "overdue": [],
   "prices": [
@@ -97,5 +98,19 @@
       6000
     ]
   ],
+  "goal": {
+    "goalId": null,
+    "counters": {
+      "daysEmployed": 0,
+      "rentPaidOnTime": 0,
+      "promotions": 0,
+      "shiftsWorked": 0,
+      "trainingsDone": 0,
+      "favorsCompleted": 0,
+      "fiestaAttended": 0,
+      "totalEarnedCentavos": 0
+    },
+    "celebrated": false
+  },
   "ledger": []
 }

@@ -1,0 +1,5 @@
+[
+  { "id": "ded_security", "label": "Security fund share", "kind": "contribution", "percent": 3.63, "appliesTo": "salaried" },
+  { "id": "ded_health", "label": "Health contribution", "kind": "contribution", "percent": 2.75, "appliesTo": "salaried" },
+  { "id": "ded_withholding", "label": "Withholding tax", "kind": "tax", "percent": 5, "appliesTo": "monthly_salaried" }
+]

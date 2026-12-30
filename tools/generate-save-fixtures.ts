@@ -15,10 +15,12 @@ import { PriceEngine } from '../src/core/economy/priceEngine';
 import { EventEngine } from '../src/core/events/eventEngine';
 import { Scheduler, type NpcSchedule } from '../src/core/npc/scheduler';
 import { FavorsService } from '../src/core/social/favors';
+import { LifeGoalService } from '../src/core/goals/lifeGoals';
 import { Simulation } from '../src/core/simulation';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
   trainingSchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
+  deductionSchema,
 } from '../src/data/schemas';
 import itemsJson from '../src/data/items.json';
 import jobsJson from '../src/data/jobs.json';
@@ -32,6 +34,7 @@ import backgroundsJson from '../src/data/backgrounds.json';
 import difficultiesJson from '../src/data/difficulties.json';
 import favorsJson from '../src/data/favors.json';
 import transportJson from '../src/data/transport.json';
+import deductionsJson from '../src/data/deductions.json';
 
 const items = itemSchema.array().parse(itemsJson);
 const jobs = jobSchema.array().parse(jobsJson);
@@ -45,6 +48,7 @@ const backgrounds = backgroundSchema.array().parse(backgroundsJson);
 const difficulties = difficultySchema.array().parse(difficultiesJson);
 const favorDefs = favorSchema.array().parse(favorsJson);
 const transport = transportSchema.parse(transportJson);
+const deductionDefs = deductionSchema.array().parse(deductionsJson);
 
 function build() {
   const clock = new Clock();
@@ -63,29 +67,39 @@ function build() {
   }));
   const scheduler = new Scheduler(schedules);
   const favors = new FavorsService();
+  const goals = new LifeGoalService();
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
+    deductionDefs, goals,
     items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   return { sim, career };
 }
 
-// Fixture 1: a representative mid-game session (character creation, shopping, job, favor).
+// Fixture 1: a representative mid-game session (creation, shopping, job, favor, payday).
 const a = build();
 a.sim.applyBackground(
   backgrounds.find((b) => b.id === 'bg_senior_high')!,
   difficulties.find((d) => d.id === 'diff_normal')!,
 );
+a.sim.selectGoal('goal_stable_life');
 a.sim.buyItem('item_pandesal', 'poi_bakery');
 a.sim.consumeItem('item_pandesal');
 a.sim.acquireDocument('doc_barangay_clearance');
 a.sim.acquireDocument('doc_resume');
 a.sim.applyToJob('job_retail_assistant');
 a.sim.advanceMinutes(15);
+a.sim.attendOrientation('poi_sari_sari');
+a.sim.advanceMinutes(1440 - 480 - 15); // rest of orientation day
+a.sim.advanceMinutes(15);
 a.sim.workShift('poi_sari_sari');
 a.sim.acceptFavor('fav_rosa_load', 'poi_sari_sari');
-a.sim.advanceMinutes(1440 * 2);
+// run out to the first payday (the 15th) with shifts worked
+for (let d = 2; d <= 15; d++) {
+  a.career.markWorked(d);
+  a.sim.advanceMinutes(1440);
+}
 const v1Full = a.sim.exportSave();
 
 // Fixture 2: a v1 save with all optional fields absent (pre-events/favors era file).

@@ -25,6 +25,7 @@ export interface CareerSaveState {
   currentJob: JobAssignment | null;
   workedDays: number[];
   educationProgress: number;
+  orientationDaysDone: number;
 }
 
 export interface TrainResult { tierUp: boolean; educationProgress: number; }
@@ -41,13 +42,27 @@ export class CareerService {
   private current: JobAssignment | null = null;
   private workedDays = new Set<number>();
   private eduProgress = 0;
+  private orientationDaysDone = 0;
 
   currentJob(): JobAssignment | null { return this.current; }
-  assignJob(jobId: string, day: number): void { this.current = { jobId, startedDay: day }; }
+  assignJob(jobId: string, day: number): void {
+    this.current = { jobId, startedDay: day };
+    this.orientationDaysDone = 0;
+  }
   markPromoted(): void {
     if (this.current) this.current = { ...this.current, promoted: true };
   }
-  resign(): void { this.current = null; }
+  resign(): void {
+    this.current = null;
+    this.orientationDaysDone = 0;
+  }
+  get orientationDone(): number { return this.orientationDaysDone; }
+
+  // §12.4: one orientation day per attendance; shifts unlock after job.orientationDays.
+  attendOrientation(): number {
+    this.orientationDaysDone += 1;
+    return this.orientationDaysDone;
+  }
 
   get educationProgress(): number { return this.eduProgress; }
   setEducationProgress(n: number): void { this.eduProgress = n; }
@@ -102,5 +117,6 @@ export class CareerService {
     this.current = state.currentJob ? { ...state.currentJob } : null;
     this.workedDays = new Set(state.workedDays);
     this.eduProgress = state.educationProgress;
+    this.orientationDaysDone = state.orientationDaysDone;
   }
 }

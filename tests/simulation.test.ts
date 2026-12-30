@@ -89,7 +89,12 @@ describe('Simulation — career', () => {
     sim.acquireDocument('doc_resume');
     sim.applyToJob('job_retail_assistant');
     expect(sim.workShift('poi_home').ok).toBe(false); // wrong workplace
+    expect(sim.workShift('poi_sari_sari').ok).toBe(false); // orientation first
     sim.advanceMinutes(15); // errands end at 6:45 AM; shift starts 7:00 AM
+    // eat before the 8-hour orientation block — starving doubles energy drain
+    expect(sim.buyItem('item_silog', 'poi_karinderya').ok).toBe(true);
+    expect(sim.consumeItem('item_silog').ok).toBe(true);
+    expect(sim.attendOrientation('poi_sari_sari').ok).toBe(true); // §25.10
     const r = sim.workShift('poi_sari_sari');
     expect(r.ok).toBe(true);
     expect(career.hasWorked(1)).toBe(true);

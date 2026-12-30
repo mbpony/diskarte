@@ -10,15 +10,23 @@ export class Wallet {
   canAfford(amount: Centavos): boolean { return this.total() >= amount; }
   debit(amount: Centavos, from: 'cash' | 'bank' = 'cash'): Result<void> {
     if (amount < 0) return err('Amount cannot be negative');
+    if (from === 'bank') return this.debitBank(amount);
     if (!this.canAfford(amount)) return err('Insufficient funds');
-    // Debit cash first, then bank.
+    // Purchases drain cash first, then bank.
     const cashDebit = Math.min(this.state.cash, amount);
     const bankDebit = amount - cashDebit;
     this.state = {
       cash: toCentavos(this.state.cash - cashDebit),
       bank: toCentavos(this.state.bank - bankDebit),
     };
-    void from;
+    return ok(undefined);
+  }
+
+  // Withdrawals (e.g. withheld contributions) come from the bank account only.
+  debitBank(amount: Centavos): Result<void> {
+    if (amount < 0) return err('Amount cannot be negative');
+    if (this.state.bank < amount) return err('Insufficient bank funds');
+    this.state = { ...this.state, bank: toCentavos(this.state.bank - amount) };
     return ok(undefined);
   }
   credit(amount: Centavos, to: 'cash' | 'bank' = 'cash'): Result<void> {

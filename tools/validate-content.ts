@@ -4,6 +4,7 @@ import type { ZodTypeAny } from 'zod';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
   backgroundSchema, difficultySchema, favorSchema, transportSchema,
+  lifeGoalSchema, deductionSchema,
 } from '../src/data/schemas';
 
 const checks: [string, ZodTypeAny][] = [
@@ -18,6 +19,8 @@ const checks: [string, ZodTypeAny][] = [
   ['backgrounds.json', backgroundSchema],
   ['difficulties.json', difficultySchema],
   ['favors.json', favorSchema],
+  ['lifeGoals.json', lifeGoalSchema],
+  ['deductions.json', deductionSchema],
 ];
 
 let failed = false;

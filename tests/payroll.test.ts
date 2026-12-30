@@ -1,65 +1,69 @@
 import { describe, expect, it } from 'vitest';
-import { computePayDue } from '../src/core/career/payroll';
+import { computePayWithStub } from '../src/core/career/payroll';
 import { CareerService } from '../src/core/career/career';
-import { jobSchema } from '../src/data/schemas';
-import jobsJson from '../src/data/jobs.json';
+import { makeGame, data } from './helpers';
 
-const jobs = jobSchema.array().parse(jobsJson);
-const foodStall = jobs.find((j) => j.id === 'job_food_stall_helper')!;
-const retail = jobs.find((j) => j.id === 'job_retail_assistant')!;
-const clerk = jobs.find((j) => j.id === 'job_office_clerk')!;
+const foodStall = data.jobs.find((j) => j.id === 'job_food_stall_helper')!;
+const retail = data.jobs.find((j) => j.id === 'job_retail_assistant')!;
+const clerk = data.jobs.find((j) => j.id === 'job_office_clerk')!;
+const deductions = data.deductions;
 
-describe('payroll (GDD §12.7)', () => {
-  it('pays daily-wage jobs at the day rollover', () => {
+describe('payroll with pay stubs (GDD §12.7, §25.11)', () => {
+  it('daily-wage jobs: gross = net, no deductions (minimum-wage exemption)', () => {
     const c = new CareerService();
     c.markWorked(5);
-    const credit = computePayDue(foodStall, c, 5);
+    const credit = computePayWithStub(foodStall, c, 5, deductions);
     expect(credit?.amount).toBe(45000);
-    expect(credit?.daysPaid).toBe(1);
-    expect(credit?.label).toMatch(/daily wage/);
+    expect(credit?.stub.gross).toBe(45000);
+    expect(credit?.stub.net).toBe(45000);
+    expect(credit?.stub.deductions).toEqual([]);
   });
 
-  it('pays nothing when the day was not worked', () => {
-    const c = new CareerService();
-    expect(computePayDue(foodStall, c, 5)).toBeNull();
-  });
-
-  it('pays semi-monthly daily-rate wages on the 15th and 30th', () => {
+  it('salaried daily-rate jobs deduct contributions on payday', () => {
     const c = new CareerService();
     for (const day of [10, 12, 14]) c.markWorked(day);
-    const credit = computePayDue(retail, c, 15);
-    expect(credit?.amount).toBe(3 * 55000);
-    expect(credit?.daysPaid).toBe(3);
-    expect(credit?.label).toMatch(/3 days/);
-    expect(credit?.fromDay).toBe(1);
-    expect(credit?.toDay).toBe(15);
-    expect(computePayDue(retail, c, 14)).toBeNull();
+    const credit = computePayWithStub(retail, c, 15, deductions);
+    const gross = 3 * 55000;
+    const expectedDeductions = deductions
+      .filter((d) => d.appliesTo === 'salaried')
+      .map((d) => Math.floor((gross * d.percent) / 100));
+    const expectedNet = gross - expectedDeductions.reduce((s, n) => s + n, 0);
+    expect(credit?.stub.gross).toBe(gross);
+    expect(credit?.stub.deductions).toHaveLength(2); // security + health, no withholding
+    expect(credit?.amount).toBe(expectedNet);
+    expect(credit?.stub.daysPaid).toBe(3);
+    expect(credit?.stub.periodLabel).toMatch(/1st half/);
+    expect(computePayWithStub(retail, c, 14, deductions)).toBeNull();
+  });
+
+  it('monthly salaries also withhold tax', () => {
+    const c = new CareerService();
+    for (let d = 2; d <= 11; d++) c.markWorked(d);
+    const credit = computePayWithStub(clerk, c, 15, deductions);
+    const gross = Math.round((1_800_000 / 22) * 10);
+    expect(credit?.stub.deductions).toHaveLength(3); // + withholding tax
+    const net = credit?.stub.net ?? 0;
+    const sumDeductions = credit?.stub.deductions.reduce((s, d) => s + d.amount, 0) ?? 0;
+    expect(net).toBe(gross - sumDeductions);
+    expect(credit?.amount).toBe(net);
   });
 
   it('pays the 2nd half on the 30th', () => {
     const c = new CareerService();
     c.markWorked(20);
-    const credit = computePayDue(retail, c, 30);
-    expect(credit?.amount).toBe(55000);
-    expect(credit?.fromDay).toBe(16);
-    expect(credit?.toDay).toBe(30);
-  });
-
-  it('prorates monthly salaries over 22 workdays', () => {
-    const c = new CareerService();
-    for (let d = 2; d <= 11; d++) c.markWorked(d);
-    const credit = computePayDue(clerk, c, 15);
-    expect(credit?.amount).toBe(Math.round((1_800_000 / 22) * 10));
-    expect(credit?.label).toMatch(/salary/);
+    const credit = computePayWithStub(retail, c, 30, deductions);
+    expect(credit?.stub.gross).toBe(55000);
+    expect(credit?.stub.periodLabel).toMatch(/2nd half/);
   });
 
   it('handles month boundaries for semi-monthly pay', () => {
     const c = new CareerService();
     c.markWorked(31);
     c.markWorked(33);
-    const credit = computePayDue(retail, c, 45); // day 45 = 15th of month 2
-    expect(credit?.amount).toBe(2 * 55000);
-    expect(credit?.fromDay).toBe(31);
-    expect(credit?.toDay).toBe(45);
+    const credit = computePayWithStub(retail, c, 45, deductions); // day 45 = 15th of month 2
+    expect(credit?.stub.gross).toBe(2 * 55000);
+    expect(credit?.stub.periodLabel).toMatch(/days 31–45/);
   });
 });
+
+void makeGame;

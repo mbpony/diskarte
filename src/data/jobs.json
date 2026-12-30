@@ -1,26 +1,74 @@
 [
   {
-    "id": "job_retail_assistant", "title": "Retail Assistant", "employerId": "npc_aling_rosa",
-    "industry": "retail", "locationId": "poi_sari_sari",
-    "payCentavosPerDay": 55000, "payFrequency": "semi_monthly", "hoursPerDay": 8,
-    "requires": { "educationTier": 1, "documents": ["doc_barangay_clearance", "doc_resume"] },
-    "skillMatch": "communication", "trainingDays": 1,
-    "promotion": { "title": "Senior Clerk", "payCentavosPerDay": 63000 }
+    "id": "job_retail_assistant",
+    "title": "Retail Assistant",
+    "employerId": "npc_aling_rosa",
+    "industry": "retail",
+    "locationId": "poi_sari_sari",
+    "payCentavosPerDay": 55000,
+    "payFrequency": "semi_monthly",
+    "hoursPerDay": 8,
+    "requires": {
+      "educationTier": 1,
+      "documents": [
+        "doc_barangay_clearance",
+        "doc_resume"
+      ]
+    },
+    "skillMatch": "communication",
+    "trainingDays": 1,
+    "promotion": {
+      "title": "Senior Clerk",
+      "payCentavosPerDay": 63000
+    },
+    "orientationDays": 1
   },
   {
-    "id": "job_food_stall_helper", "title": "Food Stall Helper", "employerId": "npc_kuya_ben",
-    "industry": "food_and_beverage", "locationId": "poi_karinderya",
-    "payCentavosPerDay": 45000, "payFrequency": "weekly", "hoursPerDay": 8,
-    "requires": { "educationTier": 0, "documents": ["doc_barangay_clearance", "doc_medical"] },
-    "skillMatch": "technical", "trainingDays": 1,
-    "promotion": { "title": "Stall Lead", "payCentavosPerDay": 55000 }
+    "id": "job_food_stall_helper",
+    "title": "Food Stall Helper",
+    "employerId": "npc_kuya_ben",
+    "industry": "food_and_beverage",
+    "locationId": "poi_karinderya",
+    "payCentavosPerDay": 45000,
+    "payFrequency": "weekly",
+    "hoursPerDay": 8,
+    "requires": {
+      "educationTier": 0,
+      "documents": [
+        "doc_barangay_clearance",
+        "doc_medical"
+      ]
+    },
+    "skillMatch": "technical",
+    "trainingDays": 1,
+    "promotion": {
+      "title": "Stall Lead",
+      "payCentavosPerDay": 55000
+    },
+    "orientationDays": 1
   },
   {
-    "id": "job_office_clerk", "title": "Office Clerk", "employerId": "npc_ate_liza",
-    "industry": "corporate", "locationId": "poi_employment_center",
-    "payCentavosPerMonth": 1800000, "payFrequency": "semi_monthly", "hoursPerDay": 8,
-    "requires": { "educationTier": 3, "documents": ["doc_resume", "doc_nbi"] },
-    "skillMatch": "intelligence", "trainingDays": 3,
-    "promotion": { "title": "Junior Officer", "payCentavosPerMonth": 2100000 }
+    "id": "job_office_clerk",
+    "title": "Office Clerk",
+    "employerId": "npc_ate_liza",
+    "industry": "corporate",
+    "locationId": "poi_employment_center",
+    "payCentavosPerMonth": 1800000,
+    "payFrequency": "semi_monthly",
+    "hoursPerDay": 8,
+    "requires": {
+      "educationTier": 3,
+      "documents": [
+        "doc_resume",
+        "doc_nbi"
+      ]
+    },
+    "skillMatch": "intelligence",
+    "trainingDays": 3,
+    "promotion": {
+      "title": "Junior Officer",
+      "payCentavosPerMonth": 2100000
+    },
+    "orientationDays": 3
   }
 ]

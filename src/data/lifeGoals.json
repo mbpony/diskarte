@@ -1,0 +1,47 @@
+[
+  {
+    "id": "goal_stable_life", "name": "Stable Life",
+    "description": "Hold a job, pay your bills on time, build a cushion.",
+    "milestones": [
+      { "id": "ms_months_employed", "label": "Hold a job 6 months (180 days)", "metric": "daysEmployed", "target": 180 },
+      { "id": "ms_savings", "label": "Save ₱50,000", "metric": "savingsCentavos", "target": 5000000 },
+      { "id": "ms_rent_on_time", "label": "Rent paid on time ×6", "metric": "rentPaidOnTime", "target": 6 }
+    ]
+  },
+  {
+    "id": "goal_professional", "name": "Professional",
+    "description": "Study, get promoted, make work your ladder.",
+    "milestones": [
+      { "id": "ms_education", "label": "Reach College education", "metric": "educationTier", "target": 3 },
+      { "id": "ms_promotions", "label": "Get promoted", "metric": "promotions", "target": 1 },
+      { "id": "ms_worked", "label": "Complete 60 shifts", "metric": "shiftsWorked", "target": 60 }
+    ]
+  },
+  {
+    "id": "goal_entrepreneur", "name": "Entrepreneur",
+    "description": "Build the capital now — the business slice comes later.",
+    "milestones": [
+      { "id": "ms_capital", "label": "Save ₱100,000 capital", "metric": "savingsCentavos", "target": 10000000 },
+      { "id": "ms_hustle", "label": "90 days employed", "metric": "daysEmployed", "target": 90 },
+      { "id": "ms_skills", "label": "Complete 6 trainings", "metric": "trainingsDone", "target": 6 }
+    ]
+  },
+  {
+    "id": "goal_creator", "name": "Creator",
+    "description": "Earn big from everything you do — wages, side gigs, windfalls.",
+    "milestones": [
+      { "id": "ms_income", "label": "Earn ₱100,000 total income", "metric": "totalEarnedCentavos", "target": 10000000 },
+      { "id": "ms_shifts", "label": "Complete 50 shifts", "metric": "shiftsWorked", "target": 50 },
+      { "id": "ms_favors", "label": "Complete 5 favors", "metric": "favorsCompleted", "target": 5 }
+    ]
+  },
+  {
+    "id": "goal_community", "name": "Community",
+    "description": "Be the neighbor people count on.",
+    "milestones": [
+      { "id": "ms_favors", "label": "Complete 10 favors", "metric": "favorsCompleted", "target": 10 },
+      { "id": "ms_festival", "label": "Attend a fiesta", "metric": "fiestaAttended", "target": 1 },
+      { "id": "ms_reputation", "label": "Reach 80% reputation", "metric": "reputationPercent", "target": 80 }
+    ]
+  }
+]

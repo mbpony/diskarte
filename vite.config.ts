@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
 export default defineConfig({
+  // Relative base so the built game works on GitHub Pages (/diskarte/),
+  // Netlify, Vercel, and Cloudflare Pages without per-host config.
+  base: './',
   plugins: [react()],
   resolve: {
     alias: {
