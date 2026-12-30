@@ -1,0 +1,11 @@
+import type { z } from 'zod';
+import {
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
+} from './schemas';
+
+export type ItemData = z.infer<typeof itemSchema>;
+export type JobData = z.infer<typeof jobSchema>;
+export type DocumentData = z.infer<typeof documentSchema>;
+export type NpcData = z.infer<typeof npcSchema>;
+export type PoiData = z.infer<typeof poiSchema>;
+export type ExpenseData = z.infer<typeof expenseSchema>;

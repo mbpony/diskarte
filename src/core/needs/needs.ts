@@ -2,7 +2,7 @@ export interface NeedsState { hunger: number; energy: number; mood: number; }
 export class Needs {
   private state: NeedsState = { hunger: 40, energy: 100, mood: 70 };
   get(): NeedsState { return { ...this.state }; }
-  apply(effects: Partial<NeedsState>): void {
+  apply(effects: { hunger?: number | undefined; energy?: number | undefined; mood?: number | undefined }): void {
     this.state = {
       hunger: clamp(this.state.hunger + (effects.hunger ?? 0)),
       energy: clamp(this.state.energy + (effects.energy ?? 0)),

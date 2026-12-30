@@ -7,3 +7,5 @@ export const toCentavos = (n: number): Centavos => {
 export const pesosToCentavos = (pesos: number): Centavos => toCentavos(Math.round(pesos * 100));
 export const formatPeso = (c: Centavos): string =>
   new Intl.NumberFormat('fil-PH', { style: 'currency', currency: 'PHP' }).format(c / 100);
+export const formatPesoShort = (c: Centavos): string =>
+  c % 100 === 0 ? `₱${(c / 100).toLocaleString('en-US')}` : formatPeso(c);

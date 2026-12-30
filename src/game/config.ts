@@ -3,7 +3,9 @@ export const GAME_HEIGHT = 640;
 
 export const TILE_SIZE = 32;
 export const PLAYER_SPEED = 140;
-export const INTERACT_DISTANCE = 40;
+export const INTERACT_DISTANCE = 48;
+export const PLAYER_SPAWN_X = 512;
+export const PLAYER_SPAWN_Y = 550;
 export const DAYS_PER_YEAR = 365;
 
 export const COLORS = {

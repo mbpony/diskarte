@@ -1,0 +1,4 @@
+[
+  { "id": "exp_rent", "name": "Boarding house rent", "amountCentavos": 18000, "cadence": "weekly", "chargeDayMod": 7 },
+  { "id": "exp_utilities", "name": "Utilities (kuryente at tubig)", "amountCentavos": 6500, "cadence": "weekly", "chargeDayMod": 7 }
+]

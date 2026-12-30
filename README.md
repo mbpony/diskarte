@@ -6,7 +6,18 @@ A single-player Filipino life & economic simulation set in a fictional, parallel
 
 ## Status
 
-**M1 foundation** — playable prototype of the core loop: walk the barangay, watch the clock, manage needs, and see the ledger. Full design lives in [`docs/GDD.md`](docs/GDD.md).
+**M1 prototype — core loop playable:**
+
+- Walk the barangay (arrows/WASD), press **E** to interact with 9 POIs
+- Buy food and load at the sari-sari store, bakery, karinderya (prices drift weekly)
+- Collect documents — clearances, medical, resume (some arrive days later)
+- Apply for jobs at the Employment Center: transparent hiring score, rejection reasons
+- Work shifts (7 AM–6 PM), daily wages at midnight, semi-monthly paydays on the 15th/30th
+- Rent and utilities every week — miss them and they go overdue
+- Needs (hunger/energy/mood) decay in real time; sleep at home until 6 AM
+- Live ledger records every centavo
+
+Full design lives in [`docs/GDD.md`](docs/GDD.md).
 
 ## Stack
 
@@ -46,11 +57,12 @@ src/
   app/          React app entry + composition
   game/         Phaser config, scenes, entities, systems
   core/         Pure domain logic (no React): time, finance, economy,
-                inventory, needs, career, business, npc, events, rng
+                inventory, needs, career (+ payroll), documents, npc,
+                events, rng, simulation (game master / orchestrator)
   data/         Static content (JSON) + Zod schemas
   state/        Zustand store wiring domain services together
   persistence/  Save/load
-  ui/           React components (HUD, panels, canvas host)
+  ui/           React components (HUD, panels, interaction modal, canvas host)
   types/        Shared types (money, result)
 tests/          Vitest suites
 tools/          Content validation

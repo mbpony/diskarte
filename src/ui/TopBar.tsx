@@ -1,14 +1,51 @@
-import type { Clock } from '../core/time/clock';
-import type { Wallet } from '../core/finance/wallet';
-import { formatPeso } from '../types/money';
+import { actions, useGameStore } from '../state/store';
+import { formatPesoShort } from '../types/money';
+import type { Speed } from '../core/time/clock';
 
-export function TopBar({ clock, wallet }: { clock: Clock; wallet: Wallet }): JSX.Element {
+const SPEEDS: Speed[] = [0, 1, 2, 4];
+const SPEED_LABEL: Record<Speed, string> = { 0: '⏸', 1: '▶', 2: '▶▶', 4: '▶▶▶' };
+
+export function TopBar(): JSX.Element {
+  const clock = useGameStore((s) => s.clock);
+  const wallet = useGameStore((s) => s.wallet);
+  const sim = useGameStore((s) => s.sim);
   const balance = wallet.balance();
+  const job = sim.currentJobData();
+  const overdue = sim.overdueCount();
+
   return (
-    <div className="flex gap-4 text-sm">
-      <span>{clock.format()}</span>
-      <span>Cash {formatPeso(balance.cash)}</span>
-      <span>Bank {formatPeso(balance.bank)}</span>
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <span className="font-semibold">{clock.format()}</span>
+      <span>Cash {formatPesoShort(balance.cash)}</span>
+      <span>Bank {formatPesoShort(balance.bank)}</span>
+      {job ? (
+        <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-200">
+          {job.title}
+        </span>
+      ) : (
+        <span className="rounded bg-white/10 px-2 py-0.5 text-xs text-white/60">Unemployed</span>
+      )}
+      {overdue > 0 && (
+        <span className="rounded bg-rose-500/25 px-2 py-0.5 text-xs font-semibold text-rose-200">
+          ⚠ {overdue} overdue bill{overdue > 1 ? 's' : ''}
+        </span>
+      )}
+      <div className="flex gap-1" role="group" aria-label="Game speed">
+        {SPEEDS.map((s) => (
+          <button
+            key={s}
+            className={`rounded px-2 py-0.5 text-xs ${
+              clock.now().speed === s
+                ? 'bg-amber-400 font-bold text-black'
+                : 'bg-white/10 text-white/70 hover:bg-white/20'
+            }`}
+            onClick={() => actions.setSpeed(s)}
+            aria-label={`Speed ${s === 0 ? 'paused' : `${s}x`}`}
+          >
+            {SPEED_LABEL[s]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

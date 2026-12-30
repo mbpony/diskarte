@@ -1,0 +1,11 @@
+[
+  { "id": "poi_home", "name": "Bahay", "x": 40, "y": 80, "w": 200, "h": 140, "kind": "home", "vendorIds": [], "description": "Your boarding house. Sleep to restore energy and let the next day begin." },
+  { "id": "poi_sari_sari", "name": "Sari-sari Store", "x": 280, "y": 80, "w": 180, "h": 140, "kind": "shop", "vendorIds": ["shop_sari_sari"], "description": "Aling Rosa's store. Snacks, drinks, and phone load." },
+  { "id": "poi_bakery", "name": "Bakery", "x": 500, "y": 80, "w": 180, "h": 140, "kind": "shop", "vendorIds": ["shop_bakery"], "description": "Fresh pandesal every morning." },
+  { "id": "poi_karinderya", "name": "Karinderya", "x": 720, "y": 80, "w": 220, "h": 140, "kind": "shop", "vendorIds": ["shop_karinderya"], "description": "Kuya Ben's home-cooked meals." },
+  { "id": "poi_barangay_hall", "name": "Barangay Hall", "x": 40, "y": 300, "w": 180, "h": 140, "kind": "documents", "vendorIds": [], "description": "Get clearances and valid IDs here." },
+  { "id": "poi_clinic", "name": "Clinic", "x": 260, "y": 300, "w": 170, "h": 140, "kind": "documents", "vendorIds": [], "description": "Dr. Cruz issues medical certificates." },
+  { "id": "poi_internet_cafe", "name": "Internet Cafe", "x": 470, "y": 300, "w": 180, "h": 140, "kind": "documents", "vendorIds": ["shop_internet_cafe"], "description": "Print your resume. Sells phone load too." },
+  { "id": "poi_employment_center", "name": "Employment Ctr.", "x": 680, "y": 300, "w": 200, "h": 140, "kind": "job_board", "vendorIds": [], "description": "Ate Liza posts job openings here." },
+  { "id": "poi_terminal", "name": "Terminal", "x": 900, "y": 300, "w": 100, "h": 140, "kind": "travel", "vendorIds": [], "description": "Tricycles to other barangays. Coming in a later milestone." }
+]

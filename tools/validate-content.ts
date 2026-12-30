@@ -1,13 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ZodTypeAny } from 'zod';
-import { itemSchema, jobSchema, documentSchema, npcSchema } from '../src/data/schemas';
+import {
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
+} from '../src/data/schemas';
 
 const checks: [string, ZodTypeAny][] = [
   ['items.json', itemSchema],
   ['jobs.json', jobSchema],
   ['documents.json', documentSchema],
   ['npcs.json', npcSchema],
+  ['pois.json', poiSchema],
+  ['expenses.json', expenseSchema],
 ];
 
 let failed = false;

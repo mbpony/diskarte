@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { itemSchema, jobSchema, documentSchema, npcSchema } from '../src/data/schemas';
+import {
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
+} from '../src/data/schemas';
 
-const read = (f: string): unknown[] => JSON.parse(readFileSync(join(process.cwd(), 'src/data', f), 'utf-8')) as unknown[];
+const read = (f: string): unknown[] =>
+  JSON.parse(readFileSync(join(process.cwd(), 'src/data', f), 'utf-8')) as unknown[];
 
 describe('content data', () => {
   it('items validate and prices are integer centavos', () => {
@@ -18,13 +21,34 @@ describe('content data', () => {
       }
     }
   });
-  it('documents and npcs validate', () => {
+  it('documents, npcs, pois and expenses validate', () => {
     expect(documentSchema.array().safeParse(read('documents.json')).success).toBe(true);
     expect(npcSchema.array().safeParse(read('npcs.json')).success).toBe(true);
+    expect(poiSchema.array().safeParse(read('pois.json')).success).toBe(true);
+    expect(expenseSchema.array().safeParse(read('expenses.json')).success).toBe(true);
   });
   it('every job employer and location resolves to an NPC or POI', () => {
     const npcs = new Set((read('npcs.json') as { id: string }[]).map((n) => n.id));
-    const jobs = read('jobs.json') as { employerId: string }[];
-    for (const j of jobs) expect(npcs.has(j.employerId)).toBe(true);
+    const pois = new Set((read('pois.json') as { id: string }[]).map((p) => p.id));
+    for (const j of read('jobs.json') as { employerId: string; locationId: string; skillMatch: string }[]) {
+      expect(npcs.has(j.employerId)).toBe(true);
+      expect(pois.has(j.locationId)).toBe(true);
+      expect(['communication', 'technical', 'intelligence']).toContain(j.skillMatch);
+    }
+  });
+  it('every document source POI and item vendor exists', () => {
+    const pois = read('pois.json') as { id: string; vendorIds: string[] }[];
+    const poiIds = new Set(pois.map((p) => p.id));
+    for (const d of read('documents.json') as { sourcePoiId: string }[]) {
+      expect(poiIds.has(d.sourcePoiId)).toBe(true);
+    }
+    const vendorSlots = new Set(pois.flatMap((p) => p.vendorIds));
+    for (const i of read('items.json') as { vendors: string[] }[]) {
+      for (const v of i.vendors) expect(vendorSlots.has(v)).toBe(true);
+    }
+  });
+  it('expense ids are unique', () => {
+    const ids = (read('expenses.json') as { id: string }[]).map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
