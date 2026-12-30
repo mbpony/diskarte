@@ -25,6 +25,9 @@ difficulty (Easy ₱10,000 → Survival ₱500). Randomize button included.
 - Working shifts builds experience and reputation, improving future hiring odds
 - Barangay events (GDD §15): a recurring fiesta every 10 days, bagyo, brownouts,
   supply delays, small windfalls and neighbor favors — prices react per category
+- Favor system (GDD §15.1, complete): each of the 5 NPCs offers a recurring favor —
+  errands, item deliveries, and meals — paying reputation (the social hiring lever)
+  with per-NPC cooldowns
 - Save/load with autosave on sleep, versioned save schema (v1), storage fallback
 - Live ledger records every centavo
 

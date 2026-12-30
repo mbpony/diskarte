@@ -44,6 +44,14 @@ export const saveDataSchema = z.object({
       lastRolledDay: z.number().int().nonnegative(),
     })
     .optional(),
+  favors: z
+    .array(
+      z.tuple([
+        z.string(),
+        z.object({ status: z.enum(['active', 'done']), readyDay: z.number().int().nonnegative() }),
+      ]),
+    )
+    .optional(),
   ledger: z.array(
     z.object({
       id: z.string(),

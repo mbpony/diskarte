@@ -2,6 +2,7 @@ import { actions, useGameStore } from '../state/store';
 import { catalogForPoi } from '../core/economy/shop';
 import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
 import { formatPesoShort, toCentavos } from '../types/money';
+import type { FavorData } from '../data/types';
 
 const KIND_CHIP: Record<string, string> = {
   home: 'bg-emerald-500/20 text-emerald-200',
@@ -33,6 +34,7 @@ export function InteractionModal(): JSX.Element | null {
   const dialogueLine = speaker
     ? speaker.dialogue[(now.day + hour) % speaker.dialogue.length]
     : null;
+  const favorHere = speaker ? data.favors.find((f) => f.npcId === speaker.id) : undefined;
 
   return (
     <div
@@ -72,6 +74,8 @@ export function InteractionModal(): JSX.Element | null {
             </span>
           </blockquote>
         )}
+
+        {speaker && favorHere && <FavorCard favor={favorHere} poiId={poi.id} />}
 
         {canWorkHere && currentJob && (
           <Section title={`Your job — ${currentJob.title}`}>
@@ -193,6 +197,49 @@ export function InteractionModal(): JSX.Element | null {
         </p>
       </div>
     </div>
+  );
+}
+
+function FavorCard({ favor, poiId }: { favor: FavorData; poiId: string }): JSX.Element {
+  const { favors, inventory, data, clock } = useGameStore.getState();
+  const day = clock.now().day;
+  const active = favors.isActive(favor.id);
+  const available = favors.isAvailable(favor.id, day);
+  const readyDay = favors.cooldownReadyDay(favor.id);
+  const itemName = favor.requiredItemId
+    ? data.items.find((i) => i.id === favor.requiredItemId)?.name
+    : undefined;
+  const hasItem = favor.requiredItemId ? inventory.has(favor.requiredItemId, 1) : false;
+
+  return (
+    <Section title={`Pabor — ${favor.title}`}>
+      <p className="text-xs text-white/60">{favor.description}</p>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        {active ? (
+          <ActionButton
+            label="Complete"
+            onClick={() => actions.run((s) => s.completeFavor(favor.id, poiId))}
+          />
+        ) : available ? (
+          <ActionButton
+            label="Accept"
+            onClick={() => actions.run((s) => s.acceptFavor(favor.id, poiId))}
+          />
+        ) : (
+          <span className="text-xs text-white/40">Back on Day {readyDay}</span>
+        )}
+        <span className="text-[11px] text-white/40">
+          +{Math.round(favor.rewardReputation * 100)}% rep
+          {favor.rewardHunger > 0 ? ' · free meal' : ''}
+          {favor.cashRewardCentavos > 0 ? ` · ${formatPesoShort(toCentavos(favor.cashRewardCentavos))}` : ''}
+        </span>
+      </div>
+      {active && favor.kind === 'item' && itemName && (
+        <p className={`mt-2 text-[11px] ${hasItem ? 'text-emerald-300' : 'text-amber-200'}`}>
+          {hasItem ? `✓ ${itemName} ready to hand over` : `Buy ${itemName} first, then come back`}
+        </p>
+      )}
+    </Section>
   );
 }
 

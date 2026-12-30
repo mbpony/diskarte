@@ -11,6 +11,7 @@ import { ExpenseService } from '../core/economy/expenses';
 import { PriceEngine } from '../core/economy/priceEngine';
 import { Scheduler, type NpcSchedule } from '../core/npc/scheduler';
 import { EventEngine } from '../core/events/eventEngine';
+import { FavorsService } from '../core/social/favors';
 import { Simulation, type JobOutcome } from '../core/simulation';
 import type { Result } from '../types/result';
 import { loadGame, saveGame, clearSave } from '../persistence/save';
@@ -25,13 +26,14 @@ import trainingJson from '../data/training.json';
 import eventsJson from '../data/events.json';
 import backgroundsJson from '../data/backgrounds.json';
 import difficultiesJson from '../data/difficulties.json';
+import favorsJson from '../data/favors.json';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
-  backgroundSchema, difficultySchema,
+  backgroundSchema, difficultySchema, favorSchema,
 } from '../data/schemas';
 import type {
   ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData, EventData,
-  BackgroundData, DifficultyData,
+  BackgroundData, DifficultyData, FavorData,
 } from '../data/types';
 
 const items: ItemData[] = itemSchema.array().parse(itemsJson);
@@ -44,6 +46,7 @@ const trainingDefs: TrainingData[] = trainingSchema.array().parse(trainingJson);
 const eventDefs: EventData[] = eventSchema.array().parse(eventsJson);
 const backgrounds: BackgroundData[] = backgroundSchema.array().parse(backgroundsJson);
 const difficulties: DifficultyData[] = difficultySchema.array().parse(difficultiesJson);
+const favorDefs: FavorData[] = favorSchema.array().parse(favorsJson);
 
 const schedules: NpcSchedule[] = npcs.map((n) => ({
   npcId: n.id, role: n.role, startHour: n.startHour, endHour: n.endHour, poiId: n.poiId,
@@ -62,12 +65,14 @@ function createGame(save?: SaveDataV1) {
   const expenses = new ExpenseService(expenseDefs);
   const scheduler = new Scheduler(schedules);
   const events = new EventEngine(20260, eventDefs);
+  const favors = new FavorsService();
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
-    expenses, priceEngine, events, items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
+    expenses, priceEngine, events, scheduler, favors, favorDefs,
+    items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   if (save) sim.applySave(save);
-  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events };
+  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events, favors };
 }
 
 export type Phase = 'title' | 'creation' | 'playing';
@@ -91,10 +96,11 @@ export interface GameState {
   priceEngine: PriceEngine;
   scheduler: Scheduler;
   events: EventEngine;
+  favors: FavorsService;
   data: {
     items: ItemData[]; jobs: JobData[]; documents: DocumentData[]; npcs: NpcData[];
     pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
-    backgrounds: BackgroundData[]; difficulties: DifficultyData[];
+    backgrounds: BackgroundData[]; difficulties: DifficultyData[]; favors: FavorData[];
   };
 }
 
@@ -112,7 +118,7 @@ export const useGameStore = create<GameState>()(() => ({
   ...game,
   data: {
     items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs,
-    training: trainingDefs, backgrounds, difficulties,
+    training: trainingDefs, backgrounds, difficulties, favors: favorDefs,
   },
 }));
 

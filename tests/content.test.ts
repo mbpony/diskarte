@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, favorSchema,
 } from '../src/data/schemas';
 
 const read = (f: string): unknown[] =>
@@ -45,6 +45,23 @@ describe('content data', () => {
     const vendorSlots = new Set(pois.flatMap((p) => p.vendorIds));
     for (const i of read('items.json') as { vendors: string[] }[]) {
       for (const v of i.vendors) expect(vendorSlots.has(v)).toBe(true);
+    }
+  });
+  it('every NPC workplace POI exists', () => {
+    const poiIds = new Set((read('pois.json') as { id: string }[]).map((p) => p.id));
+    for (const n of read('npcs.json') as { poiId: string }[]) {
+      expect(poiIds.has(n.poiId)).toBe(true);
+    }
+  });
+  it('favors reference real NPCs at their own POIs with real items', () => {
+    expect(favorSchema.array().safeParse(read('favors.json')).success).toBe(true);
+    const npcs = new Map((read('npcs.json') as { id: string; poiId: string }[]).map((n) => [n.id, n.poiId]));
+    const poiIds = new Set((read('pois.json') as { id: string }[]).map((p) => p.id));
+    const itemIds = new Set((read('items.json') as { id: string }[]).map((i) => i.id));
+    for (const f of read('favors.json') as { npcId: string; poiId: string; requiredItemId?: string }[]) {
+      expect(npcs.get(f.npcId)).toBe(f.poiId);
+      expect(poiIds.has(f.poiId)).toBe(true);
+      if (f.requiredItemId) expect(itemIds.has(f.requiredItemId)).toBe(true);
     }
   });
   it('expense ids are unique', () => {

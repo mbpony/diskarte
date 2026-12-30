@@ -90,3 +90,16 @@ export const eventSchema = z.object({
     mood: z.number().optional(),
   }),
 });
+export const favorSchema = z.object({
+  id: z.string(), npcId: z.string(), poiId: z.string(),
+  title: z.string(), description: z.string(),
+  kind: z.enum(['item', 'errand']),
+  requiredItemId: z.string().optional(),
+  cashRewardCentavos: z.number().int().nonnegative(),
+  durationMinutes: z.number().int().positive(),
+  energyCost: z.number().int().nonnegative(),
+  rewardReputation: z.number().min(0).max(0.5),
+  rewardMood: z.number(),
+  rewardHunger: z.number().nonnegative(),
+  cooldownDays: z.number().int().min(1).max(14),
+});

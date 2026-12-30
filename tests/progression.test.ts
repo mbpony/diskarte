@@ -1,56 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Simulation } from '../src/core/simulation';
-import { Clock } from '../src/core/time/clock';
-import { Wallet } from '../src/core/finance/wallet';
-import { Ledger } from '../src/core/finance/ledger';
-import { TransactionService } from '../src/core/finance/transaction';
-import { Needs } from '../src/core/needs/needs';
-import { Inventory } from '../src/core/inventory/inventory';
-import { CareerService } from '../src/core/career/career';
-import { DocumentsService } from '../src/core/documents/documents';
-import { ExpenseService } from '../src/core/economy/expenses';
-import { PriceEngine } from '../src/core/economy/priceEngine';
-import { EventEngine } from '../src/core/events/eventEngine';
+import { makeGame } from './helpers';
 import { saveDataSchema } from '../src/persistence/saveSchema';
 import type { SaveDataV1 } from '../src/persistence/saveSchema';
-import {
-  itemSchema, jobSchema, documentSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
-} from '../src/data/schemas';
-import itemsJson from '../src/data/items.json';
-import jobsJson from '../src/data/jobs.json';
-import documentsJson from '../src/data/documents.json';
-import poisJson from '../src/data/pois.json';
-import expensesJson from '../src/data/expenses.json';
-import trainingJson from '../src/data/training.json';
-import eventsJson from '../src/data/events.json';
 import { toCentavos } from '../src/types/money';
 
-const items = itemSchema.array().parse(itemsJson);
-const jobs = jobSchema.array().parse(jobsJson);
-const documentDefs = documentSchema.array().parse(documentsJson);
-const pois = poiSchema.array().parse(poisJson);
-const expenseDefs = expenseSchema.array().parse(expensesJson);
-const trainingDefs = trainingSchema.array().parse(trainingJson);
-const eventDefs = eventSchema.array().parse(eventsJson);
-
-function makeSim() {
-  const clock = new Clock();
-  const wallet = new Wallet();
-  const ledger = new Ledger();
-  const tx = new TransactionService(wallet, ledger);
-  const needs = new Needs();
-  const inventory = new Inventory();
-  const documents = new DocumentsService();
-  const career = new CareerService();
-  const priceEngine = new PriceEngine(1337);
-  const expenses = new ExpenseService(expenseDefs);
-  const events = new EventEngine(20260, eventDefs);
-  const sim = new Simulation({
-    clock, wallet, ledger, tx, needs, inventory, documents, career,
-    expenses, priceEngine, events, items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
-  });
-  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine };
-}
+const makeSim = makeGame;
 
 describe('training & education (GDD §12.5)', () => {
   it('raises a skill and charges for the course', () => {

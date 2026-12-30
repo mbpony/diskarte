@@ -14,9 +14,11 @@ import type { DocumentsService } from './documents/documents';
 import type { ExpenseService } from './economy/expenses';
 import type { PriceEngine } from './economy/priceEngine';
 import type { EventEngine } from './events/eventEngine';
+import type { Scheduler } from './npc/scheduler';
+import type { FavorsService } from './social/favors';
 import type {
   ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData,
-  BackgroundData, DifficultyData,
+  BackgroundData, DifficultyData, FavorData,
 } from '../data/types';
 import type { SaveDataV1 } from '../persistence/saveSchema';
 
@@ -35,6 +37,9 @@ export interface SimulationDeps {
   expenses: ExpenseService;
   priceEngine: PriceEngine;
   events: EventEngine;
+  scheduler: Scheduler;
+  favors: FavorsService;
+  favorDefs: FavorData[];
   items: ItemData[];
   documentDefs: DocumentData[];
   jobs: JobData[];
@@ -284,6 +289,73 @@ export class Simulation {
         : 'Training complete. You feel more capable.');
   }
 
+  // --- social favors (GDD §15.1) -----------------------------------------------
+
+  private favorNpcOnDuty(poiId: string, npcId: string): boolean {
+    const hour = Math.floor(this.deps.clock.now().minutes / 60);
+    return this.deps.scheduler.atPoi(poiId, hour).includes(npcId);
+  }
+
+  acceptFavor(favorId: string, atPoiId: string): Result<string> {
+    const favor = this.deps.favorDefs.find((f) => f.id === favorId);
+    if (!favor) return err(`Unknown favor: ${favorId}`);
+    if (favor.poiId !== atPoiId) return err('That favor belongs somewhere else');
+    if (!this.favorNpcOnDuty(favor.poiId, favor.npcId)) {
+      return err('They are not around right now — come back during their hours');
+    }
+    if (!this.deps.favors.isAvailable(favorId, this.deps.clock.now().day)) {
+      return err('They have nothing for you right now');
+    }
+    this.deps.favors.accept(favorId);
+    return ok(`Favor accepted: ${favor.title}`);
+  }
+
+  completeFavor(favorId: string, atPoiId: string): Result<string> {
+    const favor = this.deps.favorDefs.find((f) => f.id === favorId);
+    if (!favor) return err(`Unknown favor: ${favorId}`);
+    if (favor.poiId !== atPoiId) return err('That favor belongs somewhere else');
+    if (!this.deps.favors.isActive(favorId)) return err("You haven't accepted this favor yet");
+    if (!this.favorNpcOnDuty(favor.poiId, favor.npcId)) {
+      return err('They are not around right now — come back during their hours');
+    }
+
+    // Requirements
+    if (favor.kind === 'item') {
+      if (!favor.requiredItemId) return err('Favor data missing an item requirement');
+      const item = this.deps.items.find((i) => i.id === favor.requiredItemId);
+      if (!this.deps.inventory.has(favor.requiredItemId, 1)) {
+        return err(`Bring ${item?.name ?? favor.requiredItemId} first`);
+      }
+      this.deps.inventory.remove(favor.requiredItemId, 1);
+    }
+    if (favor.kind === 'errand') {
+      if (this.deps.needs.get().energy < favor.energyCost) {
+        return err('Too exhausted for that right now — sleep first');
+      }
+      this.advanceMinutes(favor.durationMinutes);
+      this.deps.needs.apply({ energy: -favor.energyCost });
+    }
+
+    // Rewards: reputation is the social lever that improves hiring odds.
+    this.deps.career.skills.reputation = Math.min(
+      1,
+      this.deps.career.skills.reputation + favor.rewardReputation,
+    );
+    this.deps.needs.apply({
+      mood: favor.rewardMood,
+      hunger: favor.rewardHunger > 0 ? favor.rewardHunger : undefined,
+    });
+    if (favor.cashRewardCentavos > 0) {
+      this.deps.tx.eventCash(toCentavos(favor.cashRewardCentavos), favor.title);
+    }
+    this.deps.favors.complete(favorId, this.deps.clock.now().day, favor.cooldownDays);
+    return ok(
+      favor.rewardHunger > 0
+        ? `${favor.title} — done, and the free meal was worth it.`
+        : `${favor.title} — done. They won't forget this.`,
+    );
+  }
+
   // --- persistence ------------------------------------------------------------
 
   // Character creation (GDD §4.1): apply background + difficulty to a fresh game.
@@ -326,6 +398,7 @@ export class Simulation {
       overdue: d.expenses.overdueSnapshot(),
       prices: d.priceEngine.snapshot(),
       events: d.events.snapshot(),
+      favors: d.favors.snapshot(),
       ledger: d.ledger.snapshot(30),
     };
   }
@@ -346,6 +419,7 @@ export class Simulation {
       save.overdue.map(([id, o]) => [id, { amount: toCentavos(o.amount), dayDue: o.dayDue }]),
     );
     if (save.events) d.events.restore({ active: save.events.active, lastRolledDay: save.events.lastRolledDay });
+    if (save.favors) d.favors.restore(save.favors);
     d.priceEngine.restore(save.prices);
     d.ledger.restore(
       save.ledger.map((e) => ({

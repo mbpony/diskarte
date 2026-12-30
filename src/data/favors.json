@@ -1,0 +1,47 @@
+[
+  {
+    "id": "fav_rosa_load", "npcId": "npc_aling_rosa", "poiId": "poi_sari_sari",
+    "title": "Pa-load naman",
+    "description": "Aling Rosa's phone died but she can't leave the counter unattended. Buy a Load ₱50 from her own shelf and hand it over — she squares up with a little extra.",
+    "kind": "item", "requiredItemId": "item_load_50",
+    "cashRewardCentavos": 5500, "durationMinutes": 15, "energyCost": 0,
+    "rewardReputation": 0.06, "rewardMood": 5, "rewardHunger": 0,
+    "cooldownDays": 4
+  },
+  {
+    "id": "fav_domeng_tricycle", "npcId": "npc_mang_domeng", "poiId": "poi_terminal",
+    "title": "Linisin ang tricycle",
+    "description": "Mang Domeng's knees ache tonight. Wash and wax the tricycle for him before the evening run.",
+    "kind": "errand",
+    "cashRewardCentavos": 0, "durationMinutes": 30, "energyCost": 12,
+    "rewardReputation": 0.05, "rewardMood": 4, "rewardHunger": 0,
+    "cooldownDays": 2
+  },
+  {
+    "id": "fav_liza_sorting", "npcId": "npc_ate_liza", "poiId": "poi_employment_center",
+    "title": "Ihanda ang applications",
+    "description": "A stack of applications needs sorting before the morning rush. Employers remember who helps out.",
+    "kind": "errand",
+    "cashRewardCentavos": 0, "durationMinutes": 60, "energyCost": 18,
+    "rewardReputation": 0.1, "rewardMood": 3, "rewardHunger": 0,
+    "cooldownDays": 3
+  },
+  {
+    "id": "fav_cruz_meds", "npcId": "npc_dr_cruz", "poiId": "poi_clinic",
+    "title": "Tulong sa botika",
+    "description": "Dr. Cruz needs medicine boxes carried and counted. An hour of honest work at the clinic.",
+    "kind": "errand",
+    "cashRewardCentavos": 0, "durationMinutes": 45, "energyCost": 15,
+    "rewardReputation": 0.07, "rewardMood": 3, "rewardHunger": 0,
+    "cooldownDays": 3
+  },
+  {
+    "id": "fav_ben_kaldero", "npcId": "npc_kuya_ben", "poiId": "poi_karinderya",
+    "title": "Sahod ng kaldero",
+    "description": "Kuya Ben is swamped prepping for the lunch rush. Lend a hand — he always feeds his helpers.",
+    "kind": "errand",
+    "cashRewardCentavos": 0, "durationMinutes": 40, "energyCost": 15,
+    "rewardReputation": 0.06, "rewardMood": 6, "rewardHunger": 45,
+    "cooldownDays": 2
+  }
+]
