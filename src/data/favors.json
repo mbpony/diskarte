@@ -9,7 +9,7 @@
     "cooldownDays": 4
   },
   {
-    "id": "fav_domeng_tricycle", "npcId": "npc_mang_domeng", "poiId": "poi_terminal",
+    "id": "fav_domeng_tricycle", "npcId": "npc_mang_domeng", "poiId": "poi_tricycle_terminal",
     "title": "Linisin ang tricycle",
     "description": "Mang Domeng's knees ache tonight. Wash and wax the tricycle for him before the evening run.",
     "kind": "errand",

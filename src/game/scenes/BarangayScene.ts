@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import {
   COLORS, GAME_HEIGHT, GAME_WIDTH, INTERACT_DISTANCE,
   PLAYER_SPAWN_X, PLAYER_SPAWN_Y, PLAYER_SPEED,
+  WORLD_HEIGHT, WORLD_WIDTH,
 } from '../config';
 import poisJson from '../../data/pois.json';
 import { poiSchema } from '../../data/schemas';
@@ -16,6 +17,11 @@ const KIND_COLORS: Record<PoiData['kind'], number> = {
   documents: 0x5c7f9a,
   job_board: 0x9a5c7a,
   travel: 0x5f6f66,
+  market: 0x8f7a4a,
+  convenience: 0x9a8a5c,
+  services: 0x6f7f8f,
+  rentals: 0x7f6f5f,
+  park: 0x5f8f5a,
 };
 
 // Ambient light by hour: piecewise color + alpha, lerped at the seams (GDD §16.1
@@ -47,7 +53,8 @@ function lightAt(hour: number): { color: number; alpha: number } {
   return { color: last[1], alpha: last[2] };
 }
 
-// v0.3: data-driven barangay — day/night ambience, on-duty NPC markers, interaction glow.
+// v0.4: full San Isidro map (GDD §5.3: 2048×1536) — camera follows, jeepney stops,
+// tricycle hops, rain during bagyo, day/night ambience, on-duty NPC markers.
 export class BarangayScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Rectangle;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -56,6 +63,7 @@ export class BarangayScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text;
   private overlay!: Phaser.GameObjects.Rectangle;
   private highlight!: Phaser.GameObjects.Graphics;
+  private rain!: Phaser.GameObjects.Graphics;
   private npcLayer!: Phaser.GameObjects.Container;
   private nearPoi: PoiData | null = null;
   private drawnHour = -1;
@@ -64,15 +72,25 @@ export class BarangayScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(COLORS.bg);
+    this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+    this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.drawWorld();
-    this.player = this.add.rectangle(PLAYER_SPAWN_X, PLAYER_SPAWN_Y, 16, 16, COLORS.accent);
-    this.physics.add.existing(this.player);
-    (this.player.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
+
     this.highlight = this.add.graphics().setDepth(4);
     this.npcLayer = this.add.container(0, 0).setDepth(5);
+
+    this.player = this.add.rectangle(PLAYER_SPAWN_X, PLAYER_SPAWN_Y, 16, 16, COLORS.accent);
+    this.physics.add.existing(this.player);
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    body.setCollideWorldBounds(true);
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+
+    // Viewport-fixed layers (scrollFactor 0): ambient tint, rain, prompt.
     this.overlay = this.add
       .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0)
-      .setDepth(10);
+      .setDepth(10)
+      .setScrollFactor(0);
+    this.rain = this.add.graphics().setDepth(11).setScrollFactor(0);
     const kb = this.input.keyboard!;
     this.cursors = kb.createCursorKeys();
     this.wasd = { w: kb.addKey('W'), a: kb.addKey('A'), s: kb.addKey('S'), d: kb.addKey('D') };
@@ -83,11 +101,12 @@ export class BarangayScene extends Phaser.Scene {
         padding: { x: 8, y: 4 },
       })
       .setOrigin(0.5)
-      .setDepth(20);
+      .setDepth(20)
+      .setScrollFactor(0);
   }
 
   update(): void {
-    const { activePoiId, clock, scheduler, data } = useGameStore.getState();
+    const { activePoiId, clock, scheduler, data, pendingTeleportPoiId } = useGameStore.getState();
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     if (activePoiId) {
       body.setVelocity(0, 0);
@@ -102,12 +121,25 @@ export class BarangayScene extends Phaser.Scene {
     }
     this.updateNearPoi();
 
+    // Tricycle/jeepney arrival: place the player at the destination's doorstep.
+    if (pendingTeleportPoiId) {
+      const dest = POIS.find((p) => p.id === pendingTeleportPoiId);
+      if (dest) {
+        this.player.setPosition(dest.x + dest.w / 2, dest.y + dest.h + 24);
+        body.reset(this.player.x, this.player.y);
+      }
+      useGameStore.setState({ pendingTeleportPoiId: null });
+    }
+
     const now = clock.now();
     const hour = Math.floor(now.minutes / 60);
 
     // Ambient tint follows the in-game clock.
     const { color, alpha } = lightAt(now.minutes / 60);
     this.overlay.setFillStyle(color, alpha);
+
+    // Rain while bagyo is active (GDD §5.4: weather as visual + mood modifier).
+    this.drawRain();
 
     // Interaction glow around the nearest POI (hidden while a modal is open).
     this.highlight.clear();
@@ -144,6 +176,23 @@ export class BarangayScene extends Phaser.Scene {
     }
   }
 
+  private drawRain(): void {
+    const raining = useGameStore.getState().sim.activeEvents().some((e) => e.id === 'evt_bagyo');
+    this.rain.clear();
+    if (!raining) return;
+    const t = this.time.now;
+    this.rain.lineStyle(1, 0xaaccee, 0.4);
+    for (let i = 0; i < 48; i++) {
+      const seed = i * 2654435761;
+      const x = ((seed >>> 8) % GAME_WIDTH + ((t / 3) % GAME_HEIGHT)) % GAME_WIDTH;
+      const y = ((seed >>> 16) % GAME_HEIGHT + t / 2) % GAME_HEIGHT;
+      this.rain.beginPath();
+      this.rain.moveTo(x, y);
+      this.rain.lineTo(x - 4, y + 14);
+      this.rain.strokePath();
+    }
+  }
+
   private updateNearPoi(): void {
     const px = this.player.x;
     const py = this.player.y;
@@ -164,8 +213,11 @@ export class BarangayScene extends Phaser.Scene {
 
   private drawWorld(): void {
     const g = this.add.graphics();
-    g.fillStyle(COLORS.street, 1).fillRect(0, GAME_HEIGHT - 120, GAME_WIDTH, 120);
-    g.fillStyle(COLORS.sidewalk, 1).fillRect(0, GAME_HEIGHT - 140, GAME_WIDTH, 20);
+    // Streets: a band along the bottom plus avenues between POI rows.
+    g.fillStyle(COLORS.street, 1).fillRect(0, 1150, WORLD_WIDTH, 386);
+    g.fillStyle(COLORS.sidewalk, 1).fillRect(0, 1120, WORLD_WIDTH, 30);
+    g.fillStyle(COLORS.sidewalk, 1).fillRect(0, 340, WORLD_WIDTH, 26);
+    g.fillStyle(COLORS.sidewalk, 1).fillRect(0, 700, WORLD_WIDTH, 26);
     for (const p of POIS) {
       g.fillStyle(KIND_COLORS[p.kind], 1).fillRect(p.x, p.y, p.w, p.h);
       this.add.text(p.x + 10, p.y + 10, p.name, {

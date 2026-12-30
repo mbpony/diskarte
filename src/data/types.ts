@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
-  backgroundSchema, difficultySchema, favorSchema,
+  backgroundSchema, difficultySchema, favorSchema, transportSchema,
 } from './schemas';
 
 export type ItemData = z.infer<typeof itemSchema>;
@@ -15,3 +15,4 @@ export type EventData = z.infer<typeof eventSchema>;
 export type BackgroundData = z.infer<typeof backgroundSchema>;
 export type DifficultyData = z.infer<typeof difficultySchema>;
 export type FavorData = z.infer<typeof favorSchema>;
+export type TransportData = z.infer<typeof transportSchema>;

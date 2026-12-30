@@ -1,6 +1,6 @@
 [
   { "id": "npc_aling_rosa", "name": "Aling Rosa", "role": "Sari-sari owner", "poiId": "poi_sari_sari", "startHour": 6, "endHour": 21, "dialogue": ["Ay, anak! Anong bibilhin mo?", "Sukli mo, oh. Ingat ka palagi."] },
-  { "id": "npc_mang_domeng", "name": "Mang Domeng", "role": "Tricycle driver", "poiId": "poi_terminal", "startHour": 6, "endHour": 20, "dialogue": ["Sakay na, boss! Malapit lang 'to.", "Traffik ngayon, pero kaya natin 'yan."] },
+  { "id": "npc_mang_domeng", "name": "Mang Domeng", "role": "Tricycle driver", "poiId": "poi_tricycle_terminal", "startHour": 6, "endHour": 20, "dialogue": ["Sakay na, boss! Malapit lang 'to.", "Traffik ngayon, pero kaya natin 'yan."] },
   { "id": "npc_ate_liza", "name": "Ate Liza", "role": "Employment center staff", "poiId": "poi_employment_center", "startHour": 8, "endHour": 17, "dialogue": ["May bagong bakante ngayon. Tingnan mo ang board.", "Huwag kang mawalan ng pag-asa."] },
   { "id": "npc_dr_cruz", "name": "Dr. Cruz", "role": "Clinic nurse", "poiId": "poi_clinic", "startHour": 8, "endHour": 17, "dialogue": ["Kailangan mo ng medical certificate? Dito lang.", "Kumain ka muna bago magtrabaho, ha?"] },
   { "id": "npc_kuya_ben", "name": "Kuya Ben", "role": "Karinderya owner", "poiId": "poi_karinderya", "startHour": 5, "endHour": 19, "dialogue": ["Mainit ang lugaw. Kain na!", "Kailangan ko ng katulong. May medical ka ba?"] }

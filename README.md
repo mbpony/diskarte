@@ -6,6 +6,12 @@ A single-player Filipino life & economic simulation set in a fictional, parallel
 
 ## Status
 
+**M1.5 — full San Isidro map + transport (GDD §5.3, §11):** all **15 POIs** of the MVP
+map (public market, convenience store, commercial strip, rental listings, public park,
+tricycle + jeepney terminals), a 2048×1536 world with camera follow, the **San Isidro
+Loop jeepney route** (4 boardable stops, ₱12, 20-min rides), **door-to-door tricycles**
+(₱15, 5 min), free park benches, and rain during bagyo.
+
 **M1 — San Isidro: COMPLETE (v0.1.0).** One barangay, one complete employment journey,
 plus the social and survival texture that makes it a life rather than a spreadsheet:
 

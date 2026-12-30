@@ -10,6 +10,11 @@ const KIND_CHIP: Record<string, string> = {
   documents: 'bg-sky-500/20 text-sky-200',
   job_board: 'bg-pink-500/20 text-pink-200',
   travel: 'bg-white/10 text-white/60',
+  market: 'bg-lime-500/20 text-lime-200',
+  convenience: 'bg-yellow-500/20 text-yellow-200',
+  services: 'bg-cyan-500/20 text-cyan-200',
+  rentals: 'bg-orange-500/20 text-orange-200',
+  park: 'bg-green-500/20 text-green-200',
 };
 
 export function InteractionModal(): JSX.Element | null {
@@ -180,14 +185,25 @@ export function InteractionModal(): JSX.Element | null {
           </Section>
         )}
 
-        {poi.kind === 'travel' && (
+        {poi.kind === 'travel' && <TransportSection poiId={poi.id} />}
+
+        {poi.kind === 'park' && (
+          <Section title="Public park">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">Sit on a bench — free. 15 minutes, some mood and energy back. Fiesta grounds.</span>
+              <ActionButton label="Rest" onClick={() => actions.restAtPark()} />
+            </div>
+          </Section>
+        )}
+
+        {poi.kind === 'rentals' && (
           <p className="rounded bg-white/5 p-3 text-xs text-white/50">
-            Travel to other barangays arrives in a later milestone.
+            Rooms and apartments — renting your own place arrives in a later milestone (§9).
           </p>
         )}
 
         {catalog.length === 0 && docsHere.length === 0 && trainingHere.length === 0
-          && poi.kind !== 'job_board' && poi.kind !== 'home' && poi.kind !== 'travel'
+          && !['job_board', 'home', 'travel', 'park', 'rentals'].includes(poi.kind)
           && !canWorkHere && (
           <p className="rounded bg-white/5 p-3 text-xs text-white/50">Nothing to do here yet.</p>
         )}
@@ -240,6 +256,53 @@ function FavorCard({ favor, poiId }: { favor: FavorData; poiId: string }): JSX.E
         </p>
       )}
     </Section>
+  );
+}
+
+function TransportSection({ poiId }: { poiId: string }): JSX.Element {
+  const { data } = useGameStore.getState();
+  const route = data.transport.jeepneyRoutes[0];
+  if (!route) return <></>;
+  const isJeepneyStop = route.stopPoiIds.includes(poiId);
+  const isTricycleTerminal = poiId === 'poi_tricycle_terminal';
+  const poiName = (id: string): string => data.pois.find((p) => p.id === id)?.name ?? id;
+  return (
+    <>
+      {isJeepneyStop && (
+        <Section
+          title={`Jeepney — ${route.name} · ${formatPesoShort(toCentavos(route.fareCentavos))} / ${route.rideMinutes} min`}
+        >
+          <ul className="space-y-1.5">
+            {route.stopPoiIds.filter((s) => s !== poiId).map((stop) => (
+              <li key={stop} className="flex items-center justify-between gap-2 text-sm">
+                <span>{poiName(stop)}</span>
+                <ActionButton label="Ride" onClick={() => actions.rideJeepney(stop)} />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1.5 text-[11px] text-white/40">Full loop: {route.loopMinutes} min. Fares rise with fuel price events (later milestone).</p>
+        </Section>
+      )}
+      {isTricycleTerminal && (
+        <Section
+          title={`Tricycle — door-to-door · ${formatPesoShort(toCentavos(data.transport.tricycle.fareCentavos))} / ${data.transport.tricycle.hopMinutes} min`}
+        >
+          <div className="grid grid-cols-2 gap-1.5">
+            {data.pois
+              .filter((p) => p.id !== poiId && p.kind !== 'travel')
+              .map((p) => (
+                <button
+                  key={p.id}
+                  className="rounded bg-white/10 px-2 py-1.5 text-left text-xs hover:bg-white/20"
+                  onClick={() => actions.tricycleHop(p.id)}
+                >
+                  {p.name}
+                </button>
+              ))}
+          </div>
+        </Section>
+      )}
+    </>
   );
 }
 

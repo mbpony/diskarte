@@ -14,7 +14,7 @@ import { FavorsService } from '../src/core/social/favors';
 import { Simulation } from '../src/core/simulation';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
-  trainingSchema, eventSchema, backgroundSchema, difficultySchema, favorSchema,
+  trainingSchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
 } from '../src/data/schemas';
 import itemsJson from '../src/data/items.json';
 import jobsJson from '../src/data/jobs.json';
@@ -27,6 +27,7 @@ import eventsJson from '../src/data/events.json';
 import backgroundsJson from '../src/data/backgrounds.json';
 import difficultiesJson from '../src/data/difficulties.json';
 import favorsJson from '../src/data/favors.json';
+import transportJson from '../src/data/transport.json';
 
 export const data = {
   items: itemSchema.array().parse(itemsJson),
@@ -40,6 +41,7 @@ export const data = {
   backgrounds: backgroundSchema.array().parse(backgroundsJson),
   difficulties: difficultySchema.array().parse(difficultiesJson),
   favors: favorSchema.array().parse(favorsJson),
+  transport: transportSchema.parse(transportJson),
 };
 
 export interface GameServices {
@@ -80,7 +82,7 @@ export function makeGame(eventSeed = 1): GameServices {
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors,
-    favorDefs: data.favors,
+    favorDefs: data.favors, transport: data.transport,
     items: data.items, documentDefs: data.documents, jobs: data.jobs,
     expenseDefs: data.expenses, pois: data.pois, training: data.training,
   });

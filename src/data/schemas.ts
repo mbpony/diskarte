@@ -32,7 +32,7 @@ export const npcSchema = z.object({
 export const poiSchema = z.object({
   id: z.string(), name: z.string(),
   x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int(),
-  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel']),
+  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park']),
   vendorIds: z.array(z.string()),
   description: z.string(),
 });
@@ -88,6 +88,21 @@ export const eventSchema = z.object({
     hunger: z.number().optional(),
     energy: z.number().optional(),
     mood: z.number().optional(),
+  }),
+});
+export const transportSchema = z.object({
+  jeepneyRoutes: z.array(
+    z.object({
+      id: z.string(), name: z.string(),
+      stopPoiIds: z.array(z.string()).min(3),
+      fareCentavos: z.number().int().positive(),
+      rideMinutes: z.number().int().positive(),
+      loopMinutes: z.number().int().positive(),
+    }),
+  ),
+  tricycle: z.object({
+    fareCentavos: z.number().int().positive(),
+    hopMinutes: z.number().int().positive(),
   }),
 });
 export const favorSchema = z.object({

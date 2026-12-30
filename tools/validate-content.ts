@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { ZodTypeAny } from 'zod';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
-  backgroundSchema, difficultySchema, favorSchema,
+  backgroundSchema, difficultySchema, favorSchema, transportSchema,
 } from '../src/data/schemas';
 
 const checks: [string, ZodTypeAny][] = [
@@ -33,5 +33,16 @@ for (const [file, schema] of checks) {
     console.log(`✓ ${file} (${count} entries)`);
   }
 }
+
+// transport.json is a single object, not an array
+const transport = JSON.parse(readFileSync(join(process.cwd(), 'src/data', 'transport.json'), 'utf-8')) as unknown;
+const transportResult = transportSchema.safeParse(transport);
+if (!transportResult.success) {
+  console.error('✗ transport.json:', transportResult.error.issues);
+  failed = true;
+} else {
+  console.log('✓ transport.json (1 route + tricycle)');
+}
+
 if (failed) process.exit(1);
 console.log('All content valid.');

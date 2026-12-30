@@ -18,7 +18,7 @@ import type { Scheduler } from './npc/scheduler';
 import type { FavorsService } from './social/favors';
 import type {
   ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData,
-  BackgroundData, DifficultyData, FavorData,
+  BackgroundData, DifficultyData, FavorData, TransportData,
 } from '../data/types';
 import type { SaveDataV1 } from '../persistence/saveSchema';
 
@@ -40,6 +40,7 @@ export interface SimulationDeps {
   scheduler: Scheduler;
   favors: FavorsService;
   favorDefs: FavorData[];
+  transport: TransportData;
   items: ItemData[];
   documentDefs: DocumentData[];
   jobs: JobData[];
@@ -287,6 +288,52 @@ export class Simulation {
       : def.grantsEducationProgress
         ? `Equivalency progress ${result.educationProgress}/3.`
         : 'Training complete. You feel more capable.');
+  }
+
+  // --- transportation (GDD §11) -------------------------------------------------
+
+  private poiIsLocal(poiId: string): boolean {
+    return this.deps.pois.some((p) => p.id === poiId);
+  }
+
+  // Jeepney: fixed route, fare shown before boarding, single ride 20 min.
+  boardJeepney(targetStopPoiId: string, atPoiId: string): Result<string> {
+    const route = this.deps.transport.jeepneyRoutes[0];
+    if (!route) return err('No jeepney routes yet');
+    if (!this.poiIsLocal(atPoiId)) return err('Unknown stop');
+    if (!route.stopPoiIds.includes(atPoiId)) {
+      return err('Board at any route stop: terminal, market, employment center, or clinic');
+    }
+    if (!route.stopPoiIds.includes(targetStopPoiId)) {
+      return err('That stop is not on the San Isidro Loop');
+    }
+    if (targetStopPoiId === atPoiId) return err('You are already there');
+    const paid = this.deps.tx.purchase(toCentavos(route.fareCentavos), `Jeepney fare — ${route.name}`);
+    if (!paid.ok) return paid;
+    this.advanceMinutes(route.rideMinutes);
+    return ok(`Rode the jeepney for ₱${route.fareCentavos / 100}.`);
+  }
+
+  // Tricycle: door-to-door hop from the tricycle terminal to any POI.
+  tricycleHop(atPoiId: string, targetPoiId: string): Result<string> {
+    if (atPoiId !== 'poi_tricycle_terminal') {
+      return err('Hire a tricycle at the tricycle terminal');
+    }
+    const target = this.deps.pois.find((p) => p.id === targetPoiId);
+    if (!target) return err('Unknown destination');
+    if (targetPoiId === atPoiId) return err('You are already here');
+    const paid = this.deps.tx.purchase(toCentavos(this.deps.transport.tricycle.fareCentavos), 'Tricycle fare');
+    if (!paid.ok) return paid;
+    this.advanceMinutes(this.deps.transport.tricycle.hopMinutes);
+    return ok(`Tricycle to ${target.name} — ₱${this.deps.transport.tricycle.fareCentavos / 100}.`);
+  }
+
+  // Park benches: free rest, small recovery (GDD §5.3 #15).
+  restAtPark(atPoiId: string): Result<string> {
+    if (atPoiId !== 'poi_park') return err('Find a bench at the park');
+    this.advanceMinutes(15);
+    this.deps.needs.apply({ mood: 8, energy: 5 });
+    return ok('Rested on a bench. Mahangin pa, sarap.');
   }
 
   // --- social favors (GDD §15.1) -----------------------------------------------

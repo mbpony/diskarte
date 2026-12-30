@@ -1,0 +1,16 @@
+{
+  "jeepneyRoutes": [
+    {
+      "id": "route_san_isidro_loop",
+      "name": "San Isidro Loop",
+      "stopPoiIds": ["poi_jeepney_terminal", "poi_public_market", "poi_employment_center", "poi_clinic"],
+      "fareCentavos": 1200,
+      "rideMinutes": 20,
+      "loopMinutes": 35
+    }
+  ],
+  "tricycle": {
+    "fareCentavos": 1500,
+    "hopMinutes": 5
+  }
+}

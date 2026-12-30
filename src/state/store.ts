@@ -27,13 +27,14 @@ import eventsJson from '../data/events.json';
 import backgroundsJson from '../data/backgrounds.json';
 import difficultiesJson from '../data/difficulties.json';
 import favorsJson from '../data/favors.json';
+import transportJson from '../data/transport.json';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
-  backgroundSchema, difficultySchema, favorSchema,
+  backgroundSchema, difficultySchema, favorSchema, transportSchema,
 } from '../data/schemas';
 import type {
   ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData, EventData,
-  BackgroundData, DifficultyData, FavorData,
+  BackgroundData, DifficultyData, FavorData, TransportData,
 } from '../data/types';
 
 const items: ItemData[] = itemSchema.array().parse(itemsJson);
@@ -47,6 +48,7 @@ const eventDefs: EventData[] = eventSchema.array().parse(eventsJson);
 const backgrounds: BackgroundData[] = backgroundSchema.array().parse(backgroundsJson);
 const difficulties: DifficultyData[] = difficultySchema.array().parse(difficultiesJson);
 const favorDefs: FavorData[] = favorSchema.array().parse(favorsJson);
+const transport: TransportData = transportSchema.parse(transportJson);
 
 const schedules: NpcSchedule[] = npcs.map((n) => ({
   npcId: n.id, role: n.role, startHour: n.startHour, endHour: n.endHour, poiId: n.poiId,
@@ -68,7 +70,7 @@ function createGame(save?: SaveDataV1) {
   const favors = new FavorsService();
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
-    expenses, priceEngine, events, scheduler, favors, favorDefs,
+    expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
     items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   if (save) sim.applySave(save);
@@ -82,6 +84,7 @@ export interface GameState {
   playerName: string;
   frame: number;
   activePoiId: string | null;
+  pendingTeleportPoiId: string | null;
   toast: string | null;
   lastOutcome: (JobOutcome & { jobId: string }) | null;
   sim: Simulation;
@@ -101,6 +104,7 @@ export interface GameState {
     items: ItemData[]; jobs: JobData[]; documents: DocumentData[]; npcs: NpcData[];
     pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
     backgrounds: BackgroundData[]; difficulties: DifficultyData[]; favors: FavorData[];
+    transport: TransportData;
   };
 }
 
@@ -113,12 +117,13 @@ export const useGameStore = create<GameState>()(() => ({
   playerName: 'Newcomer',
   frame: 0,
   activePoiId: null,
+  pendingTeleportPoiId: null,
   toast: bootSave ? `Welcome back — Day ${bootSave.savedAtDay}.` : null,
   lastOutcome: null,
   ...game,
   data: {
     items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs,
-    training: trainingDefs, backgrounds, difficulties, favors: favorDefs,
+    training: trainingDefs, backgrounds, difficulties, favors: favorDefs, transport,
   },
 }));
 
@@ -138,6 +143,40 @@ export const actions = {
   },
   openPoi(id: string): void {
     useGameStore.setState({ activePoiId: id, lastOutcome: null });
+  },
+  // Tricycle: pay at the terminal, then the scene teleports the player door-to-door.
+  tricycleHop(targetPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.tricycleHop(atPoiId, targetPoiId);
+    if (result.ok) {
+      useGameStore.setState({ activePoiId: null, pendingTeleportPoiId: targetPoiId, toast: result.value });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
+    bump();
+  },
+  // Jeepney: board at any route stop, ride 20 minutes, hop off at the chosen stop.
+  rideJeepney(targetStopPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.boardJeepney(targetStopPoiId, atPoiId);
+    if (result.ok) {
+      useGameStore.setState({ activePoiId: null, pendingTeleportPoiId: targetStopPoiId, toast: result.value });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
+    bump();
+  },
+  restAtPark(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.restAtPark(atPoiId);
+    useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
   },
   closePoi(): void {
     useGameStore.setState({ activePoiId: null, lastOutcome: null });

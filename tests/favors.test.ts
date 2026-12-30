@@ -55,12 +55,12 @@ describe('favors in the simulation (GDD §15.1)', () => {
 
   it('respects cooldowns per favor', () => {
     const { sim } = makeGame();
-    sim.acceptFavor('fav_domeng_tricycle', 'poi_terminal');
-    sim.completeFavor('fav_domeng_tricycle', 'poi_terminal');
+    sim.acceptFavor('fav_domeng_tricycle', 'poi_tricycle_terminal');
+    sim.completeFavor('fav_domeng_tricycle', 'poi_tricycle_terminal');
     // 2-day cooldown
-    expect(sim.acceptFavor('fav_domeng_tricycle', 'poi_terminal').ok).toBe(false);
+    expect(sim.acceptFavor('fav_domeng_tricycle', 'poi_tricycle_terminal').ok).toBe(false);
     sim.advanceMinutes(2 * 1440);
-    expect(sim.acceptFavor('fav_domeng_tricycle', 'poi_terminal').ok).toBe(true);
+    expect(sim.acceptFavor('fav_domeng_tricycle', 'poi_tricycle_terminal').ok).toBe(true);
   });
 
   it('enforces NPC duty hours and location', () => {
@@ -77,9 +77,9 @@ describe('favors in the simulation (GDD §15.1)', () => {
 
   it('blocks errands when exhausted', () => {
     const { sim, needs } = makeGame();
-    sim.acceptFavor('fav_domeng_tricycle', 'poi_terminal');
+    sim.acceptFavor('fav_domeng_tricycle', 'poi_tricycle_terminal');
     needs.apply({ energy: -100 });
-    expect(sim.completeFavor('fav_domeng_tricycle', 'poi_terminal').ok).toBe(false);
+    expect(sim.completeFavor('fav_domeng_tricycle', 'poi_tricycle_terminal').ok).toBe(false);
   });
 
   it('favors survive a save/load roundtrip', () => {
@@ -107,10 +107,10 @@ describe('favors in the simulation (GDD §15.1)', () => {
     const { sim, career } = makeGame();
     const repBefore = career.skills.reputation;
     for (const favId of ['fav_domeng_tricycle', 'fav_ben_kaldero']) {
-      sim.acceptFavor(favId, favId === 'fav_ben_kaldero' ? 'poi_karinderya' : 'poi_terminal');
+      sim.acceptFavor(favId, favId === 'fav_ben_kaldero' ? 'poi_karinderya' : 'poi_tricycle_terminal');
       expect(sim.completeFavor(
         favId,
-        favId === 'fav_ben_kaldero' ? 'poi_karinderya' : 'poi_terminal',
+        favId === 'fav_ben_kaldero' ? 'poi_karinderya' : 'poi_tricycle_terminal',
       ).ok).toBe(true);
     }
     expect(career.skills.reputation).toBeGreaterThan(repBefore + 0.1);
