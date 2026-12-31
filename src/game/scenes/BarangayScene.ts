@@ -12,17 +12,26 @@ import { touchVector } from '../touchInput';
 
 const POIS: PoiData[] = poiSchema.array().parse(poisJson);
 
-// §16 art direction (v0.4): chibi sprite pass — generated art with magenta-keyed
-// transparency in public/game/. POIs without a sprite yet fall back to a
-// code-drawn block and get their sprite in the next art batch.
+// §16 art direction: chibi sprite pass — generated art with magenta-keyed
+// transparency in public/game/. Establishments map to their storefront sprite.
 const SPRITE_BY_POI: Record<string, string> = {
   poi_home: 'rentals',
   poi_sari_sari: 'sari_sari',
   poi_bakery: 'bakery',
   poi_convenience: 'convenience',
   poi_commercial_strip: 'commercial',
+  poi_laundry: 'convenience',
   poi_barangay_hall: 'barangay_hall',
   poi_karinderya: 'karinderya',
+  poi_chapel: 'chapel',
+  poi_police: 'police',
+  poi_bank: 'bank',
+  poi_botika: 'botika',
+  poi_gas_station: 'gas_station',
+  poi_vulcanizing: 'vulcanizing',
+  poi_water_station: 'water_station',
+  poi_school: 'school',
+  poi_post_office: 'commercial',
 };
 
 const FALLBACK_FILL: Record<string, number> = {
@@ -31,7 +40,10 @@ const FALLBACK_FILL: Record<string, number> = {
   poi_employment_center: 0xd8b0dc,
   poi_public_market: 0xe8b86a,
   poi_rentals: 0xc9a882,
+  poi_fire_station: 0xe05c4f,
   poi_park: 0x86c26a,
+  poi_basketball: 0xd98d5f,
+  poi_plaza: 0x9ac27a,
 };
 
 // Cutie pastel palette (§16.1 warm daylight / cozy barangay).
@@ -43,23 +55,28 @@ const ROAD_LINE = 0xf2e9c9;
 const SIDEWALK = 0xc9bba4;
 const PATH = 0xb49b72;
 
-const ROAD_TOP = 1200;
-const ROAD_BOT = 1380;
-const LANES = { east: 1252, west: 1338, tri: 1300 };
+const ROAD_TOP = 1620;
+const ROAD_BOT = 1800;
+const LANES = { east: 1672, west: 1758, tri: 1718 };
+const VEHICLE_SCALE = 0.55;
+const PLAYER_SCALE = 0.3;
 // Jeepney stop x-positions on the road (sheds), by route-stop POI id.
 const STOP_X: Record<string, number> = {
-  poi_jeepney_terminal: 860,
-  poi_public_market: 250,
-  poi_employment_center: 1365,
-  poi_clinic: 610,
+  poi_jeepney_terminal: 1000,
+  poi_public_market: 260,
+  poi_employment_center: 1405,
+  poi_clinic: 620,
 };
-const SHED_X = [250, 610, 860, 1365];
+const SHED_X = [260, 620, 1000, 1405];
+// Dirt paths connecting rows to the road sidewalk.
+const PATHS_X = [260, 420, 620, 1000, 1140, 1405, 1960, 2300];
 const PALMS: [number, number][] = [
-  [320, 60], [700, 50], [1080, 60], [1460, 50], [1880, 60],
-  [60, 400], [380, 420], [760, 400], [1140, 420], [1520, 400], [1900, 420],
-  [350, 790], [830, 810], [1900, 800],
-  [1230, 1010], [1580, 1100],
-  [250, 1470], [900, 1480], [1550, 1470],
+  [350, 60], [760, 55], [1150, 60], [1560, 55], [1990, 60], [2450, 55],
+  [70, 400], [420, 420], [810, 400], [1200, 420], [1610, 400], [2020, 420], [2460, 400],
+  [430, 790], [880, 810], [1470, 790], [2080, 800], [2480, 790],
+  [540, 1180], [940, 1160], [1740, 1180], [2200, 1160],
+  [520, 2060], [900, 2080], [1360, 2060], [1800, 2080], [2320, 2060],
+  [60, 1500], [2500, 1500],
 ];
 
 // Ambient light by hour: piecewise color + alpha, lerped at the seams (GDD §16.1
@@ -91,17 +108,22 @@ function lightAt(hour: number): { color: number; alpha: number } {
   return { color: last[1], alpha: last[2] };
 }
 
+// A vehicle is a container: sprite + driver chibi head + passengers + bobbing.
 interface Vehicle {
-  sprite: Phaser.GameObjects.Image;
+  root: Phaser.GameObjects.Container;
+  body: Phaser.GameObjects.Image;
   dir: 1 | -1;
   speed: number;
+  kind: 'jeepney' | 'tricycle' | 'car' | 'truck';
+  bobPhase: number;
+  puffAt: number;
   mode: 'ambient' | 'ride';
 }
 
-// v0.4: chibi San Isidro (GDD §5.3 world, §16 art) — illustrated storefronts,
-// a real road band with boarding sheds, ambient jeepney/tricycle traffic,
-// ride cinematics (§11: the joy of travel — the jeepney actually drives you),
-// day/night ambience, rain during bagyo, on-duty NPC markers.
+// v0.5: chibi San Isidro, expanded (GDD §5.3 world, §16 art) — 28 establishments,
+// a full road with sheds, animated traffic (drivers + passengers, bobbing, exhaust
+// puffs), ride cinematics where the character rides INSIDE the vehicle, polished
+// physics (normalized diagonals, smooth accel/decel), day/night ambience, rain.
 export class BarangayScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -116,25 +138,26 @@ export class BarangayScene extends Phaser.Scene {
   private nearPoi: PoiData | null = null;
   private lastNearPoiId: string | null = null;
   private drawnHour = -1;
-  private jeepEast!: Vehicle;
-  private jeepWest!: Vehicle;
-  private tri!: Vehicle;
-  private ride: { vehicle: Vehicle; targetX: number; toPoiId: string; seat: number } | null = null;
+  private vehicles: Vehicle[] = [];
+  private ride: { vehicle: Vehicle; targetX: number; toPoiId: string } | null = null;
+  private walkPhase = 0;
+  private stepAt = 0;
 
   constructor() { super('BarangayScene'); }
 
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    for (const tex of new Set(['character', 'jeepney', 'tricycle', 'palm', ...Object.values(SPRITE_BY_POI)])) {
-      this.load.image(tex, `${tex}.png`);
-    }
+    const textures = new Set<string>(['character', 'jeepney', 'tricycle', 'palm']);
+    for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
+    for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
 
   create(): void {
     this.cameras.main.setBackgroundColor(GRASS);
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+    this.buildCarTextures();
     this.drawWorld();
     this.spawnVehicles();
 
@@ -145,13 +168,13 @@ export class BarangayScene extends Phaser.Scene {
     this.player = this.physics.add
       .sprite(PLAYER_SPAWN_X, PLAYER_SPAWN_Y, 'character')
       .setDepth(6)
-      .setScale(0.26);
+      .setScale(PLAYER_SCALE);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
-    body.setSize(110, 70, true); // texture px × scale 0.26 ≈ 29×18 world px
+    body.setSize(120, 64, true); // texture px × scale 0.3 ≈ 36×19 world px
     body.setCollideWorldBounds(true);
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
 
-    // Buildings, palm trunks and the gazebo are solid — no more ghost-walking.
+    // Buildings, palm trunks and fixtures are solid — no more ghost-walking.
     const solids = this.physics.add.staticGroup();
     for (const poi of POIS) {
       if (poi.kind === 'travel' || poi.kind === 'park') continue;
@@ -160,7 +183,7 @@ export class BarangayScene extends Phaser.Scene {
     }
     const gazebo = POIS.find((p) => p.id === 'poi_park');
     if (gazebo) solids.add(this.add.rectangle(gazebo.x + gazebo.w / 2, gazebo.y + gazebo.h - 70, 170, 90));
-    for (const [x, y] of PALMS) solids.add(this.add.rectangle(x, y + 34, 46, 40));
+    for (const [x, y] of PALMS) solids.add(this.add.rectangle(x, y + 30, 40, 34));
     this.physics.add.collider(this.player, solids);
 
     // Viewport-fixed layers (scrollFactor 0): ambient tint, rain, prompt.
@@ -200,24 +223,30 @@ export class BarangayScene extends Phaser.Scene {
     const { activePoiId, clock, scheduler, data } = state;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
 
-    // §11 ride cinematics: the vehicle drives, the player rides along.
+    // §11 ride cinematics: the vehicle drives, the chibi rides inside.
     if (!this.ride && state.activeRide) this.beginRide(state.activeRide.vehicle, state.activeRide.toPoiId);
     if (this.ride) {
       this.advanceRide(delta);
     } else if (activePoiId || state.phoneOpen) {
       body.setVelocity(0, 0);
     } else {
-      let vx = 0;
-      let vy = 0;
-      if (this.cursors.left.isDown || this.wasd.a.isDown) vx = -PLAYER_SPEED;
-      else if (this.cursors.right.isDown || this.wasd.d.isDown) vx = PLAYER_SPEED;
-      if (this.cursors.up.isDown || this.wasd.w.isDown) vy = -PLAYER_SPEED;
-      else if (this.cursors.down.isDown || this.wasd.s.isDown) vy = PLAYER_SPEED;
-      body.setVelocity(vx, vy);
-      // §17.4: the virtual stick overrides keyboard movement when engaged.
-      if (touchVector.x !== 0 || touchVector.y !== 0) {
-        body.setVelocity(touchVector.x * body.maxSpeed, touchVector.y * body.maxSpeed);
-      }
+      // Polished physics: normalized diagonals + smooth accel/decel.
+      let ix = 0;
+      let iy = 0;
+      if (this.cursors.left.isDown || this.wasd.a.isDown) ix -= 1;
+      if (this.cursors.right.isDown || this.wasd.d.isDown) ix += 1;
+      if (this.cursors.up.isDown || this.wasd.w.isDown) iy -= 1;
+      if (this.cursors.down.isDown || this.wasd.s.isDown) iy += 1;
+      if (touchVector.x !== 0 || touchVector.y !== 0) { ix = touchVector.x; iy = touchVector.y; }
+      const len = Math.hypot(ix, iy);
+      if (len > 1) { ix /= len; iy /= len; } // diagonals aren't faster
+      const tvx = ix * PLAYER_SPEED;
+      const tvy = iy * PLAYER_SPEED;
+      body.setVelocity(
+        Phaser.Math.Linear(body.velocity.x, tvx, 0.25),
+        Phaser.Math.Linear(body.velocity.y, tvy, 0.25),
+      );
+      this.polishWalk(delta);
       this.updateNearPoi();
     }
 
@@ -228,7 +257,7 @@ export class BarangayScene extends Phaser.Scene {
     const { color, alpha } = lightAt(now.minutes / 60);
     this.overlay.setFillStyle(color, alpha);
 
-    this.moveAmbient(delta);
+    this.animateTraffic(delta);
     this.drawRain();
 
     // Interaction glow around the nearest POI (hidden while a modal is open).
@@ -271,77 +300,193 @@ export class BarangayScene extends Phaser.Scene {
     }
   }
 
+  // --- player animation polish -------------------------------------------
+
+  // Flip toward movement, lean into the run, kick up little dust puffs.
+  private polishWalk(delta: number): void {
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    const moving = Math.hypot(body.velocity.x, body.velocity.y) > 24;
+    if (!moving) {
+      this.player.setAngle(0);
+      this.walkPhase = 0;
+      return;
+    }
+    if (Math.abs(body.velocity.x) > 12) this.player.setFlipX(body.velocity.x < 0);
+    this.walkPhase += delta;
+    this.player.setAngle(body.velocity.x * 0.025); // gentle lean into the run
+    this.stepAt += delta;
+    if (this.stepAt > 240) {
+      this.stepAt = 0;
+      const puff = this.add.circle(this.player.x, this.player.y + 16, 5, 0x9b8a6b, 0.5).setDepth(5);
+      this.tweens.add({
+        targets: puff,
+        alpha: 0,
+        scale: 1.9,
+        duration: 420,
+        onComplete: () => puff.destroy(),
+      });
+    }
+  }
+
   // --- travel cinematics -------------------------------------------------
 
   private beginRide(vehicle: 'jeepney' | 'tricycle', toPoiId: string): void {
     const dest = POIS.find((p) => p.id === toPoiId);
     if (!dest) return;
+    let v: Vehicle;
     if (vehicle === 'jeepney') {
       const targetX = STOP_X[toPoiId] ?? dest.x + dest.w / 2;
       const dir: 1 | -1 = targetX >= this.player.x ? 1 : -1;
-      const jeep = dir === 1 ? this.jeepEast : this.jeepWest;
-      jeep.sprite.setFlipX(dir === -1);
-      jeep.sprite.setPosition(this.player.x, dir === 1 ? LANES.east : LANES.west);
-      jeep.mode = 'ride';
-      this.ride = { vehicle: jeep, targetX, toPoiId, seat: dir === 1 ? -30 : 30 };
+      v = this.spawnVehicle('jeepney', this.player.x, dir === 1 ? LANES.east : LANES.west, dir, 150, true);
+      v.mode = 'ride';
+      this.ride = { vehicle: v, targetX, toPoiId };
     } else {
       const targetX = Phaser.Math.Clamp(dest.x + dest.w / 2, 80, WORLD_WIDTH - 80);
-      this.tri.sprite.setFlipX(targetX < this.player.x);
-      this.tri.sprite.setPosition(this.player.x, LANES.tri);
-      this.tri.mode = 'ride';
-      this.ride = { vehicle: this.tri, targetX, toPoiId, seat: -30 };
+      const dir: 1 | -1 = targetX >= this.player.x ? 1 : -1;
+      v = this.spawnVehicle('tricycle', this.player.x, LANES.tri, dir, 118, true);
+      v.mode = 'ride';
+      this.ride = { vehicle: v, targetX, toPoiId };
     }
-    // The chibi rides on top of the vehicle — cutie-style, camera follows.
-    this.player.setDepth(6);
+    // The chibi boards: hidden inside, the driver + passengers stay visible.
+    this.player.setVisible(false);
   }
 
   private advanceRide(delta: number): void {
     const ride = this.ride!;
     const v = ride.vehicle;
     const step = v.speed * (delta / 1000);
-    const dx = ride.targetX - v.sprite.x;
+    const dx = ride.targetX - v.root.x;
     if (Math.abs(dx) <= step + 2) {
       // Disembark at the destination.
-      v.sprite.x = ride.targetX;
+      v.root.x = ride.targetX;
       v.mode = 'ambient';
       const dest = POIS.find((p) => p.id === ride.toPoiId)!;
       const onRoad = dest.y >= ROAD_TOP;
-      const dropX = onRoad ? dest.x + dest.w / 2 : dest.x + dest.w / 2;
-      const dropY = onRoad ? ROAD_TOP - 16 : dest.y + dest.h + 30;
+      const dropX = dest.x + dest.w / 2;
+      const dropY = onRoad ? ROAD_TOP - 20 : dest.y + dest.h + 30;
+      this.player.setVisible(true);
       this.player.setPosition(dropX, dropY);
       (this.player.body as Phaser.Physics.Arcade.Body).reset(dropX, dropY);
       this.ride = null;
       useGameStore.setState({ activeRide: null });
     } else {
-      v.sprite.x += Math.sign(dx) * Math.min(step, Math.abs(dx));
+      v.root.x += Math.sign(dx) * Math.min(step, Math.abs(dx));
     }
-    // The player rides along (camera follows the player, so it follows the ride).
-    this.player.setPosition(v.sprite.x + ride.seat, v.sprite.y + 8);
+    // The camera chases the player marker; the player rides inside the vehicle.
+    this.player.setPosition(v.root.x, v.root.y);
   }
 
-  // --- ambient traffic ---------------------------------------------------
+  // --- traffic: containers with drivers, passengers, bobbing, exhaust ----
+
+  private buildCarTextures(): void {
+    // Code-drawn chibi sedan + truck so the streets have variety.
+    if (!this.textures.exists('car')) {
+      const g = this.add.graphics();
+      g.fillStyle(0xe0605c, 1).fillRoundedRect(0, 14, 150, 44, 12); // body
+      g.fillStyle(0xef8a86, 1).fillRoundedRect(30, 0, 74, 26, 9); // cabin
+      g.fillStyle(0xbfe6ef, 1).fillRect(38, 5, 26, 17); // windows
+      g.fillStyle(0xbfe6ef, 1).fillRect(70, 5, 26, 17);
+      g.fillStyle(0x2e2e38, 1).fillCircle(34, 60, 14); // wheels
+      g.fillStyle(0x2e2e38, 1).fillCircle(116, 60, 14);
+      g.fillStyle(0x9aa0a8, 1).fillCircle(34, 60, 6);
+      g.fillStyle(0x9aa0a8, 1).fillCircle(116, 60, 6);
+      g.fillStyle(0xf7e8a0, 1).fillCircle(148, 30, 6); // headlight
+      g.generateTexture('car', 154, 76);
+      g.clear();
+    }
+    if (!this.textures.exists('truck')) {
+      const g = this.add.graphics();
+      g.fillStyle(0x5b8fd6, 1).fillRect(56, 8, 128, 62); // cargo box
+      g.fillStyle(0x77a5e0, 1).fillRect(64, 16, 112, 20);
+      g.fillStyle(0xe0a53c, 1).fillRoundedRect(0, 26, 58, 44, 8); // cab
+      g.fillStyle(0xbfe6ef, 1).fillRect(8, 32, 22, 20);
+      g.fillStyle(0x2e2e38, 1).fillCircle(30, 74, 16);
+      g.fillStyle(0x2e2e38, 1).fillCircle(92, 74, 16);
+      g.fillStyle(0x2e2e38, 1).fillCircle(160, 74, 16);
+      g.fillStyle(0x9aa0a8, 1).fillCircle(30, 74, 7);
+      g.fillStyle(0x9aa0a8, 1).fillCircle(92, 74, 7);
+      g.fillStyle(0x9aa0a8, 1).fillCircle(160, 74, 7);
+      g.generateTexture('truck', 188, 92);
+      g.clear();
+    }
+  }
+
+  // Build a container: vehicle art + driver + (for jeepneys) passengers.
+  private spawnVehicle(
+    kind: Vehicle['kind'],
+    x: number,
+    y: number,
+    dir: 1 | -1,
+    speed: number,
+    playerAboard = false,
+  ): Vehicle {
+    const tex = kind === 'jeepney' ? 'jeepney' : kind === 'tricycle' ? 'tricycle' : kind === 'car' ? 'car' : 'truck';
+    const body = this.add.image(0, 0, tex).setScale(VEHICLE_SCALE);
+    const parts: Phaser.GameObjects.GameObject[] = [body];
+    const headScale = 0.085;
+    const driverY = kind === 'jeepney' ? -34 : kind === 'tricycle' ? -30 : kind === 'car' ? -12 : -12;
+    const driverX = dir === 1 ? (kind === 'jeepney' ? 92 : 34) : -(kind === 'jeepney' ? 92 : 34);
+    const driver = this.add.image(driverX, driverY, 'character').setScale(headScale);
+    parts.push(driver);
+    if (kind === 'jeepney') {
+      // Some jeepneys carry passengers — 0 to 2 chibi heads in the windows.
+      const count = playerAboard ? 1 : Phaser.Math.Between(0, 2);
+      for (let i = 0; i < count; i++) {
+        const px = (i === 0 ? 8 : -42) * (dir === 1 ? 1 : -1);
+        parts.push(this.add.image(px, -30 + (i % 2) * 4, 'character').setScale(headScale * 0.92));
+      }
+    }
+    const root = this.add.container(x, y, parts).setDepth(5);
+    if (dir === -1) body.setFlipX(true);
+    const v: Vehicle = { root, body, dir, speed, kind, bobPhase: Math.random() * Math.PI * 2, puffAt: 0, mode: 'ambient' };
+    this.vehicles.push(v);
+    return v;
+  }
 
   private spawnVehicles(): void {
-    this.jeepEast = {
-      sprite: this.add.image(-260, LANES.east, 'jeepney').setDepth(5),
-      dir: 1, speed: 130, mode: 'ambient',
-    };
-    this.jeepWest = {
-      sprite: this.add.image(WORLD_WIDTH + 260, LANES.west, 'jeepney').setDepth(5).setFlipX(true),
-      dir: -1, speed: 112, mode: 'ambient',
-    };
-    this.tri = {
-      sprite: this.add.image(450, LANES.tri, 'tricycle').setDepth(5),
-      dir: 1, speed: 92, mode: 'ambient',
-    };
+    this.spawnVehicle('jeepney', -260, LANES.east, 1, 130);
+    this.spawnVehicle('jeepney', WORLD_WIDTH + 400, LANES.west, -1, 112);
+    this.spawnVehicle('tricycle', 450, LANES.tri, 1, 96);
+    this.spawnVehicle('car', 900, LANES.tri - 4, -1, 142);
+    this.spawnVehicle('car', WORLD_WIDTH - 700, LANES.east + 4, 1, 150);
+    this.spawnVehicle('truck', WORLD_WIDTH * 0.6, LANES.west, -1, 84);
   }
 
-  private moveAmbient(delta: number): void {
-    for (const v of [this.jeepEast, this.jeepWest, this.tri]) {
-      if (v.mode !== 'ambient') continue;
-      v.sprite.x += v.dir * v.speed * (delta / 1000);
-      if (v.sprite.x > WORLD_WIDTH + 280) v.sprite.x = -280;
-      if (v.sprite.x < -280) v.sprite.x = WORLD_WIDTH + 280;
+  private animateTraffic(delta: number): void {
+    const dt = delta / 1000;
+    for (const v of this.vehicles) {
+      if (v.mode === 'ambient') {
+        v.root.x += v.dir * v.speed * dt;
+        if (v.root.x > WORLD_WIDTH + 320) {
+          v.root.x = -320;
+          // Respawn with fresh passengers (jeepneys vary ride to ride).
+          const y = v.root.y;
+          v.root.destroy();
+          this.vehicles.splice(this.vehicles.indexOf(v), 1);
+          this.spawnVehicle(v.kind, -320, y, 1, v.speed);
+          continue;
+        }
+        if (v.root.x < -320) {
+          v.root.x = WORLD_WIDTH + 320;
+        }
+      }
+      // Cutie bobbing + exhaust puffs.
+      v.bobPhase += delta * 0.011;
+      v.root.y += Math.sin(v.bobPhase) * 0.22;
+      v.puffAt += delta;
+      if (v.puffAt > 430) {
+        v.puffAt = 0;
+        const rear = v.root.x - v.dir * (v.kind === 'truck' ? 108 : v.kind === 'car' ? 84 : 130);
+        const puff = this.add.circle(rear, v.root.y + 22, 6, 0x8d8d99, 0.45).setDepth(4);
+        this.tweens.add({
+          targets: puff,
+          alpha: 0,
+          scale: 2.1,
+          x: rear - v.dir * 26,
+          duration: 620,
+          onComplete: () => puff.destroy(),
+        });
+      }
     }
   }
 
@@ -393,40 +538,44 @@ export class BarangayScene extends Phaser.Scene {
 
     // Grass with mottled patches + flower dots (cutie texture, deterministic).
     g.fillStyle(GRASS, 1).fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 70; i++) {
       const x = (i * 733) % WORLD_WIDTH;
-      const y = ((i * 337) % 1100) + 20;
+      const y = ((i * 337) % 1520) + 20;
       g.fillStyle(GRASS_DARK, 0.55).fillEllipse(x, y, 120 + (i % 5) * 30, 46);
     }
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 110; i++) {
       const x = (i * 443 + 60) % WORLD_WIDTH;
-      const y = ((i * 257) % 1120) + 10;
+      const y = ((i * 257) % 1540) + 10;
       g.fillStyle(FLOWERS[i % FLOWERS.length]!, 0.9).fillCircle(x, y, 3);
     }
 
-    // The main road runs the full width — it exits both map edges (next
-    // barangays connect through it in the following map-instance pass).
-    g.fillStyle(SIDEWALK, 1).fillRect(0, 1160, WORLD_WIDTH, 40);
+    // The main road runs the full width — it exits both map edges (the next
+    // barangay instance connects through it in the map-instance pass).
+    g.fillStyle(SIDEWALK, 1).fillRect(0, 1580, WORLD_WIDTH, 40);
     g.fillStyle(ROAD, 1).fillRect(0, ROAD_TOP, WORLD_WIDTH, ROAD_BOT - ROAD_TOP);
     g.fillStyle(SIDEWALK, 1).fillRect(0, ROAD_BOT, WORLD_WIDTH, 40);
     for (let x = 20; x < WORLD_WIDTH; x += 92) {
-      g.fillStyle(ROAD_LINE, 0.85).fillRect(x, 1287, 54, 8);
+      g.fillStyle(ROAD_LINE, 0.85).fillRect(x, 1707, 54, 8);
     }
     // Crosswalk in front of the terminal.
-    for (let x = 772; x < 948; x += 40) {
+    for (let x = 912; x < 1088; x += 40) {
       g.fillStyle(ROAD_LINE, 0.5).fillRect(x, ROAD_TOP + 8, 20, 164);
     }
-    // Dirt paths from the middle row down to the sidewalk.
-    for (const x of [245, 610, 860, 1365]) {
-      g.fillStyle(PATH, 0.55).fillRect(x - 30, 1060, 60, 100);
+    // Dirt paths from each row down to the sidewalk.
+    for (const x of PATHS_X) {
+      g.fillStyle(PATH, 0.55).fillRect(x - 30, 1470, 60, 110);
+    }
+    // Paths linking row 5 (highway strip) down from the road.
+    for (const x of [300, 755, 1160, 1560]) {
+      g.fillStyle(PATH, 0.5).fillRect(x - 26, 1840, 52, 60);
     }
 
     // Boarding sheds along the road.
     for (const x of SHED_X) {
-      g.fillStyle(0x8a5a3a, 1).fillRect(x - 70, 1146, 140, 16);
-      g.fillStyle(0x6e4527, 1).fillRect(x - 62, 1162, 8, 34);
-      g.fillStyle(0x6e4527, 1).fillRect(x + 54, 1162, 8, 34);
-      g.fillStyle(0xa8794f, 1).fillRect(x - 44, 1186, 88, 10);
+      g.fillStyle(0x8a5a3a, 1).fillRect(x - 70, 1566, 140, 16);
+      g.fillStyle(0x6e4527, 1).fillRect(x - 62, 1582, 8, 34);
+      g.fillStyle(0x6e4527, 1).fillRect(x + 54, 1582, 8, 34);
+      g.fillStyle(0xa8794f, 1).fillRect(x - 44, 1606, 88, 10);
     }
 
     // Buildings: chibi storefront sprites (or code-drawn fallbacks).
@@ -436,8 +585,8 @@ export class BarangayScene extends Phaser.Scene {
       const tex = SPRITE_BY_POI[poi.id];
       if (tex && this.textures.exists(tex)) {
         const img = this.add.image(cx, front + 8, tex).setOrigin(0.5, 1).setDepth(3);
-        const maxW = poi.w + 50;
-        const maxH = 320;
+        const maxW = poi.w + 60;
+        const maxH = 340;
         const scale = Math.min(maxW / img.width, maxH / img.height, 1.2);
         img.setScale(scale);
       } else {
@@ -465,6 +614,27 @@ export class BarangayScene extends Phaser.Scene {
       g.fillStyle(0xcd6f56, 1).fillTriangle(cx - 96, cy - 6, cx + 96, cy - 6, cx, cy - 86);
       g.fillStyle(0xa8794f, 1).fillRect(cx - 120, cy + 16, 70, 12);
       g.fillStyle(0xa8794f, 1).fillRect(cx + 52, cy + 16, 70, 12);
+    }
+    // Plaza dressing: fountain circle + benches.
+    const plaza = POIS.find((p) => p.id === 'poi_plaza');
+    if (plaza) {
+      const cx = plaza.x + plaza.w / 2;
+      const cy = plaza.y + plaza.h - 60;
+      g.fillStyle(0xa9c4e0, 1).fillEllipse(cx, cy, 150, 56);
+      g.fillStyle(0x7fa8cc, 1).fillEllipse(cx, cy, 96, 34);
+      g.fillStyle(0xc7d6e8, 1).fillCircle(cx, cy - 10, 16);
+      g.fillStyle(0xa8794f, 1).fillRect(cx - 150, cy + 30, 60, 12);
+      g.fillStyle(0xa8794f, 1).fillRect(cx + 90, cy + 30, 60, 12);
+    }
+    // Basketball court dressing: painted key + free-throw arc.
+    const court = POIS.find((p) => p.id === 'poi_basketball');
+    if (court) {
+      const cx = court.x + court.w / 2;
+      const cy = court.y + court.h - 60;
+      g.fillStyle(0xc76b4a, 0.75).fillRoundedRect(cx - 110, cy - 30, 220, 110, 10);
+      g.fillStyle(0xe0a53c, 0.5).fillRect(cx - 60, cy - 10, 120, 70);
+      g.lineStyle(3, 0xf2e9c9, 0.7);
+      g.strokeCircle(cx, cy + 26, 46);
     }
 
     // Palms everywhere.

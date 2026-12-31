@@ -2,7 +2,7 @@
   {
     "id": "poi_home",
     "name": "Bahay (Boarding House)",
-    "x": 90,
+    "x": 100,
     "y": 90,
     "w": 220,
     "h": 170,
@@ -13,7 +13,7 @@
   {
     "id": "poi_sari_sari",
     "name": "Sari-sari Store",
-    "x": 470,
+    "x": 500,
     "y": 90,
     "w": 200,
     "h": 170,
@@ -26,7 +26,7 @@
   {
     "id": "poi_bakery",
     "name": "Bakery",
-    "x": 830,
+    "x": 890,
     "y": 90,
     "w": 200,
     "h": 170,
@@ -39,7 +39,7 @@
   {
     "id": "poi_convenience",
     "name": "Convenience Store",
-    "x": 1190,
+    "x": 1280,
     "y": 90,
     "w": 210,
     "h": 170,
@@ -52,7 +52,7 @@
   {
     "id": "poi_commercial_strip",
     "name": "Commercial Strip",
-    "x": 1560,
+    "x": 1680,
     "y": 90,
     "w": 240,
     "h": 170,
@@ -63,9 +63,20 @@
     "description": "Salon, phone repair, and other services in one strip."
   },
   {
+    "id": "poi_laundry",
+    "name": "Lavanderia",
+    "x": 2120,
+    "y": 90,
+    "w": 220,
+    "h": 170,
+    "kind": "services",
+    "vendorIds": [],
+    "description": "Wash-dry-fold by the kilo. Clean clothes, no effort."
+  },
+  {
     "id": "poi_barangay_hall",
     "name": "Barangay Hall",
-    "x": 130,
+    "x": 140,
     "y": 500,
     "w": 230,
     "h": 170,
@@ -76,7 +87,7 @@
   {
     "id": "poi_clinic",
     "name": "Health Center",
-    "x": 510,
+    "x": 520,
     "y": 500,
     "w": 200,
     "h": 170,
@@ -87,7 +98,7 @@
   {
     "id": "poi_internet_cafe",
     "name": "Pisonet Cafe",
-    "x": 880,
+    "x": 900,
     "y": 500,
     "w": 210,
     "h": 170,
@@ -100,7 +111,7 @@
   {
     "id": "poi_employment_center",
     "name": "Employment Center",
-    "x": 1250,
+    "x": 1290,
     "y": 500,
     "w": 230,
     "h": 170,
@@ -111,7 +122,7 @@
   {
     "id": "poi_karinderya",
     "name": "Karinderya",
-    "x": 1620,
+    "x": 1690,
     "y": 500,
     "w": 210,
     "h": 170,
@@ -122,9 +133,20 @@
     "description": "Ate Liza's carinderia. Rice meals and viands."
   },
   {
+    "id": "poi_post_office",
+    "name": "Post Office",
+    "x": 2140,
+    "y": 500,
+    "w": 210,
+    "h": 170,
+    "kind": "civic",
+    "vendorIds": [],
+    "description": "Letters, packages, and the occasional balikbayan box."
+  },
+  {
     "id": "poi_public_market",
     "name": "Public Market",
-    "x": 110,
+    "x": 120,
     "y": 880,
     "w": 280,
     "h": 180,
@@ -137,7 +159,7 @@
   {
     "id": "poi_rentals",
     "name": "Rental Listings",
-    "x": 560,
+    "x": 570,
     "y": 880,
     "w": 210,
     "h": 180,
@@ -146,21 +168,146 @@
     "description": "Rooms and spaces for rent around the barangay."
   },
   {
+    "id": "poi_school",
+    "name": "San Isidro Elementary",
+    "x": 940,
+    "y": 880,
+    "w": 380,
+    "h": 190,
+    "kind": "school",
+    "vendorIds": [],
+    "description": "The barangay school. Study sessions raise your education tier."
+  },
+  {
     "id": "poi_park",
     "name": "San Isidro Park",
-    "x": 1150,
+    "x": 1500,
     "y": 880,
-    "w": 520,
+    "w": 560,
     "h": 240,
     "kind": "park",
     "vendorIds": [],
     "description": "Benches under the palms. Rest a while — it's free."
   },
   {
+    "id": "poi_basketball",
+    "name": "Basketball Court",
+    "x": 2170,
+    "y": 880,
+    "w": 300,
+    "h": 220,
+    "kind": "park",
+    "vendorIds": [],
+    "description": "Half-court, barangay league every fiesta. Shoot around to lift your mood."
+  },
+  {
+    "id": "poi_chapel",
+    "name": "San Isidro Chapel",
+    "x": 150,
+    "y": 1260,
+    "w": 260,
+    "h": 200,
+    "kind": "civic",
+    "vendorIds": [],
+    "description": "The barrio chapel. Light a candle, say thanks, rest your heart."
+  },
+  {
+    "id": "poi_police",
+    "name": "Police Outpost",
+    "x": 620,
+    "y": 1260,
+    "w": 220,
+    "h": 170,
+    "kind": "civic",
+    "vendorIds": [],
+    "description": "Tanod post and police outpost. Safe streets day and night."
+  },
+  {
+    "id": "poi_bank",
+    "name": "Rural Bank",
+    "x": 1010,
+    "y": 1260,
+    "w": 230,
+    "h": 170,
+    "kind": "services",
+    "vendorIds": [],
+    "description": "Savings, withdrawals, and the ATM that actually has money."
+  },
+  {
+    "id": "poi_botika",
+    "name": "Botika (Pharmacy)",
+    "x": 1420,
+    "y": 1260,
+    "w": 210,
+    "h": 170,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_botika"
+    ],
+    "description": "Vitamins and remedies when the body complains."
+  },
+  {
+    "id": "poi_plaza",
+    "name": "Plaza",
+    "x": 1820,
+    "y": 1260,
+    "w": 280,
+    "h": 200,
+    "kind": "park",
+    "vendorIds": [],
+    "description": "The town plaza. Statues, pigeons, and afternoon tambay stories."
+  },
+  {
+    "id": "poi_gas_station",
+    "name": "Gas Station",
+    "x": 150,
+    "y": 1900,
+    "w": 300,
+    "h": 180,
+    "kind": "services",
+    "vendorIds": [],
+    "description": "Fuel, air, and the sari-sari booth at the pumps."
+  },
+  {
+    "id": "poi_vulcanizing",
+    "name": "Vulcanizing Shop",
+    "x": 640,
+    "y": 1900,
+    "w": 230,
+    "h": 170,
+    "kind": "services",
+    "vendorIds": [],
+    "description": "Tire repair and air. Every driver knows Mang Ben."
+  },
+  {
+    "id": "poi_water_station",
+    "name": "Water Refilling Station",
+    "x": 1050,
+    "y": 1900,
+    "w": 220,
+    "h": 170,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_water_refill"
+    ],
+    "description": "Purified refills, cheaper than bottled."
+  },
+  {
+    "id": "poi_fire_station",
+    "name": "Fire Station",
+    "x": 1450,
+    "y": 1900,
+    "w": 220,
+    "h": 170,
+    "kind": "civic",
+    "vendorIds": [],
+    "description": "The volunteer brigade. May they always be bored."
+  },
+  {
     "id": "poi_tricycle_terminal",
     "name": "Tricycle Terminal",
-    "x": 360,
-    "y": 1210,
+    "x": 440,
+    "y": 1632,
     "w": 160,
     "h": 60,
     "kind": "travel",
@@ -170,8 +317,8 @@
   {
     "id": "poi_jeepney_terminal",
     "name": "San Isidro Terminal",
-    "x": 760,
-    "y": 1210,
+    "x": 900,
+    "y": 1632,
     "w": 200,
     "h": 60,
     "kind": "travel",

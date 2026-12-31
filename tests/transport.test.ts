@@ -7,8 +7,26 @@ const fare = route.fareCentavos; // ₱12 per GDD §11
 const rideMinutes = route.rideMinutes; // 20 per GDD §11
 
 describe('map content (GDD §5.3)', () => {
-  it('has all 15 POIs of the MVP map', () => {
-    expect(data.pois).toHaveLength(15);
+  it('has all 15 POIs of the MVP map plus the expanded establishments (§5.3+)', () => {
+    // The MVP 15, still present…
+    const mvp15 = [
+      'poi_home', 'poi_sari_sari', 'poi_bakery', 'poi_convenience', 'poi_commercial_strip',
+      'poi_barangay_hall', 'poi_clinic', 'poi_internet_cafe', 'poi_employment_center', 'poi_karinderya',
+      'poi_public_market', 'poi_tricycle_terminal', 'poi_jeepney_terminal', 'poi_rentals', 'poi_park',
+    ];
+    const ids = new Set(data.pois.map((p) => p.id));
+    for (const id of mvp15) expect(ids.has(id)).toBe(true);
+    // …plus the community build-out: chapel, plaza, school, botika, bank, police,
+    // fire station, post office, gas station, water refilling, vulcanizing,
+    // basketball court, laundry.
+    for (const id of [
+      'poi_chapel', 'poi_plaza', 'poi_school', 'poi_botika', 'poi_bank', 'poi_police',
+      'poi_fire_station', 'poi_post_office', 'poi_gas_station', 'poi_water_station',
+      'poi_vulcanizing', 'poi_basketball', 'poi_laundry',
+    ]) {
+      expect(ids.has(id)).toBe(true);
+    }
+    expect(data.pois.length).toBeGreaterThanOrEqual(28);
   });
   it('jeepney route has at least 3 boardable stops, all real POIs', () => {
     expect(route.stopPoiIds.length).toBeGreaterThanOrEqual(3);

@@ -108,7 +108,7 @@
   },
   {
     "id": "item_load_50",
-    "name": "Load \u20b150",
+    "name": "Load ₱50",
     "category": "service",
     "basePriceCentavos": 5000,
     "effects": {},
@@ -210,6 +210,51 @@
     "durationMinutes": 30,
     "vendors": [
       "shop_salon"
+    ]
+  },
+  {
+    "id": "item_vitamins",
+    "name": "Vitamin C Pack",
+    "category": "medicine",
+    "basePriceCentavos": 2500,
+    "effects": {
+      "hunger": 0,
+      "energy": 12,
+      "mood": 6
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_botika"
+    ]
+  },
+  {
+    "id": "item_cough_syrup",
+    "name": "Gamot sa Ubo",
+    "category": "medicine",
+    "basePriceCentavos": 3500,
+    "effects": {
+      "hunger": 0,
+      "energy": 18,
+      "mood": 2
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_botika"
+    ]
+  },
+  {
+    "id": "item_water_refill",
+    "name": "Water Refill (gallon)",
+    "category": "drink",
+    "basePriceCentavos": 800,
+    "effects": {
+      "hunger": 12,
+      "energy": 6,
+      "mood": 0
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_water_refill"
     ]
   }
 ]

@@ -16,6 +16,8 @@ const KIND_CHIP: Record<string, string> = {
   services: 'bg-cyan-500/20 text-cyan-200',
   rentals: 'bg-orange-500/20 text-orange-200',
   park: 'bg-green-500/20 text-green-200',
+  civic: 'bg-indigo-500/20 text-indigo-200',
+  school: 'bg-orange-500/20 text-orange-200',
 };
 
 export function InteractionModal(): JSX.Element | null {
