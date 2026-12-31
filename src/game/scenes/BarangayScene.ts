@@ -147,7 +147,7 @@ interface Vehicle {
   body: Phaser.GameObjects.Image;
   dir: 1 | -1;
   speed: number;
-  kind: 'jeepney' | 'tricycle' | 'car' | 'truck';
+  kind: 'jeepney' | 'tricycle' | 'car' | 'truck' | 'bangka';
   bobPhase: number;
   puffAt: number;
   mode: 'ambient' | 'ride';
@@ -181,7 +181,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall']);
+    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -225,6 +225,12 @@ export class BarangayScene extends Phaser.Scene {
       const block = this.add.rectangle(poi.x + poi.w / 2, poi.y + poi.h / 2, poi.w, poi.h);
       solids.add(block);
     }
+    // The river is water — walk through it? Hindi pwede. Cross at the road
+    // bridge (y 1620–1800 stays open) or take the bangka from the docks.
+    const waterTop = this.add.rectangle((RIVER_X0 + RIVER_X1) / 2, (0 + ROAD_TOP) / 2, RIVER_X1 - RIVER_X0, ROAD_TOP);
+    const waterBot = this.add.rectangle((RIVER_X0 + RIVER_X1) / 2, (ROAD_BOT + WORLD_HEIGHT) / 2, RIVER_X1 - RIVER_X0, WORLD_HEIGHT - ROAD_BOT);
+    solids.add(waterTop);
+    solids.add(waterBot);
     const gazebo = POIS.find((p) => p.id === 'poi_park');
     if (gazebo) solids.add(this.add.rectangle(gazebo.x + gazebo.w / 2, gazebo.y + gazebo.h - 70, 170, 90));
     for (const [x, y] of PALMS) solids.add(this.add.rectangle(x, y + 30, 40, 34));
@@ -516,11 +522,17 @@ export class BarangayScene extends Phaser.Scene {
 
   // --- travel cinematics -------------------------------------------------
 
-  private beginRide(vehicle: 'jeepney' | 'tricycle', toPoiId: string): void {
+  private beginRide(vehicle: 'jeepney' | 'tricycle' | 'bangka', toPoiId: string): void {
     const dest = POIS.find((p) => p.id === toPoiId);
     if (!dest) return;
     let v: Vehicle;
-    if (vehicle === 'jeepney') {
+    if (vehicle === 'bangka') {
+      const targetX = dest.x + dest.w / 2;
+      const dir: 1 | -1 = targetX >= this.player.x ? 1 : -1;
+      v = this.spawnVehicle('bangka', this.player.x, dest.y + dest.h / 2 + 24, dir, 82, true);
+      v.mode = 'ride';
+      this.ride = { vehicle: v, targetX, toPoiId };
+    } else if (vehicle === 'jeepney') {
       const targetX = STOP_X[toPoiId] ?? dest.x + dest.w / 2;
       const dir: 1 | -1 = targetX >= this.player.x ? 1 : -1;
       v = this.spawnVehicle('jeepney', this.player.x, dir === 1 ? LANES.east : LANES.west, dir, 150, true);
@@ -606,12 +618,14 @@ export class BarangayScene extends Phaser.Scene {
     speed: number,
     playerAboard = false,
   ): Vehicle {
-    const tex = kind === 'jeepney' ? 'jeepney' : kind === 'tricycle' ? 'tricycle' : kind === 'car' ? 'car' : 'truck';
-    const body = this.add.image(0, 0, tex).setScale(VEHICLE_SCALE);
+    const tex = kind === 'jeepney' ? 'jeepney' : kind === 'tricycle' ? 'tricycle' : kind === 'car' ? 'car' : kind === 'bangka' ? 'bangka' : 'truck';
+    const body = this.add.image(0, 0, tex).setScale(kind === 'bangka' ? 0.5 : VEHICLE_SCALE);
     const parts: Phaser.GameObjects.GameObject[] = [body];
     const headScale = 0.085;
-    const driverY = kind === 'jeepney' ? -34 : kind === 'tricycle' ? -30 : kind === 'car' ? -12 : -12;
-    const driverX = dir === 1 ? (kind === 'jeepney' ? 92 : 34) : -(kind === 'jeepney' ? 92 : 34);
+    const driverY = kind === 'jeepney' ? -34 : kind === 'tricycle' ? -30 : kind === 'bangka' ? -6 : kind === 'car' ? -12 : -12;
+    const driverX = kind === 'bangka'
+      ? (dir === 1 ? -66 : 66) // boatman at the stern
+      : dir === 1 ? (kind === 'jeepney' ? 92 : 34) : -(kind === 'jeepney' ? 92 : 34);
     const driver = this.add.image(driverX, driverY, 'character').setScale(headScale);
     parts.push(driver);
     if (kind === 'jeepney') {
@@ -636,6 +650,15 @@ export class BarangayScene extends Phaser.Scene {
     this.spawnVehicle('car', 900, LANES.tri - 4, -1, 142);
     this.spawnVehicle('car', WORLD_WIDTH - 700, LANES.east + 4, 1, 150);
     this.spawnVehicle('truck', WORLD_WIDTH * 0.6, LANES.west, -1, 84);
+    // One ambient bangka ferries back and forth across the river all day.
+    const boat = this.spawnVehicle('bangka', (RIVER_X0 + RIVER_X1) / 2 - 60, 1500, 1, 40);
+    boat.mode = 'ambient';
+    boat.root.setDepth(4);
+    this.tweens.add({ targets: boat.root, x: (RIVER_X0 + RIVER_X1) / 2 + 60, duration: 5200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+      onYoyo: () => { boat.dir = -1; boat.body.setFlipX(true); },
+      onRepeat: () => { boat.dir = 1; boat.body.setFlipX(false); } });
+    // Ambient boats don't participate in the wrap-around traffic sim.
+    this.vehicles.splice(this.vehicles.indexOf(boat), 1);
   }
 
   private animateTraffic(delta: number): void {
@@ -758,6 +781,17 @@ export class BarangayScene extends Phaser.Scene {
     }
     g.fillStyle(0x5d8f4a, 1).fillRect(RIVER_X0 - 60, 0, 40, WORLD_HEIGHT);
     g.fillStyle(0x5d8f4a, 1).fillRect(RIVER_X1 + 20, 0, 40, WORLD_HEIGHT);
+    // Bangka docks: plank piers reaching into the water on both banks.
+    for (const dock of [POIS.find((p) => p.id === 'poi_dock_west'), POIS.find((p) => p.id === 'poi_dock_east')]) {
+      if (!dock) continue;
+      const intoWater = dock.id === 'poi_dock_west' ? 34 : -34;
+      g.fillStyle(0x8a6b45, 1).fillRect(dock.x, dock.y + 26, dock.w + intoWater, 16);
+      g.fillStyle(0x6f5233, 1).fillRect(dock.x, dock.y + 40, dock.w + intoWater, 6);
+      for (let i = 0; i < 4; i++) {
+        const px = dock.x + 18 + i * ((dock.w + Math.abs(intoWater)) / 4);
+        g.fillStyle(0x5b4126, 1).fillRect(px, dock.y + 8, 6, 44);
+      }
+    }
 
     // The main road runs the full width — it exits both map edges (the next
     // barangay instance connects through it in the map-instance pass).

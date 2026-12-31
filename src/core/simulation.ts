@@ -637,6 +637,24 @@ export class Simulation {
       : `Tricycle to ${target.name} — ₱${fare / 100}.`);
   }
 
+  // Bangka: the scenic river crossing — docks face each other across the water.
+  rideBangka(atPoiId: string): Result<string> {
+    const svc = this.deps.transport.bangka;
+    const west = this.deps.pois.find((p) => p.id === 'poi_dock_west');
+    const east = this.deps.pois.find((p) => p.id === 'poi_dock_east');
+    if (!west || !east) return err('The ferry docks are missing');
+    const target = atPoiId === west.id ? east : atPoiId === east.id ? west : null;
+    if (!target) return err('Board the bangka at a riverside dock');
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (hour < svc.startHour || hour >= svc.endHour) {
+      return err(`Ang bangka ay 5:00 AM – 7:00 PM lang — may bangka bang lumalayag sa gabi?`);
+    }
+    const paid = this.deps.tx.purchase(toCentavos(svc.fareCentavos), 'Bangka fare');
+    if (!paid.ok) return paid;
+    this.advanceMinutes(svc.minutes);
+    return ok(`Sakay na! Crossing to ${target.name} — hangin ng ilog, ₱${svc.fareCentavos / 100}.`);
+  }
+
   // Park benches: free rest, small recovery (GDD §5.3 #15).
   restAtPark(atPoiId: string): Result<string> {
     if (atPoiId !== 'poi_park') return err('Find a bench at the park');
@@ -832,6 +850,28 @@ export class Simulation {
     this.deps.needs.apply({ energy: -28, hunger: -12, mood: 8 });
     this.hobbies.set(activityId, Math.min(15, (this.hobbies.get(activityId) ?? 0) + 1));
     return ok(`${def.name} league: talo ngayon — the reps still count. Balik next Sunday.`);
+  }
+
+  // Minigame side bets & bonuses — every peso still hits the ledger (§9.8).
+  sideBetWin(amountCentavos: number, reason: string): Result<string> {
+    const prize = toCentavos(amountCentavos);
+    this.deps.wallet.credit(prize, 'cash');
+    this.deps.ledger.record('prize', prize, this.deps.wallet.total(), reason);
+    this.deps.needs.apply({ mood: 8 });
+    return ok(`Panalo! ${reason} — plus mood.`);
+  }
+
+  sideBetLoss(reason: string): Result<string> {
+    this.deps.needs.apply({ mood: -4 });
+    return ok(reason);
+  }
+
+  swimBonus(perfect: number): Result<string> {
+    const tier = perfect >= 6 ? 8 : perfect >= 4 ? 4 : 0;
+    if (tier > 0) this.deps.needs.apply({ mood: tier });
+    return ok(tier > 0
+      ? `Smooth strokes — ${perfect}/8 perfect, mood +${tier}.`
+      : `Natapos ang lap set — tubig pa rin ang panalo.`);
   }
 
   chapelInfo(atPoiId: string): { candleDone: boolean; prayedToday: boolean; isSunday: boolean } {

@@ -20,7 +20,17 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
 4. **Metropolis — "Maynila-like" capital district** (big map expansion):
    - MRT/LRT/commuter train with stations, elevated rails, multi-stop rides
    - denser city content: corporate offices (M3 careers), universities, big malls
-5. **Recreation v2** — more hobbies (badminton, chess, boxing/gym), skill-driven minigames
+5. **Recreation v2** — more playable minigames on the established pattern
+   (darts aim game, basketball shoot-out, volleyball rally); badminton/chess/boxing
+6. **ONLINE MULTIPLAYER (needs a backend)** — the designer wants real online play
+   (8-ball with friends etc.). Our stack is a static PWA with no server, so this
+   needs: a websocket/relay service (e.g. Cloudflare Durable Objects / Supabase
+   Realtime), room codes, and authority or lockstep netcode for the pool engine
+   (the pure engine in src/game/minigames/billiards.ts is already deterministic —
+   a lockstep implementation is feasible). Until then: AI opponents (Berto).
+7. **Challenge/scenario system** (explicitly deferred by design): each task/action can
+   carry a challenge scenario (e.g. quota shifts, rush orders, court pressure) —
+   design pass before implementation.
 6. **Challenge/scenario system** (explicitly deferred by design): each task/action can
    carry a challenge scenario (e.g. quota shifts, rush orders, court pressure) —
    design pass before implementation.

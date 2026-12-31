@@ -16,6 +16,8 @@ import { SettingsModal } from '../ui/SettingsModal';
 import { HelpModal } from '../ui/HelpModal';
 import { TouchControls } from '../ui/TouchControls';
 import { InteriorOverlay } from '../ui/InteriorOverlay';
+import { BilliardsGame } from '../ui/BilliardsGame';
+import { SwimGame } from '../ui/SwimGame';
 import { PoachModal } from '../ui/PoachModal';
 import { audio } from '../core/audio/audioEngine';
 import { TitleScreen } from '../ui/TitleScreen';
@@ -62,6 +64,13 @@ export function App(): JSX.Element {
   return <GameLayout />;
 }
 
+function MinigameHost(): JSX.Element | null {
+  const minigame = useGameStore((s) => s.minigame);
+  if (minigame === 'billiards') return <BilliardsGame />;
+  if (minigame === 'swim') return <SwimGame />;
+  return null;
+}
+
 function GameLayout(): JSX.Element {
   // Subscribing to frame forces a re-render after every simulation tick.
   useGameStore((s) => s.frame);
@@ -104,6 +113,7 @@ function GameLayout(): JSX.Element {
       </main>
       <InteractionModal />
       <InteriorOverlay />
+      <MinigameHost />
       <DaySummaryModal />
       <PoachModal />
       <TouchControls />

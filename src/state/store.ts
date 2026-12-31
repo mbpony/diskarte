@@ -120,9 +120,10 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
+  minigame: 'billiards' | 'swim' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
-  activeRide: { vehicle: 'jeepney' | 'tricycle'; toPoiId: string } | null;
+  activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka'; toPoiId: string } | null;
   phoneOpen: boolean;
   settingsOpen: boolean;
   helpOpen: boolean;
@@ -168,6 +169,7 @@ export const useGameStore = create<GameState>()(() => ({
   pendingTeleportPoiId: null,
   interiorPoiId: null,
   interiorPrompt: null,
+  minigame: null,
   nearPoiId: null,
   activeRide: null,
   daySummary: null,
@@ -340,6 +342,20 @@ export const actions = {
     useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
     bump();
   },
+  rideBangka(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const target = atPoiId === 'poi_dock_west' ? 'poi_dock_east' : 'poi_dock_east' === atPoiId ? 'poi_dock_west' : null;
+    if (!target) { useGameStore.setState({ toast: 'Board the bangka at a riverside dock' }); bump(); return; }
+    const result = sim.rideBangka(atPoiId);
+    if (result.ok) {
+      useGameStore.setState({ activePoiId: null, activeRide: { vehicle: 'bangka', toPoiId: target }, toast: result.value });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
+    bump();
+  },
   lightCandle(): void {
     const { sim } = useGameStore.getState();
     const atPoiId = useGameStore.getState().activePoiId;
@@ -389,6 +405,37 @@ export const actions = {
       pendingTeleportPoiId: interiorPoiId, // BarangayScene drops you at the doorstep
       toast: `Lumabas ka na sa ${name}.`,
     });
+    bump();
+  },
+  // §16 interactive hobbies: the session (fee/time/energy) starts with the game.
+  startBilliards(): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_billiards', 'poi_rec_hall');
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'billiards', toast: r.value });
+    bump();
+  },
+  finishBilliards(won: boolean): void {
+    const { sim } = useGameStore.getState();
+    const result = won ? sim.sideBetWin(5000, '8-ball side bet vs Berto') : sim.sideBetLoss('Talo sa 8-ball — bayad na, rematch bukas.');
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
+    bump();
+  },
+  startSwim(): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_swimming', 'poi_sports_complex');
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'swim', toast: r.value });
+    bump();
+  },
+  finishSwim(perfect: number): void {
+    const { sim } = useGameStore.getState();
+    const result = sim.swimBonus(perfect);
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
+    bump();
+  },
+  closeMinigame(): void {
+    useGameStore.setState({ minigame: null });
     bump();
   },
   // The [E] key inside an interior: walk to a prop to act, door to leave.

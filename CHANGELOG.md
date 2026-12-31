@@ -91,6 +91,19 @@ All notable changes to **DISKARTE** are documented here.
   room bar (name + [E] hint + Lumabas); TouchControls interact button is
   interior-aware (shows the nearby prop label); global tap-highlight removal,
   slim scrollbars, amber focus rings.
+- **Bangka river crossing:** poi_dock_west/east plank piers on the Ilog banks;
+  the river band is now solid water EXCEPT the road bridge gap — walk the bridge
+  or ride the banca (₱8, 8 min, 5AM–7PM, schedule enforced). Banca sprite with
+  boatman at the stern; an ambient bangka shuttles the river continuously;
+  TransportSection gains a Bangka card at both docks.
+- **PLAYABLE MINIGAMES (§16):** 8-Ball Pool vs Berto — pure deterministic engine
+  (src/game/minigames/billiards.ts: felt friction, elastic ball collisions, 6
+  pockets, ghost-ball AI with bounded error), canvas UI with drag-to-aim +
+  power meter + numbered balls/stripes; open-table rules, scratch respot,
+  8-ball win/lose logic; ₱50 side bet settles as prize income. Swimming:
+  rhythm strokes (tap/Space in the green zone, 8 strokes, tiered mood bonus).
+  Sessions consume the activity fee/time/energy on entry. ROADMAP #6 records
+  the online-multiplayer requirement (backend needed; engine is lockstep-ready).
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

@@ -138,6 +138,12 @@ export const transportSchema = z.object({
     fareCentavos: z.number().int().positive(),
     hopMinutes: z.number().int().positive(),
   }),
+  bangka: z.object({
+    fareCentavos: z.number().int().nonnegative(),
+    minutes: z.number().int().positive(),
+    startHour: z.number().int().min(0),
+    endHour: z.number().int().min(1),
+  }),
 });
 export const favorSchema = z.object({
   id: z.string(), npcId: z.string(), poiId: z.string(),

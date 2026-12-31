@@ -251,6 +251,20 @@ export function InteractionModal(): JSX.Element | null {
         )}
 
         {poi.kind === 'travel' && <TransportSection poiId={poi.id} />}
+        {(poi.id === 'poi_dock_west' || poi.id === 'poi_dock_east') && (
+          <section className="mt-3 rounded-lg bg-sky-500/10 p-3 ring-1 ring-sky-400/30">
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-sky-200">Bangka crossing</h3>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">Ilog crossing — ₱8, 8 minutes ng hangin. 5:00 AM – 7:00 PM lang.</span>
+              <button
+                className="shrink-0 rounded bg-sky-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-400"
+                onClick={() => actions.rideBangka()}
+              >
+                ⛴️ Sakay
+              </button>
+            </div>
+          </section>
+        )}
         {poi.kind === 'market' && <MarketIntel />}
         {poi.id === 'poi_bank' && <BankSection />}
         {poi.id === 'poi_mall' && <MallSection />}

@@ -32,5 +32,11 @@
   "tricycle": {
     "fareCentavos": 1500,
     "hopMinutes": 5
+  },
+  "bangka": {
+    "fareCentavos": 800,
+    "minutes": 8,
+    "startHour": 5,
+    "endHour": 19
   }
 }

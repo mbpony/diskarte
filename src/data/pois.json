@@ -493,5 +493,27 @@
     "kind": "recreation",
     "vendorIds": [],
     "description": "Two billiard tables and a dartboard. Sunday league night gets loud."
+  },
+  {
+    "id": "poi_dock_west",
+    "name": "Ilog West Dock",
+    "x": 3230,
+    "y": 1420,
+    "w": 130,
+    "h": 90,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Bangka station sa west bank — ₱8, scenic 8 minutes, mas mura kaysa trike."
+  },
+  {
+    "id": "poi_dock_east",
+    "name": "Ilog East Dock",
+    "x": 3545,
+    "y": 1420,
+    "w": 130,
+    "h": 90,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Bangka station sa east bank — sakay papuntang San Isidro side."
   }
 ]

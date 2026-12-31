@@ -103,6 +103,14 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   candles, billiard tables, a dartboard), walk to a prop and press [E] to act,
   exit at the doorstep. Mobile-first UI: compact pill bars, thumb-sized buttons,
   FIT-scaled canvas for PC → phone.
+- **Bangka river crossing:** the ilog is now water — cross at the road bridge or
+  take the banca from either riverside dock (₱8, 8 min, 5AM–7PM), boatman and
+  all; an ambient bangka shuttles the river all day.
+- **Playable minigames:** 8-Ball Pool vs Berto — real physics (friction, elastic
+  collisions, six pockets), drag-to-aim with power meter, open-table group
+  assignment, scratches, the works; ₱50 side bet on the frame. Swimming is a
+  rhythm game — tap on the green for perfect strokes. Online multiplayer is
+  roadmap item #6 (needs a backend; the pool engine is already deterministic).
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
   Communication 70%, Junior Officer Intelligence 70%, Lead Porter Technical
   65%) — seminars and barangay-school study groups are the ladder, and the job
