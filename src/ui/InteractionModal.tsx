@@ -89,7 +89,7 @@ export function InteractionModal(): JSX.Element | null {
                 Shift {currentJob.hoursPerDay}h · 7:00 AM–6:00 PM · {formatPesoShort(toCentavos(currentJob.payCentavosPerDay ?? Math.round((currentJob.payCentavosPerMonth ?? 0) / 22)))}/day
               </span>
               {sim.orientationComplete() ? (
-                <ActionButton label="Work shift" onClick={() => actions.run((s) => s.workShift(poi.id))} />
+                <ActionButton label="Work shift" onClick={() => actions.run((s) => s.workShift(poi.id), 'pay')} />
               ) : (
                 <ActionButton label={`Orientation (${sim['deps'].career.orientationDone}/${currentJob.orientationDays ?? 1})`} onClick={() => actions.run((s) => s.attendOrientation(poi.id))} />
               )}
@@ -106,7 +106,7 @@ export function InteractionModal(): JSX.Element | null {
                   {' · '}
                   {formatPesoShort(toCentavos(currentJob.promotion.payCentavosPerDay ?? Math.round((currentJob.promotion.payCentavosPerMonth ?? 0) / 22)))}/day
                 </span>
-                <ActionButton label="Accept" onClick={() => actions.run((s) => s.acceptPromotion())} />
+                <ActionButton label="Accept" onClick={() => actions.run((s) => s.acceptPromotion(), 'promote')} />
               </div>
             )}
           </Section>
@@ -148,7 +148,7 @@ export function InteractionModal(): JSX.Element | null {
                   </span>
                   <ActionButton
                     label="Buy"
-                    onClick={() => actions.run((s) => s.buyItem(item.id, poi.id))}
+                    onClick={() => actions.run((s) => s.buyItem(item.id, poi.id), 'coin')}
                   />
                 </li>
               ))}

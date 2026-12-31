@@ -33,7 +33,7 @@ export function InventoryPanel(): JSX.Element {
               </span>
               <button
                 className="rounded bg-white/10 px-2 py-0.5 text-xs hover:bg-white/20"
-                onClick={() => actions.run((s) => s.consumeItem(item.id))}
+                onClick={() => actions.run((s) => s.consumeItem(item.id), 'click')}
               >
                 {item.category === 'food' ? 'Eat' : 'Use'}
               </button>

@@ -53,6 +53,19 @@ export function SettingsModal(): JSX.Element | null {
           <p className="mt-1 text-[11px] text-white/40">Scales the whole interface (§27: 1.25× without layout break).</p>
         </section>
 
+        <section className="mb-4">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Sound (§16.3 placeholder audio)</h3>
+          <label className="flex cursor-pointer items-center justify-between rounded-lg bg-white/5 p-3 text-sm">
+            <span>Ambience, UI sounds, and day/night music</span>
+            <input
+              type="checkbox"
+              className="h-5 w-5 accent-amber-400"
+              checked={settings.sound}
+              onChange={(e) => actions.updateSettings({ sound: e.target.checked })}
+            />
+          </label>
+        </section>
+
         <section className="mb-2">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Day summary</h3>
           <label className="flex cursor-pointer items-center justify-between rounded-lg bg-white/5 p-3 text-sm">

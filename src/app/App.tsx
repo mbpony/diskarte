@@ -15,12 +15,29 @@ import { ObjectiveBanner } from '../ui/ObjectiveBanner';
 import { SettingsModal } from '../ui/SettingsModal';
 import { HelpModal } from '../ui/HelpModal';
 import { TouchControls } from '../ui/TouchControls';
+import { audio } from '../core/audio/audioEngine';
 import { TitleScreen } from '../ui/TitleScreen';
 import { CreationScreen } from '../ui/CreationScreen';
 import { FRAME_MS, actions, useGameStore } from '../state/store';
 
 export function App(): JSX.Element {
+  const sound = useGameStore((s) => s.settings.sound);
   const phase = useGameStore((s) => s.phase);
+
+  // §16.3: WebAudio unlocks on the first user gesture (autoplay policy).
+  useEffect(() => {
+    const unlock = (): void => audio.unlock();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  useEffect(() => {
+    audio.setEnabled(sound);
+  }, [sound]);
 
   // The sim tick only runs during play.
   useEffect(() => {

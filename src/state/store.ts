@@ -14,6 +14,7 @@ import { EventEngine } from '../core/events/eventEngine';
 import { FavorsService } from '../core/social/favors';
 import { LifeGoalService } from '../core/goals/lifeGoals';
 import { OnboardingService } from '../core/onboarding/onboarding';
+import { activeAmbienceLayers, audio, musicTrack, type SfxName } from '../core/audio/audioEngine';
 import { Simulation, type JobOutcome, type DaySummary } from '../core/simulation';
 
 export type MessageKind = 'pay' | 'job' | 'doc' | 'bill' | 'event' | 'promo' | 'info';
@@ -175,7 +176,7 @@ export const useGameStore = create<GameState>()(() => ({
 export const FRAME_MS = 250;
 
 // §17.6 Settings: small preferences live outside the save file.
-export interface Settings { textScale: 'normal' | 'large'; showDaySummary: boolean; }
+export interface Settings { textScale: 'normal' | 'large'; showDaySummary: boolean; sound: boolean; }
 const SETTINGS_KEY = 'diskarte.settings.v1';
 function loadSettings(): Settings {
   try {
@@ -185,10 +186,11 @@ function loadSettings(): Settings {
       return {
         textScale: parsed.textScale === 'large' ? 'large' : 'normal',
         showDaySummary: parsed.showDaySummary !== false,
+        sound: parsed.sound !== false,
       };
     }
   } catch { /* sandboxed or corrupt — defaults */ }
-  return { textScale: 'normal', showDaySummary: true };
+  return { textScale: 'normal', showDaySummary: true, sound: true };
 }
 function persistSettings(s: Settings): void {
   try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* ignore */ }
@@ -216,12 +218,25 @@ function bump(): void {
 
 export const actions = {
   tickFrame(): void {
-    const { sim } = useGameStore.getState();
+    const { sim, clock } = useGameStore.getState();
     sim.tick(FRAME_MS);
     const notices = sim.drainNotices();
     if (notices.length > 0) {
       pushMessages(notices);
       useGameStore.setState({ toast: notices[notices.length - 1]! });
+      for (const n of notices) {
+        const kind = classifyMessage(n);
+        const sfx: SfxName | null =
+          kind === 'pay' ? 'coin' : kind === 'promo' ? 'promote' : kind === 'doc' ? 'document'
+          : kind === 'bill' ? 'error' : kind === 'event' ? 'event' : null;
+        if (sfx) audio.sfx(sfx);
+      }
+    }
+    // §16.3: ambience follows the world (hour + bagyo), music follows day/night.
+    if (useGameStore.getState().phase === 'playing' && useGameStore.getState().settings.sound) {
+      const hour = Math.floor((clock.now().minutes % 1440) / 60);
+      const raining = sim.activeEvents().some((e) => e.id === 'evt_bagyo');
+      audio.syncAmbience(activeAmbienceLayers(hour, raining), musicTrack(hour));
     }
     bump();
   },
@@ -295,11 +310,16 @@ export const actions = {
     useGameStore.setState({ activePoiId: null, lastOutcome: null });
   },
   // Runs a simulation action; Result<string> success values become toasts.
-  run(fn: (sim: Simulation) => Result<unknown>): boolean {
+  run(fn: (sim: Simulation) => Result<unknown>, okSfx: SfxName | null = null): boolean {
     const { sim } = useGameStore.getState();
     const result = fn(sim);
-    if (!result.ok) useGameStore.setState({ toast: result.error });
-    else if (typeof result.value === 'string') useGameStore.setState({ toast: result.value });
+    if (!result.ok) {
+      audio.sfx('error');
+      useGameStore.setState({ toast: result.error });
+    } else {
+      if (okSfx) audio.sfx(okSfx);
+      if (typeof result.value === 'string') useGameStore.setState({ toast: result.value });
+    }
     bump();
     return result.ok;
   },
