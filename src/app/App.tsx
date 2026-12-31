@@ -14,6 +14,7 @@ import { IntroModal } from '../ui/IntroModal';
 import { ObjectiveBanner } from '../ui/ObjectiveBanner';
 import { SettingsModal } from '../ui/SettingsModal';
 import { HelpModal } from '../ui/HelpModal';
+import { TouchControls } from '../ui/TouchControls';
 import { TitleScreen } from '../ui/TitleScreen';
 import { CreationScreen } from '../ui/CreationScreen';
 import { FRAME_MS, actions, useGameStore } from '../state/store';
@@ -84,6 +85,7 @@ function GameLayout(): JSX.Element {
       </main>
       <InteractionModal />
       <DaySummaryModal />
+      <TouchControls />
       <PhoneModal />
       <SettingsModal />
       <HelpModal />

@@ -47,7 +47,7 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates (GDD §25–§27): 162 automated tests including **property tests** (300
+Quality gates (GDD §25–§27): 168 automated tests including **property tests** (300
 seeded random sequences, money-conservation invariants), **save-migration fixtures**
 (`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
 (create → breakfast → documents → apply → hired → shift → payday → save/reload).

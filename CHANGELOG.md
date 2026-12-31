@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to **DISKARTE** are documented here.
+
+## v0.2.0 — San Isidro, whole (2026-12-31)
+
+Everything since v0.1.0, keeping the §25–§27 gates green throughout (162 tests at release).
+
+### Added
+- **San Isidro map & transport (§5.3, §11):** 2048×1536 world, 15 POIs, camera follow,
+  jeepney San Isidro Loop (₱12, 20 min) + door-to-door tricycles (₱15, 5 min), park benches.
+- **QA hardening (§25–§27):** property tests (300 seeded runs), save-migration fixtures,
+  visibility-pause (§25.4), Scale.FIT + 360px-responsive layout (§25.14), perf baseline.
+- **Life Goals (§4.4):** 5 goals × 3 milestones, live sidebar tracking, Life Chapter
+  Complete badge; picked at character creation; persists in saves.
+- **Orientation (§12.4):** 1–3 day unpaid orientation blocks gate the first shift.
+- **Pay stubs (§12.7):** gross → security/health/withholding lines → net; daily wages
+  exempt; deductions debit the bank; stubs persist.
+- **Work performance (§12.7):** every shift scored from condition (energy/hunger/mood/
+  discipline), promotions gated by rolling average, discipline decays on skipped days.
+- **Day summary (§17.6):** earned/spent/net wrap-up card on sleep, rent-due warning.
+- **Smartphone (§17.3):** home + 4 apps — Trabaho, Bangko, Mensahe (notification feed),
+  Kalendaryo; P key / HUD button; messages for paydays, documents, overdue bills,
+  promotions, events.
+- **Lore intro (§4.2):** skippable ~20-second welcome.
+- **Descriptive errors (§17.5):** "Not enough money — need ₱85, have ₱10."
+- **Onboarding (§6.3):** scripted objectives (eat → phone → board → documents → hired),
+  one at a time, every one skippable, checklist collapses when you outpace it.
+- **Settings & Help (§17.6):** text size 1.25×, day-summary toggle (persisted outside
+  the save); controls + earning guide; **Esc** closes the top window (§17.4).
+- **Touch input (§17.4):** virtual stick + tap-to-interact on coarse-pointer devices.
+- **Deploy:** relative base, GitHub Pages workflow, DEPLOY.md (Pages/Netlify/CF/Vercel).
+
+### Fixed
+- `Wallet.debit` ignored its source account — withheld amounts now debit the bank.
+- Payroll clears worked days before end-of-day reads — `daysEmployed` counter un-broken.
+- Day summary now settles after payroll/bills so midnight wages count for that day.
+
+## v0.1.0 — M1: San Isidro (2026-12-30)
+
+First playable milestone: character creation (6 backgrounds × 4 difficulties), the
+complete employment journey (§12.9), survival loop (§9.6), favors for all 5 NPCs,
+events, training/education, versioned saves, day/night ambience. 105 tests.

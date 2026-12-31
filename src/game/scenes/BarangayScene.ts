@@ -8,6 +8,7 @@ import poisJson from '../../data/pois.json';
 import { poiSchema } from '../../data/schemas';
 import type { PoiData } from '../../data/types';
 import { actions, useGameStore } from '../../state/store';
+import { touchVector } from '../touchInput';
 
 const POIS: PoiData[] = poiSchema.array().parse(poisJson);
 
@@ -67,6 +68,7 @@ export class BarangayScene extends Phaser.Scene {
   private rain!: Phaser.GameObjects.Graphics;
   private npcLayer!: Phaser.GameObjects.Container;
   private nearPoi: PoiData | null = null;
+  private lastNearPoiId: string | null = null;
   private drawnHour = -1;
 
   constructor() { super('BarangayScene'); }
@@ -97,6 +99,17 @@ export class BarangayScene extends Phaser.Scene {
     this.wasd = { w: kb.addKey('W'), a: kb.addKey('A'), s: kb.addKey('S'), d: kb.addKey('D') };
     this.interactKey = kb.addKey('E');
     this.phoneKey = kb.addKey('P');
+    // §17.4: tap a building to interact — open it when close, hint when not.
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      const s = useGameStore.getState();
+      if (s.activePoiId || s.phoneOpen) return;
+      const hit = POIS.find(
+        (q) => p.worldX >= q.x - 24 && p.worldX <= q.x + q.w + 24 && p.worldY >= q.y - 24 && p.worldY <= q.y + q.h + 24,
+      );
+      if (!hit) return;
+      if (this.nearPoi?.id === hit.id) actions.openPoi(hit.id);
+      else actions.flashToast(`Walk closer to enter ${hit.name}.`);
+    });
     this.prompt = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 28, '', {
         color: '#ffffff', fontSize: '15px', backgroundColor: '#00000080',
@@ -121,6 +134,10 @@ export class BarangayScene extends Phaser.Scene {
       if (this.cursors.up.isDown || this.wasd.w.isDown) vy = -PLAYER_SPEED;
       else if (this.cursors.down.isDown || this.wasd.s.isDown) vy = PLAYER_SPEED;
       body.setVelocity(vx, vy);
+      // §17.4: the virtual stick overrides keyboard movement when engaged.
+      if (touchVector.x !== 0 || touchVector.y !== 0) {
+        body.setVelocity(touchVector.x * body.maxSpeed, touchVector.y * body.maxSpeed);
+      }
     }
     this.updateNearPoi();
 
@@ -209,6 +226,12 @@ export class BarangayScene extends Phaser.Scene {
       if (d <= bestD) { bestD = d; best = p; }
     }
     this.nearPoi = best;
+    // Publish for the touch UI (interact button) — only on change, no per-frame renders.
+    const nextId = best?.id ?? null;
+    if (nextId !== this.lastNearPoiId) {
+      this.lastNearPoiId = nextId;
+      useGameStore.setState({ nearPoiId: nextId });
+    }
   }
 
   private distanceToRect(p: PoiData, px: number, py: number): number {

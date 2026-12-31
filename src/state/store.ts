@@ -112,6 +112,7 @@ export interface GameState {
   activePoiId: string | null;
   pendingTeleportPoiId: string | null;
   daySummary: DaySummary | null;
+  nearPoiId: string | null;
   phoneOpen: boolean;
   settingsOpen: boolean;
   helpOpen: boolean;
@@ -153,6 +154,7 @@ export const useGameStore = create<GameState>()(() => ({
   frame: 0,
   activePoiId: null,
   pendingTeleportPoiId: null,
+  nearPoiId: null,
   daySummary: null,
   phoneOpen: false,
   settingsOpen: false,
@@ -409,6 +411,9 @@ export const actions = {
   },
   clearToast(): void {
     useGameStore.setState({ toast: null });
+  },
+  flashToast(text: string): void {
+    useGameStore.setState({ toast: text });
   },
   skipObjective(): void {
     useGameStore.getState().onboarding.skip();
