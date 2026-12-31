@@ -24,7 +24,13 @@ Ang kulang na lang: ilipat ang code sa GitHub at i-switch ON ang Pages.
    **<> Developer settings** (dulo ng listahan) → **Personal access tokens** →
    **Fine-grained tokens** → **Generate new token**:
    - Repository access: **All repositories** (o piliin ang `diskarte`)
-   - Permissions → **Repository permissions → Contents: Read and write**
+   - Permissions → Repository permissions:
+     - **Contents: Read and write** — para sa `git push`
+     - **Workflows: Read and write** — kailangan ito kapag nag-push ng
+       `.github/workflows/` files (aalisin ni GitHub ang push kung wala)
+     - **Administration: Read and write** — para kaya kong i-ON ang Pages
+       (Source: GitHub Actions) via API nang hindi mo na hahawakan
+     - **Actions: Read** — para ma-check ko ang CI/deploy runs
    - Expiration: sapat na ang **7 days**
    - **Generate** → i-copy ang token (`github_pat_…`)
 3. **I-paste dito sa chat**: ang repo URL (`github.com/<username>/diskarte`) +
