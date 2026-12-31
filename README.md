@@ -53,10 +53,15 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Loans interface (GDD §9.9, §9.10 stub):** LoanService with principal, per-period
   rate from credit standing, annuity installments, due-date sweeps, and missed-payment
   consequences — implemented and tested, not yet offered in-game (v0.1 stub honored)
+- **Market intel (GDD §9.7):** prices drift every 7th day and each change is logged
+  with its cause; the Public Market panel shows the movement feed plus live event
+  multipliers (bagyo: food ×1.4)
+- **Poaching (GDD §12.2 step 11):** hold a job 15+ days with reputation ≥ 45% and a
+  competitor may offer your work at +15% — decide within 3 days; orientation waived
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates (GDD §25–§27): 187 automated tests including **property tests** (300
+Quality gates (GDD §25–§27): 198 automated tests including **property tests** (300
 seeded random sequences, money-conservation invariants), **save-migration fixtures**
 (`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
 (create → breakfast → documents → apply → hired → shift → payday → save/reload).

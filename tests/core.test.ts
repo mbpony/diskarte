@@ -70,7 +70,7 @@ describe('economy + npc', () => {
     const p = new PriceEngine(7);
     p.setBase('item_pandesal', toCentavos(1500));
     const before = p.priceOf('item_pandesal');
-    p.applyWeeklyDrift();
+    p.applyWeeklyDrift(7);
     const after = p.priceOf('item_pandesal');
     expect(Math.abs(after - before) / before).toBeLessThanOrEqual(0.08);
   });

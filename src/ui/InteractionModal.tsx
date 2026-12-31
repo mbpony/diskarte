@@ -1,4 +1,5 @@
 import { actions, useGameStore } from '../state/store';
+import { MarketIntel } from './MarketIntel';
 import { catalogForPoi } from '../core/economy/shop';
 import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
 import { formatPesoShort, toCentavos } from '../types/money';
@@ -195,6 +196,7 @@ export function InteractionModal(): JSX.Element | null {
         )}
 
         {poi.kind === 'travel' && <TransportSection poiId={poi.id} />}
+        {poi.kind === 'market' && <MarketIntel />}
 
         {poi.kind === 'park' && (
           <Section title="Public park">

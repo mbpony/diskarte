@@ -27,7 +27,12 @@ export const saveDataSchema = z.object({
       reputation: z.number().min(0).max(1),
     }),
     currentJob: z
-      .object({ jobId: z.string(), startedDay: z.number().int().positive(), promoted: z.boolean() })
+      .object({
+        jobId: z.string(),
+        startedDay: z.number().int().positive(),
+        promoted: z.boolean(),
+        payMultiplierBps: z.number().int().positive().optional(),
+      })
       .nullable(),
     workedDays: z.array(z.number().int().positive()),
     educationProgress: z.number().int().min(0),
@@ -39,6 +44,25 @@ export const saveDataSchema = z.object({
     z.tuple([z.string(), z.object({ amount: z.number().int().positive(), dayDue: z.number().int().positive() })]),
   ),
   prices: z.array(z.tuple([z.string(), z.number().int().positive()])),
+  priceChanges: z
+    .array(
+      z.object({
+        itemId: z.string(),
+        day: z.number().int().positive(),
+        from: z.number().int().nonnegative(),
+        to: z.number().int().positive(),
+        cause: z.string(),
+      }),
+    )
+    .optional(),
+  poachOffer: z
+    .object({
+      jobId: z.string(),
+      multiplierBps: z.number().int().positive(),
+      offeredDay: z.number().int().positive(),
+      expiresDay: z.number().int().positive(),
+    })
+    .optional(),
   events: z
     .object({
       active: z.array(

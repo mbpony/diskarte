@@ -15,6 +15,7 @@ import { ObjectiveBanner } from '../ui/ObjectiveBanner';
 import { SettingsModal } from '../ui/SettingsModal';
 import { HelpModal } from '../ui/HelpModal';
 import { TouchControls } from '../ui/TouchControls';
+import { PoachModal } from '../ui/PoachModal';
 import { audio } from '../core/audio/audioEngine';
 import { TitleScreen } from '../ui/TitleScreen';
 import { CreationScreen } from '../ui/CreationScreen';
@@ -102,6 +103,7 @@ function GameLayout(): JSX.Element {
       </main>
       <InteractionModal />
       <DaySummaryModal />
+      <PoachModal />
       <TouchControls />
       <PhoneModal />
       <SettingsModal />

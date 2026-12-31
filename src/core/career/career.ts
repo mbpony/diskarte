@@ -13,6 +13,8 @@ export interface JobAssignment {
   jobId: string;
   startedDay: number;
   promoted?: boolean;
+  // §12.2 step 11: poaching — a competitor's raise, as a pay multiplier (e.g. 11500 = ×1.15).
+  payMultiplierBps?: number;
 }
 
 export const EDUCATION_LABELS = ['None', 'High School', 'Vocational', 'College'] as const;
@@ -52,9 +54,18 @@ export class CareerService {
   private performance: number[] = []; // last N shift scores (0..1)
 
   currentJob(): JobAssignment | null { return this.current; }
-  assignJob(jobId: string, day: number): void {
-    this.current = { jobId, startedDay: day };
+  assignJob(jobId: string, day: number, payMultiplierBps = 10000): void {
+    this.current = {
+      jobId,
+      startedDay: day,
+      ...(payMultiplierBps !== 10000 ? { payMultiplierBps } : {}),
+    };
     this.orientationDaysDone = 0;
+  }
+
+  // Poached hires skip orientation — the competitor already knows your work.
+  waiveOrientation(days: number): void {
+    this.orientationDaysDone = days;
   }
   markPromoted(): void {
     if (this.current) this.current = { ...this.current, promoted: true };
@@ -142,7 +153,12 @@ export class CareerService {
 
   restoreState(state: CareerSaveState): void {
     Object.assign(this.skills, state.skills);
-    this.current = state.currentJob ? { ...state.currentJob } : null;
+    if (state.currentJob) {
+      const { payMultiplierBps, ...rest } = state.currentJob;
+      this.current = { ...rest, ...(payMultiplierBps !== undefined ? { payMultiplierBps } : {}) };
+    } else {
+      this.current = null;
+    }
     this.workedDays = new Set(state.workedDays);
     this.eduProgress = state.educationProgress;
     this.orientationDaysDone = state.orientationDaysDone;

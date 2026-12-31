@@ -142,6 +142,7 @@ export interface GameState {
     pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
     backgrounds: BackgroundData[]; difficulties: DifficultyData[]; favors: FavorData[];
     transport: TransportData; lifeGoals: LifeGoalData[]; onboardingSteps: OnboardingStepData[];
+    events: EventData[];
   };
 }
 
@@ -169,7 +170,7 @@ export const useGameStore = create<GameState>()(() => ({
   data: {
     items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs,
     training: trainingDefs, backgrounds, difficulties, favors: favorDefs, transport,
-    lifeGoals, onboardingSteps,
+    lifeGoals, onboardingSteps, events: eventDefs,
   },
 }));
 
@@ -434,6 +435,28 @@ export const actions = {
   },
   flashToast(text: string): void {
     useGameStore.setState({ toast: text });
+  },
+  acceptPoach(): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.acceptPoach();
+    if (r.ok) {
+      audio.sfx('promote');
+      useGameStore.setState({ toast: r.value, activePoiId: null });
+    } else {
+      useGameStore.setState({ toast: r.error });
+    }
+    bump();
+  },
+  declinePoach(): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.declinePoach();
+    if (r.ok) {
+      audio.sfx('click');
+      useGameStore.setState({ toast: r.value });
+    } else {
+      useGameStore.setState({ toast: r.error });
+    }
+    bump();
   },
   skipObjective(): void {
     useGameStore.getState().onboarding.skip();

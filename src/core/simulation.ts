@@ -13,6 +13,7 @@ import { computePayWithStub, type PayStub } from './career/payroll';
 import type { DocumentsService } from './documents/documents';
 import type { ExpenseService } from './economy/expenses';
 import type { PriceEngine } from './economy/priceEngine';
+import { Rng } from './rng/rng';
 import type { EventEngine } from './events/eventEngine';
 import type { Scheduler } from './npc/scheduler';
 import type { FavorsService } from './social/favors';
@@ -68,6 +69,8 @@ export class Simulation {
   private dayStats = { earned: 0, spent: 0 };
   private lastSummary: DaySummary | null = null;
   private promotionNotifiedFor: string | null = null;
+  private poachRng = new Rng(90210);
+  private pendingPoach: { jobId: string; multiplierBps: number; offeredDay: number; expiresDay: number } | null = null;
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
@@ -179,6 +182,11 @@ export class Simulation {
       const doc = this.deps.documentDefs.find((d) => d.id === docId);
       this.pushNotice(`${doc?.name ?? docId} is ready — pick it up where you applied for it.`);
     }
+    // §9.7: bounded weekly drift, every price change logged with its cause.
+    if (completedDay % 7 === 0) {
+      this.deps.priceEngine.applyWeeklyDrift(completedDay);
+      this.pushNotice('Weekly trade shifted market prices — check the market intel board.');
+    }
     // bills
     for (const charge of this.deps.expenses.dueOn(completedDay)) {
       if (this.deps.tx.purchase(charge.amount, charge.label).ok) {
@@ -194,6 +202,16 @@ export class Simulation {
     if (assignmentNow && this.promotionNotifiedFor !== assignmentNow.jobId && this.promotionEligible()) {
       this.promotionNotifiedFor = assignmentNow.jobId;
       this.pushNotice('Your employer is eyeing you for promotion — visit your workplace.');
+    }
+    // §12.2 step 11: poaching — expire stale offers, then roll for a new one.
+    if (this.pendingPoach && completedDay >= this.pendingPoach.expiresDay) this.pendingPoach = null;
+    if (assignmentNow && !this.pendingPoach) {
+      this.attemptPoach(
+        completedDay,
+        this.poachRng.next(),
+        this.deps.career.workedDaysIn(assignmentNow.startedDay, completedDay),
+        this.deps.career.skills.reputation,
+      );
     }
     // §17.6: the day's recap settles once payroll and bills are final.
     this.lastSummary = {
@@ -553,6 +571,8 @@ export class Simulation {
       },
       overdue: d.expenses.overdueSnapshot(),
       prices: d.priceEngine.snapshot(),
+      ...(d.priceEngine.changesSnapshot().length > 0 ? { priceChanges: d.priceEngine.changesSnapshot() } : {}),
+      ...(this.pendingPoach ? { poachOffer: this.pendingPoach } : {}),
       events: d.events.snapshot(),
       favors: d.favors.snapshot(),
       goal: d.goals.snapshot(),
@@ -579,7 +599,16 @@ export class Simulation {
       orientationDaysDone: save.career.orientationDaysDone ?? 0,
       discipline: save.career.discipline ?? 0.7,
       performance: save.career.performance ?? [],
-      currentJob: save.career.currentJob ? { ...save.career.currentJob } : null,
+      currentJob: save.career.currentJob
+        ? {
+            jobId: save.career.currentJob.jobId,
+            startedDay: save.career.currentJob.startedDay,
+            promoted: save.career.currentJob.promoted,
+            ...(save.career.currentJob.payMultiplierBps !== undefined
+              ? { payMultiplierBps: save.career.currentJob.payMultiplierBps }
+              : {}),
+          }
+        : null,
     });
     this.lastSummary = save.lastDaySummary ?? null;
     d.expenses.restoreOverdue(
@@ -600,7 +629,11 @@ export class Simulation {
         })),
       };
     }
-    d.priceEngine.restore(save.prices);
+    d.priceEngine.restore(
+      save.prices,
+      save.priceChanges?.map((c) => ({ ...c, from: toCentavos(c.from), to: toCentavos(c.to) })),
+    );
+    this.pendingPoach = save.poachOffer ?? null;
     d.ledger.restore(
       save.ledger.map((e) => ({
         id: e.id,
@@ -641,12 +674,66 @@ export class Simulation {
     if (!assignment) return null;
     const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
     if (!job) return null;
-    if (!assignment.promoted) return job;
+    let data: JobData = job;
+    if (assignment.promoted) {
+      data = {
+        ...job,
+        title: job.promotion.title,
+        payCentavosPerDay: job.promotion.payCentavosPerDay ?? job.payCentavosPerDay,
+        payCentavosPerMonth: job.promotion.payCentavosPerMonth ?? job.payCentavosPerMonth,
+      };
+    }
+    const m = assignment.payMultiplierBps ?? 10000;
+    if (m === 10000) return data;
     return {
-      ...job,
-      title: job.promotion.title,
-      payCentavosPerDay: job.promotion.payCentavosPerDay ?? job.payCentavosPerDay,
-      payCentavosPerMonth: job.promotion.payCentavosPerMonth ?? job.payCentavosPerMonth,
+      ...data,
+      ...(data.payCentavosPerDay !== undefined
+        ? { payCentavosPerDay: Math.ceil((data.payCentavosPerDay * m) / 10000) }
+        : {}),
+      ...(data.payCentavosPerMonth !== undefined
+        ? { payCentavosPerMonth: Math.ceil((data.payCentavosPerMonth * m) / 10000) }
+        : {}),
     };
+  }
+
+  // §12.2 step 11: a competitor circles. Eligibility: 15+ days held, reputation ≥ 0.45.
+  // `roll` is the day's deterministic draw; < 0.08 fires. One offer at a time.
+  attemptPoach(
+    day: number,
+    roll: number,
+    heldDays?: number,
+    reputation?: number,
+  ): { jobId: string; multiplierBps: number; offeredDay: number; expiresDay: number } | null {
+    const assignment = this.deps.career.currentJob();
+    if (this.pendingPoach || !assignment) return null;
+    const held = heldDays ?? this.deps.career.workedDaysIn(assignment.startedDay, day);
+    const rep = reputation ?? this.deps.career.skills.reputation;
+    if (held < 15 || rep < 0.45 || roll >= 0.08) return null;
+    this.pendingPoach = { jobId: assignment.jobId, multiplierBps: 11500, offeredDay: day, expiresDay: day + 3 };
+    this.pushNotice('A competitor offers your work at +15% pay — decide within 3 days.');
+    return this.pendingPoach;
+  }
+
+  getPoachOffer(): { jobId: string; multiplierBps: number; offeredDay: number; expiresDay: number } | null {
+    if (this.pendingPoach && this.deps.clock.now().day >= this.pendingPoach.expiresDay) return null;
+    return this.pendingPoach;
+  }
+
+  acceptPoach(): Result<string> {
+    const offer = this.pendingPoach;
+    if (!offer || !this.getPoachOffer()) return err('No offer on the table.');
+    const job = this.deps.jobs.find((j) => j.id === offer.jobId);
+    const today = this.deps.clock.now().day;
+    this.deps.career.assignJob(offer.jobId, today, offer.multiplierBps);
+    this.deps.career.waiveOrientation(job?.orientationDays ?? 0);
+    this.pendingPoach = null;
+    this.promotionNotifiedFor = null;
+    return ok('You took the offer — same work, better pay. Orientation waived; they know you.');
+  }
+
+  declinePoach(): Result<string> {
+    if (!this.pendingPoach) return err('No offer on the table.');
+    this.pendingPoach = null;
+    return ok('You turned the poacher down. Word gets around that you are loyal.');
   }
 }
