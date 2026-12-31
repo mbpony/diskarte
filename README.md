@@ -79,6 +79,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   and prayer — Sunday mass (Day 7, 14, 21…) is the big lift; the barangay
   schools run a ₱1,000 study group and ₱12,000 night school (ALS) so Sta.
   Elena residents can study without crossing the river
+- **Bagyo has teeth:** storm days slow soaked walkers −30% and tricycles add a
+  ₱10 tag-ulan surcharge (jeepney fares stay fixed); ₱120 payong from any
+  sari-sari store — worn on the hand slot, it keeps you dry and fast
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 

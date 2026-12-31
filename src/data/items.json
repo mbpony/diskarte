@@ -571,5 +571,22 @@
     "vendors": [
       "shop_public_market"
     ]
+  },
+  {
+    "id": "item_umbrella",
+    "name": "Payong",
+    "category": "tool",
+    "basePriceCentavos": 12000,
+    "effects": {
+      "hunger": 0,
+      "energy": 0,
+      "mood": 1
+    },
+    "durationMinutes": 5,
+    "vendors": [
+      "shop_sari_sari",
+      "shop_convenience",
+      "shop_se_sari"
+    ]
   }
 ]

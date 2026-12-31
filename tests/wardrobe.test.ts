@@ -14,7 +14,7 @@ describe('wardrobe — wear what you earn', () => {
     expect(WEARABLES['item_wristwatch']?.slot).toBe('wrist');
     expect(WEARABLES['item_necklace']?.slot).toBe('neck');
     expect(WEARABLES['item_earrings']?.slot).toBe('ears');
-    expect(Object.keys(SLOT_LABELS)).toHaveLength(6);
+    expect(Object.keys(SLOT_LABELS)).toHaveLength(7); // torso, feet, bag, wrist, neck, ears, hand
   });
 
   it('you cannot wear what you do not own', () => {

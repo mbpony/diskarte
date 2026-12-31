@@ -255,7 +255,7 @@ export class BarangayScene extends Phaser.Scene {
 
   // --- wardrobe: paint the worn items onto the chibi -------------------------
 
-  private wearSlots = ['torso', 'feet', 'bag', 'wrist', 'neck', 'ears'] as const;
+  private wearSlots = ['torso', 'feet', 'bag', 'wrist', 'neck', 'ears', 'hand'] as const;
   private wearOverlays: Phaser.GameObjects.Image[] = [];
   private wearBase = { w: 48, h: 96 };
 
@@ -281,6 +281,11 @@ export class BarangayScene extends Phaser.Scene {
     g.fillStyle(0xffffff, 1).fillRect(0, 0, 2, 2);
     g.fillStyle(0xffffff, 1).fillRect(4, 0, 2, 2);
     g.generateTexture('wear_ears', 6, 2);
+    g.clear();
+    // Payong: wide flat canopy over the head, handle down the side.
+    g.fillStyle(0xffffff, 1).fillEllipse(8, 4, 16, 9);
+    g.fillStyle(0xffffff, 1).fillRect(7, 8, 2, 9);
+    g.generateTexture('wear_hand', 16, 17);
     g.clear();
     g.destroy();
     const src = this.textures.get('character').getSourceImage();
@@ -322,6 +327,7 @@ export class BarangayScene extends Phaser.Scene {
         case 'wrist': img.setPosition(px + flip * w * 0.24 * S, py + h * 0.12 * S); break;
         case 'neck': img.setPosition(px, py + h * 0.03 * S); break;
         case 'ears': img.setPosition(px, py - h * 0.44 * S); break;
+        case 'hand': img.setPosition(px + flip * w * 0.16 * S, py - h * 0.52 * S); break;
       }
     }
   }
@@ -348,8 +354,12 @@ export class BarangayScene extends Phaser.Scene {
       if (touchVector.x !== 0 || touchVector.y !== 0) { ix = touchVector.x; iy = touchVector.y; }
       const len = Math.hypot(ix, iy);
       if (len > 1) { ix /= len; iy /= len; } // diagonals aren't faster
-      // Fresh sneakers actually make you faster — diskarte.
-      const speed = PLAYER_SPEED + (state.sim.equippedIds().some((id) => SNEAKERS.includes(id)) ? 10 : 0);
+      // Fresh sneakers make you faster — but a bagyo soaks everyone equally
+      // unless you brought the payong.
+      const speed =
+        PLAYER_SPEED
+        + (state.sim.equippedIds().some((id) => SNEAKERS.includes(id)) ? 10 : 0)
+        - (state.sim.rainSlowdown() ? 30 : 0);
       const tvx = ix * speed;
       const tvy = iy * speed;
       body.setVelocity(

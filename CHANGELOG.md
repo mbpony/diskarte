@@ -37,6 +37,11 @@ All notable changes to **DISKARTE** are documented here.
   progress) at BOTH San Isidro Elementary and Sta. Elena Elementary; the
   employment center keeps its premium courses (equivalency ₱20,000) — the
   local school is the cheaper, longer route.
+- **Weather bites (§12.4 events):** evt_bagyo days now carry real costs —
+  soaked walking −30% speed unless the payong is equipped (new 'hand' wardrobe
+  slot, canopy renders over the chibi), and tricycles charge a ₱10 tag-ulan
+  surcharge while jeepney fares stay fixed. Payong ₱120 at every sari-sari +
+  convenience store. Bringing the umbrella is now a daily diskarte check.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

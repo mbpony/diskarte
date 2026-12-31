@@ -359,6 +359,11 @@ export class Simulation {
     return [...this.equipped.values()];
   }
 
+  // Bagyo bites: soaked shoes are heavy — unless you brought the payong.
+  rainSlowdown(): boolean {
+    return this.activeEvents().some((e) => e.id === 'evt_bagyo') && this.equipped.get('hand') !== 'item_umbrella';
+  }
+
   // --- documents ------------------------------------------------------------
 
   documentsAt(poiId: string): DocumentData[] {
@@ -568,10 +573,15 @@ export class Simulation {
       return err('Too far for a tricycle — take the San Isidro – Sta. Elena jeepney line');
     }
     if (targetPoiId === atPoiId) return err('You are already here');
-    const paid = this.deps.tx.purchase(toCentavos(this.deps.transport.tricycle.fareCentavos), 'Tricycle fare');
+    // Tag-ulan surcharge — the driver's seat gets wet too.
+    const raining = this.activeEvents().some((e) => e.id === 'evt_bagyo');
+    const fare = this.deps.transport.tricycle.fareCentavos + (raining ? 1000 : 0);
+    const paid = this.deps.tx.purchase(toCentavos(fare), raining ? 'Tricycle fare (tag-ulan)' : 'Tricycle fare');
     if (!paid.ok) return paid;
     this.advanceMinutes(this.deps.transport.tricycle.hopMinutes);
-    return ok(`Tricycle to ${target.name} — ₱${this.deps.transport.tricycle.fareCentavos / 100}.`);
+    return ok(raining
+      ? `Tricycle to ${target.name} — ₱${fare / 100} (tag-ulan surcharge, sabi ng driver).`
+      : `Tricycle to ${target.name} — ₱${fare / 100}.`);
   }
 
   // Park benches: free rest, small recovery (GDD §5.3 #15).
