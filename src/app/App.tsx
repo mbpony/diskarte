@@ -18,6 +18,8 @@ import { TouchControls } from '../ui/TouchControls';
 import { InteriorOverlay } from '../ui/InteriorOverlay';
 import { BilliardsGame } from '../ui/BilliardsGame';
 import { SwimGame } from '../ui/SwimGame';
+import { DartsGame } from '../ui/DartsGame';
+import { HoopsGame } from '../ui/HoopsGame';
 import { PoachModal } from '../ui/PoachModal';
 import { audio } from '../core/audio/audioEngine';
 import { TitleScreen } from '../ui/TitleScreen';
@@ -68,6 +70,8 @@ function MinigameHost(): JSX.Element | null {
   const minigame = useGameStore((s) => s.minigame);
   if (minigame === 'billiards') return <BilliardsGame />;
   if (minigame === 'swim') return <SwimGame />;
+  if (minigame === 'darts') return <DartsGame />;
+  if (minigame === 'hoops') return <HoopsGame />;
   return null;
 }
 

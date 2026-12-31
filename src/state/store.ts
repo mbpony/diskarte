@@ -120,7 +120,7 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
-  minigame: 'billiards' | 'swim' | null;
+  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
   activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka'; toPoiId: string } | null;
@@ -436,6 +436,46 @@ export const actions = {
   },
   closeMinigame(): void {
     useGameStore.setState({ minigame: null });
+    bump();
+  },
+  startDarts(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_darts', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'darts', toast: r.value });
+    bump();
+  },
+  finishDarts(total: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (total >= 140) {
+      result = sim.sideBetWin(3000, `Darts mastery — ${total} pts vs Berto`);
+    } else if (total >= 100) {
+      result = sim.moodBonus(8, `${total} points — malakas ang kamay mo ngayon! Mood +8.`);
+    } else {
+      result = sim.moodBonus(4, `${total} points — pasok pa rin sa tambayan talk. Mood +4.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
+    bump();
+  },
+  startHoops(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_basketball', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'hoops', toast: r.value });
+    bump();
+  },
+  finishHoops(madeCount: number, swishes: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (madeCount === 5) {
+      result = sim.sideBetWin(5000, `Perfect shoot-out${swishes > 0 ? ` (${swishes} swish${swishes > 1 ? 'es' : ''})` : ''} — panalo sa tambayan`);
+    } else if (madeCount >= 3) {
+      result = sim.moodBonus(6, `${madeCount}/5 — may future ka sa barangay league. Mood +6.`);
+    } else {
+      result = sim.moodBonus(2, `${madeCount}/5 — practice pa, champ. Mood +2.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
     bump();
   },
   // The [E] key inside an interior: walk to a prop to act, door to leave.

@@ -44,6 +44,24 @@ export function RecreationSection(props: { poiId: string }): JSX.Element {
                     🎯 8-Ball
                   </button>
                 )}
+                {a.id === 'act_darts' && (
+                  <button
+                    className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"
+                    onClick={() => actions.startDarts(props.poiId)}
+                    title="3 darts at the real board — 140+ beats Berto's ₱30"
+                  >
+                    🎯 Tira
+                  </button>
+                )}
+                {a.id === 'act_basketball' && (
+                  <button
+                    className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"
+                    onClick={() => actions.startHoops(props.poiId)}
+                    title="Shoot-out: 5 attempts, real arcs — perfect 5/5 pays ₱50"
+                  >
+                    🏀 Tira
+                  </button>
+                )}
                 {a.id === 'act_swimming' && (
                   <button
                     className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"

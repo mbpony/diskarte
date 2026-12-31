@@ -866,6 +866,11 @@ export class Simulation {
     return ok(reason);
   }
 
+  moodBonus(moodGain: number, message: string): Result<string> {
+    this.deps.needs.apply({ mood: moodGain });
+    return ok(message);
+  }
+
   swimBonus(perfect: number): Result<string> {
     const tier = perfect >= 6 ? 8 : perfect >= 4 ? 4 : 0;
     if (tier > 0) this.deps.needs.apply({ mood: tier });

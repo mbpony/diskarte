@@ -109,8 +109,12 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Playable minigames:** 8-Ball Pool vs Berto — real physics (friction, elastic
   collisions, six pockets), drag-to-aim with power meter, open-table group
   assignment, scratches, the works; ₱50 side bet on the frame. Swimming is a
-  rhythm game — tap on the green for perfect strokes. Online multiplayer is
-  roadmap item #6 (needs a backend; the pool engine is already deterministic).
+  rhythm game — tap on the green for perfect strokes. Darts is a real board —
+  track the wandering reticle, 3 darts, ring scoring (T20=60, bull=50, 140+
+  beats Berto's ₱30). Basketball is a shoot-out — drag to arc real projectiles
+  off the rim and backboard, 5 attempts from 3 distances, perfect 5/5 pays ₱50.
+  Online multiplayer is roadmap item #6 (needs a backend; engines are
+  deterministic).
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
   Communication 70%, Junior Officer Intelligence 70%, Lead Porter Technical
   65%) — seminars and barangay-school study groups are the ladder, and the job

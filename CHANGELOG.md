@@ -104,6 +104,14 @@ All notable changes to **DISKARTE** are documented here.
   rhythm strokes (tap/Space in the green zone, 8 strokes, tiered mood bonus).
   Sessions consume the activity fee/time/energy on entry. ROADMAP #6 records
   the online-multiplayer requirement (backend needed; engine is lockstep-ready).
+- **MORE PLAYABLE (§16 continues):** Darts — the REAL board: 20 segments in
+  standard clockwise order (20 top, 6 right, 3 bottom, 11 left), bull 50 /
+  25-ring, triple & double rings; a Lissajous reticle wanders and you tap to
+  throw with ±6px hand wobble; 3 darts, 140+ beats Berto for ₱30. Basketball
+  shoot-out — drag-to-arc projectiles with gravity, TWO rim-edge colliders and
+  a bankable backboard, swish detection; 5 attempts cycling Close/Mid/3pt;
+  perfect 5/5 wins ₱50 from the tambayan, 3+ = mood. Geometry proven in tests:
+  scoring windows exist for close, 3pt (steeper lobs), and swish corridors.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +
