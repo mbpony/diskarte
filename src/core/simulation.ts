@@ -582,6 +582,60 @@ export class Simulation {
     return ok('Rested on a bench. Mahangin pa, sarap.');
   }
 
+  // --- chapel rituals (GDD §15: spirit is a need too) --------------------------
+  // One candle and one prayer per day — ritual, not a mood farm.
+
+  private candleDay = 0;
+  private riteDay = 0;
+
+  private chapelGuard(atPoiId: string): Result<string> {
+    const poi = this.deps.pois.find((p) => p.id === atPoiId);
+    if (!poi || !poi.id.includes('chapel')) return err('That is not a chapel');
+    return ok('');
+  }
+
+  lightCandle(atPoiId: string): Result<string> {
+    const guard = this.chapelGuard(atPoiId);
+    if (!guard.ok) return guard;
+    const day = this.deps.clock.now().day;
+    if (this.candleDay === day) return err('Nag-alay ka na kanina — bukas ulit, may kandila pa naman.');
+    const paid = this.deps.tx.purchase(toCentavos(1000), 'Candle offering');
+    if (!paid.ok) return paid;
+    this.candleDay = day;
+    this.deps.needs.apply({ mood: 8, energy: 2 });
+    this.advanceMinutes(10);
+    return ok('Nakalagay ang kandila. May hiling man o wala, gumaan ang loob mo.');
+  }
+
+  pray(atPoiId: string): Result<string> {
+    const guard = this.chapelGuard(atPoiId);
+    if (!guard.ok) return guard;
+    const day = this.deps.clock.now().day;
+    if (this.riteDay === day) return err('Tapos ka nang manalangin ngayong araw — bukas muli.');
+    this.riteDay = day;
+    this.deps.needs.apply({ mood: 4 });
+    this.advanceMinutes(10);
+    return ok('You sat quietly in the last pew. Gumaan ang pakiramdam.');
+  }
+
+  hearMass(atPoiId: string): Result<string> {
+    const guard = this.chapelGuard(atPoiId);
+    if (!guard.ok) return guard;
+    const day = this.deps.clock.now().day;
+    if (day % 7 !== 0) return err('May misa tuwing Linggo — balik ka sa Day 7, 14, 21…');
+    if (this.riteDay === day) return err('Isang misa lang sa isang araw — see you next Sunday.');
+    this.riteDay = day;
+    this.deps.needs.apply({ mood: 15, energy: 5 });
+    this.advanceMinutes(60);
+    return ok('Amen. Lakas ng loob mo ngayong linggo, puno na naman.');
+  }
+
+  chapelInfo(atPoiId: string): { candleDone: boolean; prayedToday: boolean; isSunday: boolean } {
+    if (!this.chapelGuard(atPoiId).ok) return { candleDone: false, prayedToday: false, isSunday: false };
+    const day = this.deps.clock.now().day;
+    return { candleDone: this.candleDay === day, prayedToday: this.riteDay === day, isSunday: day % 7 === 0 };
+  }
+
   // --- social favors (GDD §15.1) -----------------------------------------------
 
   private favorNpcOnDuty(poiId: string, npcId: string): boolean {

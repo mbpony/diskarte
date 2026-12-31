@@ -28,6 +28,15 @@ All notable changes to **DISKARTE** are documented here.
   slot (auto-swap), full save persistence with forged-equipment protection;
   ukay-ukay starter fits (₱80/₱120) at the palengke; fresh sneakers add +10
   walk speed.
+- **Chapel rituals (§15):** one candle (₱10, mood +8) and one prayer (free,
+  mood +4) per day at either chapel; Sunday mass (Day 7, 14, 21…) gives mood
+  +15 and counts as the day's prayer — ritual, not a mood farm; chapelInfo()
+  drives today's buttons.
+- **Barangay schools:** the school buildings are real venues now — Study group
+  (₱1,000, intelligence +0.05) and Night school (ALS ₱12,000, equivalency
+  progress) at BOTH San Isidro Elementary and Sta. Elena Elementary; the
+  employment center keeps its premium courses (equivalency ₱20,000) — the
+  local school is the cheaper, longer route.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

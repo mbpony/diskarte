@@ -75,6 +75,10 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Wardrobe:** wear what you own — hoodie, sneakers, bag, watch, necklace,
   earrings render right on the chibi; ukay-ukay starter fits at the palengke from
   ₱80; sneakers genuinely make you walk faster
+- **Simbahan & paaralan:** chapels in both barangays take a daily candle (₱10)
+  and prayer — Sunday mass (Day 7, 14, 21…) is the big lift; the barangay
+  schools run a ₱1,000 study group and ₱12,000 night school (ALS) so Sta.
+  Elena residents can study without crossing the river
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 

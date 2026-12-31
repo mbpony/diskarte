@@ -312,6 +312,30 @@ export const actions = {
     useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
     bump();
   },
+  lightCandle(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.lightCandle(atPoiId);
+    useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
+  },
+  pray(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.pray(atPoiId);
+    useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
+  },
+  hearMass(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.hearMass(atPoiId);
+    useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
+  },
   closePoi(): void {
     useGameStore.setState({ activePoiId: null, lastOutcome: null });
   },
