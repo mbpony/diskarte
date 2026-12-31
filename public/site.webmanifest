@@ -1,0 +1,16 @@
+{
+  "name": "Diskarte — Buhay at Hanapbuhay",
+  "short_name": "Diskarte",
+  "description": "A Filipino life & economic sim. Start with what you have. Build what comes next.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#10231b",
+  "theme_color": "#10231b",
+  "icons": [
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

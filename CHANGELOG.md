@@ -21,6 +21,9 @@ All notable changes to **DISKARTE** are documented here.
   on coarse-pointer devices.
 - **Public market rules (§10.1):** morning-only stock (stalls close at noon) and
   bulk pricing — ×5 buys at −10% in a single transaction/ledger row.
+- **PWA & share polish:** generated jeepney icon/favicon + installable manifest +
+  OG banner, offline service worker (§1 offline rule), §17.5 money-change
+  animations, title-screen version stamp.
 
 ### Fixed
 - README bullets that a patch batch silently dropped (touch, audio, goals round).

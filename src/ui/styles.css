@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* §17.5: "Money changes animate." One-shot pulse whenever a balance value changes
+   (React remounts the span via key={value}). */
+@keyframes pulse-once {
+  0% { color: #fbbf24; text-shadow: 0 0 12px rgba(251, 191, 36, 0.55); }
+  100% { color: inherit; text-shadow: none; }
+}
+.animate-pulse-once {
+  animation: pulse-once 900ms ease-out;
+}
+
 body {
   margin: 0;
 }

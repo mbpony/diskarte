@@ -16,8 +16,8 @@ export function TopBar(): JSX.Element {
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
       <span className="font-semibold">{clock.format()}</span>
-      <span>Cash {formatPesoShort(balance.cash)}</span>
-      <span>Bank {formatPesoShort(balance.bank)}</span>
+      <span key={`c${balance.cash}`} className="animate-pulse-once">Cash {formatPesoShort(balance.cash)}</span>
+      <span key={`b${balance.bank}`} className="animate-pulse-once">Bank {formatPesoShort(balance.bank)}</span>
       {job ? (
         <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-200">
           {job.title}

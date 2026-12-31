@@ -60,6 +60,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   and "cheaper in bulk" — ×5 buys at −10% in one transaction/ledger row
 - **Poaching (GDD §12.2 step 11):** hold a job 15+ days with reputation ≥ 45% and a
   competitor may offer your work at +15% — decide within 3 days; orientation waived
+- **PWA polish:** jeepney app icon + favicon, installable web manifest, OG share
+  banner, money-change animations (§17.5), title-screen version, and a service
+  worker — fully playable offline after first load (§1 offline rule)
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 

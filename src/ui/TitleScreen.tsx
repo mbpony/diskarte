@@ -1,6 +1,8 @@
 import { actions } from '../state/store';
 import { loadGame } from '../persistence/save';
 
+const APP_VERSION = __APP_VERSION__;
+
 export function TitleScreen(): JSX.Element {
   const hasSave = loadGame() !== null;
   return (
@@ -33,7 +35,7 @@ export function TitleScreen(): JSX.Element {
         </div>
 
         <p className="mt-10 text-[11px] text-white/30">
-          M1 prototype · single-player · offline · your save lives in this browser
+          v{APP_VERSION} · single-player · offline · your save lives in this browser
         </p>
       </div>
     </div>
