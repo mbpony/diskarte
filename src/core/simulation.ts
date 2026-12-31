@@ -57,6 +57,17 @@ export interface SimulationDeps {
 
 export interface JobOutcome { accepted: boolean; reason: string; breakdown: string; }
 
+// §10.1: "Public market: raw ingredients, cheaper in bulk, morning-only stock."
+export const MARKET_CLOSE_HOUR = 12;
+export const BULK_MIN_QTY = 5;
+export const BULK_DISCOUNT_BPS = 1000; // 10% off per unit
+
+// Pure: total for a bulk buy (null when the quantity doesn't qualify).
+export function bulkTotal(unit: Centavos, qty: number): Centavos | null {
+  if (qty < BULK_MIN_QTY) return null;
+  return toCentavos(Math.ceil((unit * qty * (10000 - BULK_DISCOUNT_BPS)) / 10000));
+}
+
 // §17.6 Sleep/Summary screen data.
 export interface DaySummary { day: number; earned: number; spent: number; worked: boolean; }
 
@@ -232,12 +243,45 @@ export class Simulation {
     if (!item.vendors.some((v) => poi.vendorIds.includes(v))) {
       return err(`${item.name} is not sold here`);
     }
+    // §10.1: wet market stalls trade in the morning only.
+    if (poi.kind === 'market') {
+      const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+      if (hour >= MARKET_CLOSE_HOUR) {
+        return err(`The market vendors have packed up — ${poi.name} trades mornings only, back before ${MARKET_CLOSE_HOUR}:00.`);
+      }
+    }
     const price: Centavos = this.priceOf(itemId);
     const paid = this.deps.tx.purchase(price, `Bought ${item.name}`);
     if (!paid.ok) return paid;
     this.deps.inventory.add(itemId, 1);
     this.advanceMinutes(item.durationMinutes);
     return ok(`Bought ${item.name} for ${Math.round(price / 100)} pesos.`);
+  }
+
+  // §10.1: "cheaper in bulk" — one transaction, one ledger row, discounted total.
+  buyItemBulk(itemId: string, poiId: string, qty: number): Result<string> {
+    const item = this.deps.items.find((i) => i.id === itemId);
+    if (!item) return err(`Unknown item: ${itemId}`);
+    const poi = this.deps.pois.find((p) => p.id === poiId);
+    if (!poi) return err(`Unknown POI: ${poiId}`);
+    if (!item.vendors.some((v) => poi.vendorIds.includes(v))) {
+      return err(`${item.name} is not sold here`);
+    }
+    if (poi.kind !== 'market') return err(`Bulk deals are a wet-market thing — ${poi.name} sells one at a time.`);
+    if (qty < BULK_MIN_QTY) return err(`Bulk price needs at least ${BULK_MIN_QTY} — buy single if you want fewer.`);
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (hour >= MARKET_CLOSE_HOUR) {
+      return err(`The market vendors have packed up — ${poi.name} trades mornings only, back before ${MARKET_CLOSE_HOUR}:00.`);
+    }
+    const unit = this.priceOf(itemId);
+    const total = bulkTotal(unit, qty);
+    if (total === null) return err(`Bulk price needs at least ${BULK_MIN_QTY}.`);
+    const paid = this.deps.tx.purchase(total, `Bought ${item.name} ×${qty}`);
+    if (!paid.ok) return paid;
+    this.deps.inventory.add(itemId, qty);
+    this.advanceMinutes(item.durationMinutes * qty);
+    const perUnit = Math.round(total / qty / 100);
+    return ok(`Bought ${item.name} ×${qty} for ${Math.round(total / 100)} pesos (≈${perUnit}/pc, bulk discount).`);
   }
 
   consumeItem(itemId: string): Result<string> {

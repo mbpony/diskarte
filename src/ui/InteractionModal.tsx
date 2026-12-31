@@ -24,6 +24,7 @@ export function InteractionModal(): JSX.Element | null {
   if (!activePoiId) return null;
   const poi = data.pois.find((p) => p.id === activePoiId);
   if (!poi) return null;
+  // §10.1: wet-market stalls trade mornings only (reuses `hour` computed below).
 
   const catalog = catalogForPoi(poi, data.items);
   const docsHere = data.documents.filter((d) => d.sourcePoiId === poi.id);
@@ -34,7 +35,8 @@ export function InteractionModal(): JSX.Element | null {
 
   // Who's on shift here right now, and what do they say?
   const now = clock.now();
-  const hour = Math.floor(now.minutes / 60);
+  const hour = Math.floor((now.minutes % 1440) / 60);
+  const marketOpen = hour < 12; // §10.1 morning stock
   const npcIds = scheduler.atPoi(poi.id, hour);
   const speaker = npcIds.length > 0 ? data.npcs.find((n) => n.id === npcIds[0]) : undefined;
   const dialogueLine = speaker
@@ -138,6 +140,16 @@ export function InteractionModal(): JSX.Element | null {
 
         {catalog.length > 0 && (
           <Section title="For sale">
+            {poi.kind === 'market' && marketOpen && (
+              <p className="mb-2 text-[11px] text-amber-200/80">
+                🌅 Morning stock — stalls close at 12:00. Buy ×5 for the bulk price (−10%).
+              </p>
+            )}
+            {poi.kind === 'market' && !marketOpen && (
+              <p className="mb-2 text-[11px] text-white/50">
+                🧺 The vendors have packed up — back tomorrow morning.
+              </p>
+            )}
             <ul className="space-y-1.5">
               {catalog.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-2 text-sm">
@@ -147,10 +159,20 @@ export function InteractionModal(): JSX.Element | null {
                       {formatPesoShort(sim.priceOf(item.id))}
                     </span>
                   </span>
-                  <ActionButton
-                    label="Buy"
-                    onClick={() => actions.run((s) => s.buyItem(item.id, poi.id), 'coin')}
-                  />
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {poi.kind === 'market' && marketOpen && (
+                      <ActionButton
+                        label="×5 −10%"
+                        onClick={() => actions.buyItemBulk(item.id, poi.id, 5)}
+                      />
+                    )}
+                    {(!poi.kind || poi.kind !== 'market' || marketOpen) && (
+                      <ActionButton
+                        label="Buy"
+                        onClick={() => actions.run((s) => s.buyItem(item.id, poi.id), 'coin')}
+                      />
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>

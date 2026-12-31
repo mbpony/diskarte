@@ -19,6 +19,8 @@ All notable changes to **DISKARTE** are documented here.
   raises stack with promotions for daily and monthly salaries.
 - **Touch input (§17.4):** virtual stick + tap-to-interact + named companion button
   on coarse-pointer devices.
+- **Public market rules (§10.1):** morning-only stock (stalls close at noon) and
+  bulk pricing — ×5 buys at −10% in a single transaction/ledger row.
 
 ### Fixed
 - README bullets that a patch batch silently dropped (touch, audio, goals round).

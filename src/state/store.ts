@@ -436,6 +436,9 @@ export const actions = {
   flashToast(text: string): void {
     useGameStore.setState({ toast: text });
   },
+  buyItemBulk(itemId: string, poiId: string, qty: number): void {
+    this.run((s) => s.buyItemBulk(itemId, poiId, qty), 'coin');
+  },
   acceptPoach(): void {
     const { sim } = useGameStore.getState();
     const r = sim.acceptPoach();
