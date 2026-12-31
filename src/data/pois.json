@@ -774,5 +774,38 @@
     "kind": "park",
     "vendorIds": [],
     "description": "The old lighthouse — the whole strait glitters from up here."
+  },
+  {
+    "id": "poi_commuter_san_isidro",
+    "name": "San Isidro Commuter Station",
+    "x": 900,
+    "y": 380,
+    "w": 220,
+    "h": 120,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "The elevated commuter line — ₱40, 18 minuto sa Sta. Elena. 5AM–10PM."
+  },
+  {
+    "id": "poi_commuter_sta_elena",
+    "name": "Sta. Elena Commuter Station",
+    "x": 4600,
+    "y": 380,
+    "w": 220,
+    "h": 120,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "The elevated commuter line — ₱40, 18 minuto pabalik ng San Isidro."
+  },
+  {
+    "id": "poi_metro_university",
+    "name": "Unibersidad ng Metropolis",
+    "x": 1840,
+    "y": 700,
+    "w": 260,
+    "h": 180,
+    "kind": "school",
+    "vendorIds": [],
+    "description": "Short courses, real credits — the fast road to the corporate ladder."
   }
 ]

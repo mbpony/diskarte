@@ -31,8 +31,12 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
    **STEP 3 SHIPPED (round 39):** inter-island travel — Isla Bituin district
    reachable by barko (₱150, scheduled ferry, visible bay/pier departures)
    and eroplano (₱800, runway takeoffs/landings), resort job + vendors,
-   lighthouse rest spot. Still open:
-   - commuter rail through Sta. Elena
+   lighthouse rest spot.
+   **STEP 4 SHIPPED (round 40):** the Bituin Commuter — an elevated, fully
+   visible rail line through Sta. Elena (₱40, 18 min, ambient trains all
+   day, boarding cinematics) + the Unibersidad ng Metropolis (short courses
+   feeding the corporate ladder). Still open:
+   - denser city content: more offices (M3 careers), big malls
    - denser city content: corporate offices (M3 careers), universities, big malls
 5. **Recreation v2** — more playable minigames on the established pattern
    (darts aim game, basketball shoot-out, volleyball rally); badminton/chess/boxing

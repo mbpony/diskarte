@@ -123,7 +123,7 @@ describe('island flows — store, districts, the rest of the cove', () => {
       return id.startsWith('poi_metro_');
     }
     // barangay = total − metro POIs − island POIs
-    expect(barangayCount).toBe(data.pois.length - 13 - 6); // 13 metro + 6 island POIs
+    expect(barangayCount).toBe(data.pois.length - 14 - 6); // 14 metro + 6 island POIs
   });
 
   it('the lighthouse and the metro plaza are rest spots; home still is not', () => {

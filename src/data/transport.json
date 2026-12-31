@@ -66,5 +66,11 @@
     "minutes": 25,
     "startHour": 6,
     "endHour": 20
+  },
+  "commuter": {
+    "fareCentavos": 4000,
+    "minutes": 18,
+    "startHour": 5,
+    "endHour": 22
   }
 }

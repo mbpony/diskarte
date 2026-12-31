@@ -86,5 +86,16 @@
     "energyCost": 20,
     "grantsEducationProgress": true,
     "poiId": "poi_se_school"
+  },
+  {
+    "id": "train_university",
+    "name": "City University short course",
+    "skill": "intelligence",
+    "skillGain": 0.08,
+    "costCentavos": 12000,
+    "durationMinutes": 90,
+    "energyCost": 12,
+    "grantsEducationProgress": true,
+    "poiId": "poi_metro_university"
   }
 ]

@@ -732,6 +732,29 @@ export class Simulation {
     });
   }
 
+  rideCommuter(atPoiId: string): Result<{ message: string; toPoiId: string }> {
+    const svc = this.deps.transport.commuter;
+    const west = this.deps.pois.find((p) => p.id === 'poi_commuter_san_isidro');
+    const east = this.deps.pois.find((p) => p.id === 'poi_commuter_sta_elena');
+    if (!west || !east) return err('The commuter stations are missing');
+    const toEast = atPoiId === west.id;
+    if (atPoiId !== west.id && atPoiId !== east.id) {
+      return err('Sumakay sa commuter station — mataas yan sa kalsada, hindi sa tabi-tabay.');
+    }
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (hour < svc.startHour || hour >= svc.endHour) {
+      return err(`Ang commuter ay ${svc.startHour}:00 AM – ${svc.endHour}:00 PM lang — tulog pa ang tren.`);
+    }
+    const paid = this.deps.tx.purchase(toCentavos(svc.fareCentavos), 'Commuter fare');
+    if (!paid.ok) return paid;
+    this.advanceMinutes(svc.minutes);
+    const target = toEast ? east : west;
+    return ok({
+      message: `Bituin Commuter — papuntang ${target.name} (${svc.fareCentavos / 100}₱, ${svc.minutes} min).`,
+      toPoiId: target.id,
+    });
+  }
+
   // Park benches: free rest, small recovery (GDD §5.3 #15).
   restAtPark(atPoiId: string): Result<string> {
     if (!['poi_park', 'poi_metro_plaza', 'poi_isla_lighthouse'].includes(atPoiId)) {

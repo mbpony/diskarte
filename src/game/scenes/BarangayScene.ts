@@ -11,7 +11,7 @@ import { actions, useGameStore } from '../../state/store';
 import { touchVector } from '../touchInput';
 import { WEARABLES, SNEAKERS } from '../../core/wardrobe';
 import { characterTextureFor } from '../character';
-import { isMetroPoi } from '../metro';
+import { COMMUTER, commuterTrainsAt, isMetroPoi } from '../metro';
 import { isIslaPoi } from '../travel';
 
 // Metro-district POIs live in their own scene — the barangay never draws them.
@@ -53,6 +53,8 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_rec_hall: 'rec_hall',
   poi_bowling: 'bowling',
   poi_mrt_san_isidro: 'mrt_station',
+  poi_commuter_san_isidro: 'mrt_station',
+  poi_commuter_sta_elena: 'mrt_station',
   poi_badminton: 'badminton',
   poi_boxing: 'boxing_gym',
 };
@@ -154,7 +156,7 @@ interface Vehicle {
   body: Phaser.GameObjects.Image;
   dir: 1 | -1;
   speed: number;
-  kind: 'jeepney' | 'tricycle' | 'car' | 'truck' | 'bangka';
+  kind: 'jeepney' | 'tricycle' | 'car' | 'truck' | 'bangka' | 'commuter';
   bobPhase: number;
   puffAt: number;
   mode: 'ambient' | 'ride';
@@ -174,6 +176,7 @@ export class BarangayScene extends Phaser.Scene {
   private overlay!: Phaser.GameObjects.Rectangle;
   private highlight!: Phaser.GameObjects.Graphics;
   private rain!: Phaser.GameObjects.Graphics;
+  private commuterGfx!: Phaser.GameObjects.Graphics;
   private npcLayer!: Phaser.GameObjects.Container;
   private nearPoi: PoiData | null = null;
   private lastNearPoiId: string | null = null;
@@ -243,12 +246,15 @@ export class BarangayScene extends Phaser.Scene {
     for (const [x, y] of PALMS) solids.add(this.add.rectangle(x, y + 30, 40, 34));
     this.physics.add.collider(this.player, solids);
 
+    this.drawCommuterLine();
+
     // Viewport-fixed layers (scrollFactor 0): ambient tint, rain, prompt.
     this.overlay = this.add
       .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0)
       .setDepth(10)
       .setScrollFactor(0);
     this.rain = this.add.graphics().setDepth(11).setScrollFactor(0);
+    this.commuterGfx = this.add.graphics().setDepth(5);
     const kb = this.input.keyboard!;
     this.cursors = kb.createCursorKeys();
     this.wasd = { w: kb.addKey('W'), a: kb.addKey('A'), s: kb.addKey('S'), d: kb.addKey('D') };
@@ -463,6 +469,7 @@ export class BarangayScene extends Phaser.Scene {
     this.overlay.setFillStyle(color, alpha);
 
     this.animateTraffic(delta);
+    this.drawCommuterTrains();
     this.drawRain();
     this.syncWardrobe();
 
@@ -538,9 +545,120 @@ export class BarangayScene extends Phaser.Scene {
     }
   }
 
+  // --- Bituin Commuter: the visible elevated line through Sta. Elena ------
+
+  private drawCommuterLine(): void {
+    const g = this.add.graphics().setDepth(4);
+    const { deckTop, deckBottom, railY, stationXs, riverX0, riverX1 } = COMMUTER;
+    // ground shadow of the elevated deck
+    g.fillStyle(0x000000, 0.14);
+    g.fillRect(0, deckBottom + 2, WORLD_WIDTH, 14);
+    // deck band
+    g.fillStyle(0x57646f);
+    g.fillRect(0, deckTop, WORLD_WIDTH, deckBottom - deckTop);
+    // ballast + sleepers + twin rails (two tracks, trains pass each other)
+    for (const off of [-11, 11]) {
+      const y = railY + off;
+      g.fillStyle(0x2f363d);
+      g.fillRect(0, y - 8, WORLD_WIDTH, 16);
+      g.fillStyle(0x3c3126);
+      for (let x = 0; x < WORLD_WIDTH; x += 16) g.fillRect(x, y - 5, 9, 10);
+      g.fillStyle(0x8a959e);
+      g.fillRect(0, y - 6, WORLD_WIDTH, 2);
+      g.fillRect(0, y + 6, WORLD_WIDTH, 2);
+    }
+    // catenary poles + wire (skip the river span — girder bridge there)
+    for (let x = 130; x < WORLD_WIDTH; x += 260) {
+      if (x > riverX0 - 60 && x < riverX1 + 60) continue;
+      g.fillStyle(0x565f68);
+      g.fillRect(x - 3, deckTop - 42, 6, 50);
+      g.fillRect(x - 26, deckTop - 42, 52, 5);
+    }
+    g.fillStyle(0x1a1f24, 0.85);
+    g.fillRect(0, deckTop - 28, WORLD_WIDTH, 2);
+    // girder over the river (no pylons in the water)
+    g.fillStyle(0x3c4650);
+    g.fillRect(riverX0 - 46, deckBottom - 6, 18, 90);
+    g.fillRect(riverX1 + 28, deckBottom - 6, 18, 90);
+    g.fillStyle(0x2f3841);
+    for (let x = riverX0 - 30; x < riverX1 + 20; x += 44) {
+      g.fillRect(x, deckBottom - 2, 10, 8);
+    }
+    // station platforms at deck level + roofs + stairs down
+    for (const sx of stationXs) {
+      g.fillStyle(0x6c7a86);
+      g.fillRect(sx - 130, deckTop - 34, 260, 30);
+      g.fillStyle(0x1e6fb8);
+      g.fillRect(sx - 130, deckTop - 46, 260, 12);
+      g.fillStyle(0x24313c);
+      for (let i = 0; i < 5; i++) g.fillRect(sx - 110 + i * 48, deckBottom - 4, 10, 56);
+      // stairs to the street (down to the station building below)
+      g.fillStyle(0x8a959e);
+      for (let i = 0; i < 6; i++) g.fillRect(sx - 14 + (i % 2) * 12, deckBottom + i * 14, 16, 10);
+    }
+  }
+
+  private drawCommuterTrains(): void {
+    const g = this.commuterGfx;
+    g.clear();
+    for (const train of commuterTrainsAt(this.time.now)) {
+      this.drawCommuterTrain(g, train.x, train.dir, train.heads, train.doorOpen);
+    }
+  }
+
+  private drawCommuterTrain(
+    g: Phaser.GameObjects.Graphics,
+    nose: number,
+    dir: 1 | -1,
+    heads: number[],
+    doorOpen: boolean,
+  ): void {
+    const railY = COMMUTER.railY;
+    const carLen = COMMUTER.carLen;
+    const gap = COMMUTER.carGap;
+    for (let car = 0; car < COMMUTER.cars; car++) {
+      const tail = nose - car * (carLen + gap) * dir;
+      const left = Math.min(tail, tail - carLen * dir);
+      const bodyY = railY - 24;
+      g.fillStyle(0x2e7d46);
+      g.fillRect(left, bodyY, carLen, 42);
+      g.fillStyle(0xf2c14e);
+      g.fillRect(left, bodyY + 34, carLen, 8);
+      const headsHere = heads[car] ?? 4;
+      for (let w = 0; w < 3; w++) {
+        const wx = left + 8 + w * 34;
+        const door = doorOpen && w === 2;
+        g.fillStyle(door ? 0x143a2e : 0x9fc4e0);
+        g.fillRect(wx, bodyY + 6, 24, 18);
+        if (!door && w < headsHere) {
+          g.fillStyle(0xe8b98a);
+          g.fillCircle(wx + 12, bodyY + 14, 4);
+        }
+      }
+      g.fillStyle(0x10151b);
+      g.fillCircle(left + 24, railY + 20, 6);
+      g.fillCircle(left + carLen - 24, railY + 20, 6);
+    }
+  }
+
   // --- travel cinematics -------------------------------------------------
 
-  private beginRide(vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway' | 'barko' | 'eroplano', toPoiId: string): void {
+  private beginRide(vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway' | 'barko' | 'eroplano' | 'commuter', toPoiId: string): void {
+    if (vehicle === 'commuter') {
+      // Bituin Commuter: board at the FROM station on the elevated deck, ride
+      // INSIDE the train along the north corridor, step out at the destination.
+      const ride = useGameStore.getState().activeRide;
+      const from = POIS.find((q) => q.id === ride?.fromPoiId);
+      const destC = POIS.find((q) => q.id === toPoiId);
+      if (!from || !destC) { useGameStore.setState({ activeRide: null }); return; }
+      const targetX = destC.x + destC.w / 2;
+      const dir: 1 | -1 = targetX >= from.x + from.w / 2 ? 1 : -1;
+      const v = this.spawnVehicle('commuter', from.x + from.w / 2, COMMUTER.railY + 8, dir, 240, true);
+      v.mode = 'ride';
+      this.ride = { vehicle: v, targetX, toPoiId };
+      this.player.setVisible(false);
+      return;
+    }
     if (vehicle === 'lrt' || vehicle === 'subway' || vehicle === 'barko' || vehicle === 'eroplano') {
       useGameStore.setState({ activeRide: null }); // metro-only lines — defensive
       return;
@@ -624,6 +742,22 @@ export class BarangayScene extends Phaser.Scene {
   // --- traffic: containers with drivers, passengers, bobbing, exhaust ----
 
   private buildCarTextures(): void {
+    // Bituin Commuter train (3 cars, elevated green/yellow) for ride cinematics.
+    if (!this.textures.exists('commuter_train')) {
+      const g = this.add.graphics();
+      for (let car = 0; car < 3; car++) {
+        const x = car * 118;
+        g.fillStyle(0x2e7d46, 1).fillRoundedRect(x, 6, 110, 42, 8); // body
+        g.fillStyle(0xf2c14e, 1).fillRect(x, 34, 110, 8); // skirt stripe
+        for (let w = 0; w < 3; w++) {
+          g.fillStyle(0x9fc4e0, 1).fillRect(x + 8 + w * 34, 12, 24, 16); // windows
+        }
+        g.fillStyle(0x10151b, 1).fillCircle(x + 24, 52, 9); // wheels
+        g.fillStyle(0x10151b, 1).fillCircle(x + 86, 52, 9);
+      }
+      g.generateTexture('commuter_train', 344, 60);
+      g.clear();
+    }
     // Code-drawn chibi sedan + truck so the streets have variety.
     if (!this.textures.exists('car')) {
       const g = this.add.graphics();
@@ -665,13 +799,14 @@ export class BarangayScene extends Phaser.Scene {
     speed: number,
     playerAboard = false,
   ): Vehicle {
-    const tex = kind === 'jeepney' ? 'jeepney' : kind === 'tricycle' ? 'tricycle' : kind === 'car' ? 'car' : kind === 'bangka' ? 'bangka' : 'truck';
-    const body = this.add.image(0, 0, tex).setScale(kind === 'bangka' ? 0.5 : VEHICLE_SCALE);
+    const tex = kind === 'jeepney' ? 'jeepney' : kind === 'tricycle' ? 'tricycle' : kind === 'car' ? 'car' : kind === 'bangka' ? 'bangka' : kind === 'commuter' ? 'commuter_train' : 'truck';
+    const body = this.add.image(0, 0, tex).setScale(kind === 'bangka' ? 0.5 : kind === 'commuter' ? 0.62 : VEHICLE_SCALE);
     const parts: Phaser.GameObjects.GameObject[] = [body];
     const headScale = 0.085;
-    const driverY = kind === 'jeepney' ? -34 : kind === 'tricycle' ? -30 : kind === 'bangka' ? -6 : kind === 'car' ? -12 : -12;
+    const driverY = kind === 'commuter' ? -14 : kind === 'jeepney' ? -34 : kind === 'tricycle' ? -30 : kind === 'bangka' ? -6 : kind === 'car' ? -12 : -12;
     const driverX = kind === 'bangka'
       ? (dir === 1 ? -66 : 66) // boatman at the stern
+      : kind === 'commuter' ? (dir === 1 ? 148 : -148) // cab at the nose
       : dir === 1 ? (kind === 'jeepney' ? 92 : 34) : -(kind === 'jeepney' ? 92 : 34);
     const driver = this.add.image(driverX, driverY, 'character').setScale(headScale);
     parts.push(driver);

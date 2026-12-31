@@ -5,6 +5,17 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Bituin Commuter + the city university (metro v3):** an elevated commuter
+  rail now crosses the whole barangay map — visible deck, twin ballasted
+  tracks, catenary, a girder bridge over the river, and station platforms
+  with stairs at San Isidro and Sta. Elena. Two 3-car green trains (PNR
+  homage) shuttle the line nonstop (dwell with swapping passengers → run →
+  reverse), and boarding one is a real cinematic: you ride INSIDE the train
+  along the north corridor, over paddies and river, and step out at the
+  other station (₱40, 18 min — beats the 25-min jeepney, 5AM–10PM).
+  **Unibersidad ng Metropolis** opens at Tala East: a City University short
+  course (₱120, +8% intelligence, education progress) — the trained path to
+  the corporate ladder. 67→70 POIs, 9 trainings.
 - **Isla Bituin + inter-island travel (barko at eroplano):** the fourth
   district — a fishing-and-tourism island reached only through the
   Metropolis. The **barko** (₱150, 45 min, 5AM–9PM) and the **eroplano**

@@ -148,6 +148,12 @@ export const transportSchema = z.object({
     startHour: z.number().int(),
     endHour: z.number().int(),
   }),
+  commuter: z.object({
+    fareCentavos: z.number().int().positive(),
+    minutes: z.number().int().positive(),
+    startHour: z.number().int(),
+    endHour: z.number().int(),
+  }),
   barko: z.object({
     fareCentavos: z.number().int().positive(),
     minutes: z.number().int().positive(),

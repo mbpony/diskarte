@@ -124,7 +124,7 @@ export interface GameState {
   minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | 'bowling' | 'badminton' | 'boxing' | 'fishing' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
-  activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway' | 'barko' | 'eroplano'; fromPoiId?: string; toPoiId: string; targetDistrict?: 'san_isidro' | 'metro' | 'isla' } | null;
+  activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway' | 'barko' | 'eroplano' | 'commuter'; fromPoiId?: string; toPoiId: string; targetDistrict?: 'san_isidro' | 'metro' | 'isla' } | null;
   phoneOpen: boolean;
   settingsOpen: boolean;
   helpOpen: boolean;
@@ -385,6 +385,22 @@ export const actions = {
       useGameStore.setState({
         activePoiId: null,
         activeRide: { vehicle: 'subway', fromPoiId: atPoiId, toPoiId: result.value.toPoiId },
+        toast: result.value.message,
+      });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
+    bump();
+  },
+  rideCommuter(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.rideCommuter(atPoiId);
+    if (result.ok) {
+      useGameStore.setState({
+        activePoiId: null,
+        activeRide: { vehicle: 'commuter', fromPoiId: atPoiId, toPoiId: result.value.toPoiId },
         toast: result.value.message,
       });
     } else {

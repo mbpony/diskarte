@@ -301,6 +301,24 @@ export function InteractionModal(): JSX.Element | null {
             </div>
           </section>
         )}
+        {['poi_commuter_san_isidro', 'poi_commuter_sta_elena'].includes(poi.id) && (
+          <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">Bituin Commuter — matinik na riles sa tabi ng bukid</h3>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">
+                {poi.id === 'poi_commuter_san_isidro'
+                  ? '₱40, 18 minuto sa elevated na riles — Sta. Elena na agad. 5AM–10PM.'
+                  : '₱40 pabalik ng San Isidro. Mabilis pa sa jeepney, presyong probinsya.'}
+              </span>
+              <button
+                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-400"
+                onClick={() => actions.rideCommuter()}
+              >
+                🚆 Sakay
+              </button>
+            </div>
+          </section>
+        )}
         {['poi_metro_lrt_market', 'poi_metro_lrt_tech', 'poi_metro_lrt_office'].includes(poi.id) && (
           <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">LRT circulator — banoy na paikot ng distrito</h3>

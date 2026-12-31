@@ -29,6 +29,7 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_metro_market: 'market',
   poi_metro_seaport: 'seaport_terminal',
   poi_metro_airport: 'airport_terminal',
+  poi_metro_university: 'school',
 };
 
 function lightAt(hour: number): { color: number; alpha: number } {

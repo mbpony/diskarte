@@ -188,3 +188,51 @@ export function subwayTrainsAt(tMs: number): SubwayTrain[] {
   }
   return trains;
 }
+// --- Bituin Commuter (elevated overland line through Sta. Elena) -----------
+// Runs along the barangay map's north corridor (y ≈ 350), San Isidro ↔
+// Sta. Elena, over the paddies and the river. Same dwell/run/reverse math
+// as the MRT; the barangay scene draws the deck and the trains.
+export const COMMUTER = {
+  deckTop: 300,
+  deckBottom: 380,
+  railY: 350,
+  stationXs: [1010, 4710], // San Isidro ↔ Sta. Elena (station POI centers)
+  riverX0: 3380,
+  riverX1: 3520,
+  dwellMs: 4200,
+  runMs: 11000,
+  cars: 3,
+  carLen: 78,
+  carGap: 6,
+  maxHeads: 8,
+} as const;
+
+export interface CommuterTrain { id: number; x: number; dir: 1 | -1; phase: MetroPhase; heads: number[]; doorOpen: boolean }
+
+export function commuterTrainsAt(tMs: number): CommuterTrain[] {
+  const trains: CommuterTrain[] = [];
+  const cycle = COMMUTER.dwellMs + COMMUTER.runMs;
+  for (let id = 0; id < 2; id++) {
+    const t = ((tMs + id * (cycle / 2)) % (cycle * 2) + cycle * 2) % (cycle * 2);
+    const leg = Math.floor(t / cycle);
+    const phaseT = t % cycle;
+    const dir: 1 | -1 = leg === 0 ? 1 : -1;
+    const from = leg === 0 ? COMMUTER.stationXs[0]! : COMMUTER.stationXs[1]!;
+    const to = leg === 0 ? COMMUTER.stationXs[1]! : COMMUTER.stationXs[0]!;
+    const dwell = phaseT < COMMUTER.dwellMs;
+    const runT = Math.max(0, phaseT - COMMUTER.dwellMs);
+    const eased = runT / COMMUTER.runMs;
+    const smooth = eased * eased * (3 - 2 * eased);
+    const x = dwell ? from : from + (to - from) * smooth;
+    const loadCycle = Math.floor((tMs + id * (cycle / 2)) / cycle);
+    trains.push({
+      id,
+      x,
+      dir,
+      phase: dwell ? 'dwell' : 'run',
+      doorOpen: dwell,
+      heads: Array.from({ length: COMMUTER.cars }, (_, car) => 3 + ((id * 13 + loadCycle * 29 + car * 7) >>> 2) % (COMMUTER.maxHeads - 2)),
+    });
+  }
+  return trains;
+}
