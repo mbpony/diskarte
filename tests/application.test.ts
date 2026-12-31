@@ -45,7 +45,7 @@ describe('§12.2 step 4 — applications cost time and sometimes a fee', () => {
   });
 
   it('insufficient fee funds fail with the §17.5 format and no partial state', () => {
-    const { sim, career, wallet } = makeGame();
+    const { sim, career, wallet } = makeGame(28); // quiet event days — wallet math stays exact
     career.skills.educationTier = 3;
     career.skills.experience = 0.8;
     sim.acquireDocument('doc_resume');

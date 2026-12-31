@@ -9,6 +9,8 @@ import type { Inventory } from './inventory/inventory';
 import { WEARABLES, type WearSlot } from './wardrobe';
 import { SKILL_LABELS } from './career/career';
 import { gossipLine } from './social/gossip';
+import type { TextMessage } from './social/texts';
+import { npcTexts } from './social/texts';
 import type { CareerService } from './career/career';
 import { PROMOTION_AFTER_DAYS, PROMOTION_MIN_PERFORMANCE } from './career/career';
 import { evaluateHiring } from './career/hiring';
@@ -156,6 +158,10 @@ export class Simulation {
       this.deps.tx.eventCash(toCentavos(event.cashDeltaCentavos), event.name);
     }
     if (event.id === 'evt_fiesta') this.deps.goals.bump('fiestaAttended');
+    if (event.id === 'evt_bagyo') {
+      this.pushText('npc_mang_domeng', 'Mang Domeng', 'Boss, may bagyo! Bente ang trike ngayon, ha. 🛺🌧️');
+      this.pushText('npc_aling_rosa', 'Aling Rosa', 'Anak, payong! ₱120 dito sa tindahan, huwag ka nang magpabasa. 🌂');
+    }
     this.pushNotice(`${event.name} — ${event.description}`);
   }
 
@@ -245,6 +251,23 @@ export class Simulation {
         this.deps.career.skills.reputation,
       );
     }
+    // Phone v2: the bank texts you before installments bite; a kapitbahay
+    // texts every night (sender rotates deterministically per day).
+    const openLoans = this.deps.loans.openLoans();
+    if (openLoans.length > 0) {
+      const nextDue = Math.min(...openLoans.map((l) => l.startDay + (l.periodsPaid + 1) * l.dueEveryDays));
+      if (nextDue - completedDay <= 3) {
+        const amount = this.deps.loans.installmentFor(openLoans[0]!);
+        this.pushText('bank', 'Rural Bank', `Paalala: Loan installment due Day ${nextDue} — ${Math.round(amount / 100)} pesos. Ensure funds. 🏦`, completedDay);
+      }
+    }
+    const nightNpc = this.deps.npcs[(completedDay + 1) % this.deps.npcs.length];
+    if (nightNpc) {
+      const pool = npcTexts[nightNpc.id] ?? [];
+      const body = pool[(completedDay + 1) % Math.max(1, pool.length)] ?? 'Ingat ka palagi, ha.';
+      this.pushText(nightNpc.id, nightNpc.name, body, completedDay);
+    }
+
     // §17.6: the day's recap settles once payroll and bills are final.
     this.lastSummary = {
       day: completedDay,
@@ -667,6 +690,37 @@ export class Simulation {
     this.deps.needs.apply({ mood: 15, energy: 5 });
     this.advanceMinutes(60);
     return ok('Amen. Lakas ng loob mo ngayong linggo, puno na naman.');
+  }
+
+  // --- phone v2: forecast + texts (§17.3) --------------------------------------
+
+  // PAGASA ng barangay: tomorrow's weather, exact because rolls are day-seeded.
+  forecastTomorrow(): { day: number; raining: boolean; eventName: string | null; continuing: boolean } {
+    const tomorrow = this.deps.clock.now().day + 1;
+    const rolled = this.deps.events.forecast(tomorrow);
+    const continuing = rolled?.id !== 'evt_bagyo'
+      && this.deps.events.activeEvents(tomorrow).some((e) => e.id === 'evt_bagyo');
+    return {
+      day: tomorrow,
+      raining: rolled?.id === 'evt_bagyo' || continuing,
+      eventName: rolled?.name ?? null,
+      continuing,
+    };
+  }
+
+  isRainingToday(): boolean {
+    return this.activeEvents().some((e) => e.id === 'evt_bagyo');
+  }
+
+  private texts: TextMessage[] = [];
+
+  private pushText(from: string, fromName: string, body: string, dayOverride?: number): void {
+    this.texts.push({ from, fromName, body, day: dayOverride ?? this.deps.clock.now().day });
+    if (this.texts.length > 30) this.texts.shift();
+  }
+
+  phoneTexts(): TextMessage[] {
+    return [...this.texts];
   }
 
   // --- kapitbahay: NPCs notice the world (§15.2 flavor) -----------------------

@@ -3,7 +3,7 @@ import { actions, useGameStore } from '../state/store';
 import { formatPesoShort, toCentavos } from '../types/money';
 import { EDUCATION_LABELS } from '../core/career/career';
 
-type AppId = 'jobs' | 'bank' | 'messages' | 'calendar';
+type AppId = 'jobs' | 'bank' | 'messages' | 'calendar' | 'weather';
 
 const KIND_STYLE: Record<string, string> = {
   pay: 'text-emerald-300',
@@ -20,6 +20,7 @@ const APPS: { id: AppId; label: string; icon: string }[] = [
   { id: 'bank', label: 'Bangko', icon: '🏦' },
   { id: 'messages', label: 'Mensahe', icon: '💬' },
   { id: 'calendar', label: 'Kalendaryo', icon: '📅' },
+  { id: 'weather', label: 'Panahon', icon: '☀️' },
 ];
 
 // §17.3: the phone is convenience, not a replacement for walking the world.
@@ -68,9 +69,58 @@ export function PhoneModal(): JSX.Element | null {
           {app === 'jobs' && <JobsApp />}
           {app === 'bank' && <BankApp />}
           {app === 'messages' && <MessagesApp />}
+          {app === 'weather' && <WeatherApp />}
           {app === 'calendar' && <CalendarApp />}
         </div>
       </div>
+    </div>
+  );
+}
+
+const FORECAST_ICON: Record<string, string> = {
+  evt_fiesta: '🎉', evt_bagyo: '⛈️', evt_supply_delay: '🚚',
+  evt_nakahanap: '🍀', evt_tulong: '🎁', evt_brownout: '🔌',
+};
+
+function WeatherApp(): JSX.Element {
+  useGameStore((s) => s.frame);
+  const { sim } = useGameStore.getState();
+  const todayRain = sim.isRainingToday();
+  const wet = sim.rainSlowdown();
+  const fc = sim.forecastTomorrow();
+  const owned = sim.wearablesOwned().find((w) => w.itemId === 'item_umbrella');
+  return (
+    <div className="p-4 text-sm">
+      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/60">Panahon · barangay PAGASA</h3>
+      <div className={`mb-3 rounded-xl p-4 ${todayRain ? 'bg-sky-900/50' : 'bg-amber-500/10'}`}>
+        <p className="text-2xl">{todayRain ? '⛈️ Bagyo ngayon' : '☀️ Maayos ang panahon'}</p>
+        <p className="mt-1 text-xs text-white/60">
+          {todayRain
+            ? (wet
+              ? '−30% lakad, ₱25 ang trike. Isuot ang payong!'
+              : 'Payong on — dry ka, normal lakad mo.')
+            : 'Sakay ka nang maaga, presyong normal ang trike.'}
+        </p>
+      </div>
+      <div className="mb-3 rounded-xl bg-white/5 p-4">
+        <p className="text-lg font-bold text-white/90">
+          {FORECAST_ICON[fc.raining ? 'evt_bagyo' : ''] ?? ''}
+          {' '}Bukas (Day {fc.day}):{' '}
+          {fc.raining
+            ? (fc.continuing ? 'Bagyo — patuloy pa rin ⛈️' : 'Bagyo — dumating ⛈️')
+            : (fc.eventName ? `${fc.eventName}` : 'Maayos ☀️')}
+        </p>
+        <p className="mt-1 text-xs text-white/60">
+          {fc.raining
+            ? 'Dala na ang payong bukas — ₱25 ang trike, mabagal ang lakad.'
+            : fc.eventName
+              ? 'May nangyayari bukas — abangan ang balita.'
+              : 'Normal na presyo, normal na biyahe. Mag-ipon ka ngayon.'}
+        </p>
+      </div>
+      <p className="text-[11px] text-white/40">
+        Payong: {owned ? (owned.worn ? 'suot mo na ✓ (hand slot)' : 'nasa aparador — isuot mo') : 'wala ka pa — ₱120 sa sari-sari store'}
+      </p>
     </div>
   );
 }
@@ -162,11 +212,23 @@ function BankApp(): JSX.Element {
 
 function MessagesApp(): JSX.Element {
   const messages = useGameStore((s) => s.phoneMessages);
-  if (messages.length === 0) {
+  const texts = useGameStore((s) => s.sim.phoneTexts());
+  const SENDER_ICON: Record<string, string> = {
+    npc_aling_rosa: '🏪', npc_mang_domeng: '🛺', npc_ate_liza: '💼',
+    npc_dr_cruz: '🩺', npc_kuya_ben: '🍲', npc_mang_berto: '🐟', bank: '🏦',
+  };
+  if (messages.length === 0 && texts.length === 0) {
     return <p className="p-4 text-center text-xs text-white/40">Wala pang mensahe. Go do something worth texting about.</p>;
   }
   return (
     <ul className="space-y-1.5">
+      {texts.slice().reverse().map((t, i) => (
+        <li key={`t${t.day}-${t.from}-${i}`} className="rounded-lg bg-black/25 p-2.5 text-xs">
+          <span className="mr-1.5">{SENDER_ICON[t.from] ?? '📱'}</span>
+          <span className="mr-1.5 font-bold text-amber-200">D{t.day} {t.fromName}</span>
+          <span className="text-white/80">{t.body}</span>
+        </li>
+      ))}
       {messages.map((m) => (
         <li key={m.id} className="rounded-lg bg-white/5 p-2.5 text-xs">
           <span className={`mr-1.5 font-bold ${KIND_STYLE[m.kind] ?? 'text-white/60'}`}>D{m.day}</span>

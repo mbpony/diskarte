@@ -89,6 +89,10 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   about the payong in rain, notice new jewelry, remind you of due installments,
   offer lugaw when you're hungry, and point to the chapel when your mood dips;
   small talk (once/day per NPC) is +1 mood
+- **Phone v2:** a Panahon (weather) app with an EXACT tomorrow forecast —
+  day-seeded event rolls made the weather knowable, so the payong decision is
+  a nightly diskarte check — and NPC texts: storm warnings from Mang Domeng &
+  Aling Rosa, bank installment reminders, and a nightly kapitbahay text
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
   Communication 70%, Junior Officer Intelligence 70%, Lead Porter Technical
   65%) — seminars and barangay-school study groups are the ladder, and the job

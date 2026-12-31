@@ -128,7 +128,7 @@ describe('day summary (GDD §17.6 Sleep/Summary)', () => {
   });
 
   it('summary resets across consecutive days', () => {
-    const { sim, career } = makeGame();
+    const { sim, career } = makeGame(28); // quiet event days — pure summary math
     career.assignJob('job_food_stall_helper', 1);
     career.markWorked(1);
     sim.advanceMinutes(1020);

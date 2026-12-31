@@ -57,6 +57,13 @@ All notable changes to **DISKARTE** are documented here.
   reminders ≤3 days, hungry lugaw, low-mood chapel nudge) — pure and tested;
   smallTalk() adds once-a-day chats per NPC (+1 mood, 5 min) with a Kamustahin
   button in the POI dialog; every NPC now has 4+ lines.
+- **Phone v2 (§17.3):** new Panahon app — today's storm status + EXACT
+  tomorrow forecast. Engine refactor: event rolls are now day-seeded pure
+  functions of (seed, day), so forecast() and rollForDay() always agree (the
+  fiesta is knowable days ahead; forecast() provably never mutates). Texts:
+  storm warnings from Domeng & Rosa, Rural Bank installment reminders (due
+  ≤3 days), and a nightly kapitbahay text with a deterministic sender
+  rotation — capped at 30, rendered above system notices in Mensahe.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +
