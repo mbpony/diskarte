@@ -10,7 +10,7 @@ export interface PriceChange {
   cause: string;
 }
 
-const CHANGE_LOG_CAP = 30;
+const CHANGE_LOG_CAP = 64; // ≥ item count (38) so day-7 drift never evicts
 
 // Bounded price movement: ±8% per week, regional multiplier 0.75–1.35 (GDD §9.7).
 export class PriceEngine {

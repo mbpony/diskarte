@@ -43,6 +43,7 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_se_chapel: 'chapel',
   poi_se_basketball: 'basketball',
   poi_se_homes: 'rentals',
+  poi_mall: 'mall',
 };
 
 const FALLBACK_FILL: Record<string, number> = {
@@ -79,10 +80,11 @@ const STOP_X: Record<string, number> = {
   poi_se_terminal: 4000,
   poi_se_fish_port: 4710,
   poi_se_plaza: 4490,
+  poi_mall: 5740,
 };
-const SHED_X = [260, 620, 1000, 1405, 4000, 4490, 4710];
+const SHED_X = [260, 620, 1000, 1405, 4000, 4490, 4710, 5740];
 // Dirt paths connecting rows to the road sidewalk.
-const PATHS_X = [260, 420, 620, 1000, 1140, 1405, 1960, 2300, 3860, 4490, 4870];
+const PATHS_X = [260, 420, 620, 1000, 1140, 1405, 1960, 2300, 3860, 4490, 4870, 5740];
 // The countryside separates the two barangays (x 2560–3700).
 const PADDY_X0 = 2620;
 const RIVER_X0 = 3380;
@@ -102,6 +104,8 @@ const PALMS: [number, number][] = [
   [3640, 790], [4060, 800], [5050, 800],
   [3700, 1160], [4680, 1180],
   [3960, 2060], [4400, 2080], [4900, 2060], [2620, 1500], [5060, 1500],
+  [5250, 60], [6100, 60], [5200, 420], [6100, 420], [5180, 1160], [6100, 790],
+  [5300, 2080], [5900, 2060], [6100, 1180],
 ];
 
 // Ambient light by hour: piecewise color + alpha, lerped at the seams (GDD §16.1
@@ -700,6 +704,21 @@ export class BarangayScene extends Phaser.Scene {
         palm.setScale(0.42);
       }
     }
+    // Mall district dressing: parking bays + department signage.
+    const mall = POIS.find((p) => p.id === 'poi_mall');
+    if (mall) {
+      const px = mall.x;
+      const front = mall.y + mall.h;
+      g.fillStyle(0x5a5a66, 0.6).fillRoundedRect(px + 30, front + 34, mall.w - 60, 60, 10);
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle(ROAD_LINE, 0.4).fillRect(px + 60 + i * 68, front + 46, 8, 36);
+      }
+      g.fillStyle(0x4a3f6b, 1).fillRect(px + 80, front + 108, 80, 10);
+      g.fillStyle(0x7a5c8f, 1).fillRect(px + 200, front + 108, 80, 10);
+      g.fillStyle(0x9f7f5f, 1).fillRect(px + 330, front + 108, 90, 10);
+      g.fillStyle(0x3f5c46, 1).fillRect(px + 440, front + 108, 60, 10);
+    }
+
     // Countryside dressing: nipa huts along the paddies…
     for (const [x, y] of NIPA_HUTS) {
       if (this.textures.exists('nipa_hut')) {

@@ -1,6 +1,7 @@
 import { actions, useGameStore } from '../state/store';
 import { MarketIntel } from './MarketIntel';
 import { BankSection } from './BankSection';
+import { MallSection } from './MallSection';
 import { catalogForPoi } from '../core/economy/shop';
 import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
 import { formatPesoShort, toCentavos } from '../types/money';
@@ -19,6 +20,7 @@ const KIND_CHIP: Record<string, string> = {
   park: 'bg-green-500/20 text-green-200',
   civic: 'bg-indigo-500/20 text-indigo-200',
   school: 'bg-orange-500/20 text-orange-200',
+  mall: 'bg-fuchsia-500/20 text-fuchsia-200',
 };
 
 export function InteractionModal(): JSX.Element | null {
@@ -223,6 +225,7 @@ export function InteractionModal(): JSX.Element | null {
         {poi.kind === 'travel' && <TransportSection poiId={poi.id} />}
         {poi.kind === 'market' && <MarketIntel />}
         {poi.id === 'poi_bank' && <BankSection />}
+        {poi.id === 'poi_mall' && <MallSection />}
 
         {poi.kind === 'park' && (
           <Section title="Public park">

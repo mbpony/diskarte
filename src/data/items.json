@@ -361,5 +361,185 @@
     "vendors": [
       "shop_se_sari"
     ]
+  },
+  {
+    "id": "item_cellphone",
+    "name": "Smartphone",
+    "category": "gadget",
+    "basePriceCentavos": 500000,
+    "effects": {
+      "hunger": 0,
+      "energy": 5,
+      "mood": 25
+    },
+    "durationMinutes": 30,
+    "vendors": [
+      "shop_mall_electronics"
+    ]
+  },
+  {
+    "id": "item_laptop",
+    "name": "Laptop",
+    "category": "gadget",
+    "basePriceCentavos": 1500000,
+    "effects": {
+      "hunger": 0,
+      "energy": 5,
+      "mood": 35
+    },
+    "durationMinutes": 30,
+    "vendors": [
+      "shop_mall_electronics"
+    ]
+  },
+  {
+    "id": "item_earbuds",
+    "name": "Wireless Earbuds",
+    "category": "gadget",
+    "basePriceCentavos": 120000,
+    "effects": {
+      "hunger": 0,
+      "energy": 4,
+      "mood": 12
+    },
+    "durationMinutes": 15,
+    "vendors": [
+      "shop_mall_electronics"
+    ]
+  },
+  {
+    "id": "item_powerbank",
+    "name": "Power Bank",
+    "category": "gadget",
+    "basePriceCentavos": 80000,
+    "effects": {
+      "hunger": 0,
+      "energy": 20,
+      "mood": 6
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_mall_electronics"
+    ]
+  },
+  {
+    "id": "item_sneakers",
+    "name": "Fresh Sneakers",
+    "category": "clothing",
+    "basePriceCentavos": 250000,
+    "effects": {
+      "hunger": 0,
+      "energy": 12,
+      "mood": 16
+    },
+    "durationMinutes": 20,
+    "vendors": [
+      "shop_mall_fashion"
+    ]
+  },
+  {
+    "id": "item_leather_bag",
+    "name": "Leather Bag",
+    "category": "clothing",
+    "basePriceCentavos": 320000,
+    "effects": {
+      "hunger": 0,
+      "energy": 4,
+      "mood": 18
+    },
+    "durationMinutes": 20,
+    "vendors": [
+      "shop_mall_fashion"
+    ]
+  },
+  {
+    "id": "item_hoodie",
+    "name": "Cozy Hoodie",
+    "category": "clothing",
+    "basePriceCentavos": 180000,
+    "effects": {
+      "hunger": 0,
+      "energy": 8,
+      "mood": 14
+    },
+    "durationMinutes": 15,
+    "vendors": [
+      "shop_mall_fashion"
+    ]
+  },
+  {
+    "id": "item_perfume",
+    "name": "Signature Perfume",
+    "category": "luxury",
+    "basePriceCentavos": 150000,
+    "effects": {
+      "hunger": 0,
+      "energy": 6,
+      "mood": 18
+    },
+    "durationMinutes": 15,
+    "vendors": [
+      "shop_mall_fashion"
+    ]
+  },
+  {
+    "id": "item_wristwatch",
+    "name": "Steel Wristwatch",
+    "category": "luxury",
+    "basePriceCentavos": 650000,
+    "effects": {
+      "hunger": 0,
+      "energy": 4,
+      "mood": 22
+    },
+    "durationMinutes": 20,
+    "vendors": [
+      "shop_mall_jewelry"
+    ]
+  },
+  {
+    "id": "item_necklace",
+    "name": "Gold Necklace",
+    "category": "luxury",
+    "basePriceCentavos": 1200000,
+    "effects": {
+      "hunger": 0,
+      "energy": 2,
+      "mood": 32
+    },
+    "durationMinutes": 20,
+    "vendors": [
+      "shop_mall_jewelry"
+    ]
+  },
+  {
+    "id": "item_earrings",
+    "name": "Pearl Earrings",
+    "category": "luxury",
+    "basePriceCentavos": 480000,
+    "effects": {
+      "hunger": 0,
+      "energy": 2,
+      "mood": 20
+    },
+    "durationMinutes": 15,
+    "vendors": [
+      "shop_mall_jewelry"
+    ]
+  },
+  {
+    "id": "item_grocery_bundle",
+    "name": "Grocery Bundle",
+    "category": "food",
+    "basePriceCentavos": 30000,
+    "effects": {
+      "hunger": 45,
+      "energy": 8,
+      "mood": 4
+    },
+    "durationMinutes": 25,
+    "vendors": [
+      "shop_mall_grocery"
+    ]
   }
 ]

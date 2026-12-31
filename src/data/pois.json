@@ -455,5 +455,21 @@
     "kind": "travel",
     "vendorIds": [],
     "description": "Where the line ends. Tricycles here stay local."
+  },
+  {
+    "id": "poi_mall",
+    "name": "Sta. Elena Galleria",
+    "x": 5480,
+    "y": 700,
+    "w": 520,
+    "h": 320,
+    "kind": "mall",
+    "vendorIds": [
+      "shop_mall_electronics",
+      "shop_mall_fashion",
+      "shop_mall_jewelry",
+      "shop_mall_grocery"
+    ],
+    "description": "The Galleria: cellphones, gadgets, bags, shoes, watches, jewelry — everything under one roof (and one price tag)."
   }
 ]

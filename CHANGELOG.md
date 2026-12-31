@@ -18,6 +18,10 @@ All notable changes to **DISKARTE** are documented here.
   save persistence — the §9.10 stub is now a door.
 - **Relocation:** move to the Sta. Elena boarding house (₱500 fee, ₱140/wk rent)
   or back to San Isidro (₱180/wk); rent persists in saves; sleep works at both.
+- **The Galleria mall (§17.3):** a real store hub — 4 departments, 12 premium
+  goods (smartphone ₱5k, laptop ₱15k, sneakers, leather bag, watch, gold
+  necklace, groceries), served by the Sta. Elena line; cash-first-then-bank
+  purchases; luxuries are mood mechanics.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

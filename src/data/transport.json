@@ -21,7 +21,8 @@
         "poi_public_market",
         "poi_se_terminal",
         "poi_se_fish_port",
-        "poi_se_plaza"
+        "poi_se_plaza",
+        "poi_mall"
       ],
       "fareCentavos": 1800,
       "rideMinutes": 25,

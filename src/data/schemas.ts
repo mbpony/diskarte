@@ -34,7 +34,7 @@ export const npcSchema = z.object({
 export const poiSchema = z.object({
   id: z.string(), name: z.string(),
   x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int(),
-  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park', 'civic', 'school']),
+  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park', 'civic', 'school', 'mall']),
   vendorIds: z.array(z.string()),
   description: z.string(),
 });

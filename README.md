@@ -69,6 +69,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Rural Bank (GDD §9.5, §9.9):** deposit/withdraw at the teller, ₱2k/₱5k loans with
   weekly installments, credit standing that climbs on-time and drops on missed dues
   (raising future rates), and a moving desk — relocate to Sta. Elena for ₱140/wk rent
+- **The Galleria (§17.3 shopping hub):** the mall at the east end of the line —
+  4 departments (electronics, fashion, jewelry, groceries), 12 premium goods from
+  a ₱30 grocery bundle to a ₱15,000 laptop; purchases drain cash then savings
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
