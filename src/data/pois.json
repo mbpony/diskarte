@@ -471,5 +471,27 @@
       "shop_mall_grocery"
     ],
     "description": "The Galleria: cellphones, gadgets, bags, shoes, watches, jewelry — everything under one roof (and one price tag)."
+  },
+  {
+    "id": "poi_sports_complex",
+    "name": "San Isidro Sports Complex",
+    "x": 1750,
+    "y": 1880,
+    "w": 460,
+    "h": 200,
+    "kind": "recreation",
+    "vendorIds": [],
+    "description": "Pool, tennis court, baseball diamond — the town's playground. Tournaments on Sundays."
+  },
+  {
+    "id": "poi_rec_hall",
+    "name": "Barangay Rec Hall",
+    "x": 2160,
+    "y": 1260,
+    "w": 260,
+    "h": 200,
+    "kind": "recreation",
+    "vendorIds": [],
+    "description": "Two billiard tables and a dartboard. Sunday league night gets loud."
   }
 ]

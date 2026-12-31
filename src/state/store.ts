@@ -38,6 +38,7 @@ import itemsJson from '../data/items.json';
 import jobsJson from '../data/jobs.json';
 import documentsJson from '../data/documents.json';
 import npcsJson from '../data/npcs.json';
+import activitiesJson from '../data/activities.json';
 import poisJson from '../data/pois.json';
 import expensesJson from '../data/expenses.json';
 import trainingJson from '../data/training.json';
@@ -50,7 +51,7 @@ import lifeGoalsJson from '../data/lifeGoals.json';
 import deductionsJson from '../data/deductions.json';
 import onboardingJson from '../data/onboarding.json';
 import {
-  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, activitySchema, eventSchema,
   backgroundSchema, difficultySchema, favorSchema, transportSchema,
   lifeGoalSchema, deductionSchema, onboardingStepSchema,
 } from '../data/schemas';
@@ -64,6 +65,7 @@ const items: ItemData[] = itemSchema.array().parse(itemsJson);
 const jobs: JobData[] = jobSchema.array().parse(jobsJson);
 const documentDefs: DocumentData[] = documentSchema.array().parse(documentsJson);
 const npcs: NpcData[] = npcSchema.array().parse(npcsJson);
+const activityDefs = activitySchema.array().parse(activitiesJson);
 const pois: PoiData[] = poiSchema.array().parse(poisJson);
 const expenseDefs: ExpenseData[] = expenseSchema.array().parse(expensesJson);
 const trainingDefs: TrainingData[] = trainingSchema.array().parse(trainingJson);
@@ -101,7 +103,7 @@ function createGame(save?: SaveDataV1) {
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
     deductionDefs, goals, loans, onboarding,
-    items, documentDefs, jobs, expenseDefs, pois, npcs, training: trainingDefs,
+    items, documentDefs, jobs, expenseDefs, pois, npcs, training: trainingDefs, activityDefs,
   });
   if (save) sim.applySave(save);
   return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events, favors, goals, onboarding };
@@ -319,6 +321,18 @@ export const actions = {
     const atPoiId = useGameStore.getState().activePoiId;
     if (!atPoiId) return;
     const result = sim.smallTalk(npcId, atPoiId);
+    useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
+  },
+  playActivity(activityId: string, atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const result = sim.playActivity(activityId, atPoiId);
+    useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
+  },
+  playTournament(activityId: string, atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const result = sim.playTournament(activityId, atPoiId);
     useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
     bump();
   },

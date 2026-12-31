@@ -1,0 +1,11 @@
+[
+  { "id": "act_basketball", "name": "Basketball", "venuePoiId": "poi_basketball", "costCentavos": 0, "minutes": 90, "energyCost": 22, "hungerCost": 12, "moodGain": 18, "prizeCentavos": 80000, "league": true },
+  { "id": "act_basketball_se", "name": "Basketball", "venuePoiId": "poi_se_basketball", "costCentavos": 0, "minutes": 90, "energyCost": 22, "hungerCost": 12, "moodGain": 18, "prizeCentavos": 80000, "league": true },
+  { "id": "act_volleyball", "name": "Volleyball", "venuePoiId": "poi_basketball", "costCentavos": 0, "minutes": 90, "energyCost": 20, "hungerCost": 10, "moodGain": 16, "prizeCentavos": 60000, "league": true },
+  { "id": "act_volleyball_se", "name": "Volleyball", "venuePoiId": "poi_se_basketball", "costCentavos": 0, "minutes": 90, "energyCost": 20, "hungerCost": 10, "moodGain": 16, "prizeCentavos": 60000, "league": true },
+  { "id": "act_swimming", "name": "Swimming", "venuePoiId": "poi_sports_complex", "costCentavos": 3000, "minutes": 60, "energyCost": 18, "hungerCost": 8, "moodGain": 20, "prizeCentavos": 50000, "league": false },
+  { "id": "act_tennis", "name": "Tennis", "venuePoiId": "poi_sports_complex", "costCentavos": 8000, "minutes": 90, "energyCost": 20, "hungerCost": 10, "moodGain": 17, "prizeCentavos": 70000, "league": true },
+  { "id": "act_baseball", "name": "Baseball", "venuePoiId": "poi_sports_complex", "costCentavos": 0, "minutes": 120, "energyCost": 18, "hungerCost": 12, "moodGain": 15, "prizeCentavos": 75000, "league": true },
+  { "id": "act_billiards", "name": "Billiards", "venuePoiId": "poi_rec_hall", "costCentavos": 4000, "minutes": 60, "energyCost": 8, "hungerCost": 6, "moodGain": 14, "prizeCentavos": 40000, "league": true },
+  { "id": "act_darts", "name": "Darts", "venuePoiId": "poi_rec_hall", "costCentavos": 2000, "minutes": 45, "energyCost": 5, "hungerCost": 4, "moodGain": 12, "prizeCentavos": 30000, "league": true }
+]

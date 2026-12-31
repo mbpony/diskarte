@@ -93,6 +93,11 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   day-seeded event rolls made the weather knowable, so the payong decision is
   a nightly diskarte check — and NPC texts: storm warnings from Mang Domeng &
   Aling Rosa, bank installment reminders, and a nightly kapitbahay text
+- **Recreation & hobbies:** basketball, volleyball, swimming, tennis, baseball,
+  billiards and darts across the Sports Complex, Rec Hall and both barangay
+  courts — hobby levels grow with every session, and Lv 3+ players can join
+  Sunday barangay leagues (Day 7, 14, 21…) for real prize pots. The full
+  metropolis/bangka/eroplano vision lives in docs/ROADMAP.md.
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
   Communication 70%, Junior Officer Intelligence 70%, Lead Porter Technical
   65%) — seminars and barangay-school study groups are the ladder, and the job

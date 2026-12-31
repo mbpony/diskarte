@@ -64,6 +64,17 @@ All notable changes to **DISKARTE** are documented here.
   storm warnings from Domeng & Rosa, Rural Bank installment reminders (due
   ≤3 days), and a nightly kapitbahay text with a deterministic sender
   rotation — capped at 30, rendered above system notices in Mensahe.
+- **Recreation & hobbies v1:** 7 sports (basketball, volleyball, swimming,
+  tennis, baseball, billiards, darts) at the new San Isidro Sports Complex +
+  Barangay Rec Hall + both barangay courts (kind 'recreation', 2 new sprites,
+  42 POIs). Sessions cost time/energy/hunger (+ venue fees) and grow hobby
+  XP (Lv 1–5, mood bonus per level). Sunday barangay leagues: Lv 3+ players
+  enter day-seeded tournaments (deterministic per Sunday) for ₱300–₱800
+  prize pots credited as kind-'prize' income (counts as earned). hobby XP
+  persists in saves. docs/ROADMAP.md records the metropolis/MRT/bangka/
+  eroplano/challenge vision, unti-unti style.
+- **Animation polish:** ambient strollers now walk-bob (yoyo hop) while
+  patrolling — no more sliding sprites.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

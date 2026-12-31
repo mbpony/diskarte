@@ -21,13 +21,14 @@ import { OnboardingService } from '../src/core/onboarding/onboarding';
 import { Simulation } from '../src/core/simulation';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
-  trainingSchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
+  trainingSchema, activitySchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
   deductionSchema, onboardingStepSchema,
 } from '../src/data/schemas';
 import itemsJson from '../src/data/items.json';
 import jobsJson from '../src/data/jobs.json';
 import documentsJson from '../src/data/documents.json';
 import npcsJson from '../src/data/npcs.json';
+import activitiesJson from '../src/data/activities.json';
 import poisJson from '../src/data/pois.json';
 import expensesJson from '../src/data/expenses.json';
 import trainingJson from '../src/data/training.json';
@@ -43,6 +44,7 @@ const items = itemSchema.array().parse(itemsJson);
 const jobs = jobSchema.array().parse(jobsJson);
 const documentDefs = documentSchema.array().parse(documentsJson);
 const npcs = npcSchema.array().parse(npcsJson);
+const activities = activitySchema.array().parse(activitiesJson);
 const pois = poiSchema.array().parse(poisJson);
 const expenseDefs = expenseSchema.array().parse(expensesJson);
 const trainingDefs = trainingSchema.array().parse(trainingJson);
@@ -77,7 +79,7 @@ function build() {
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
     deductionDefs, goals, loans, onboarding,
-    items, documentDefs, jobs, expenseDefs, pois, npcs, training: trainingDefs,
+    items, documentDefs, jobs, expenseDefs, pois, npcs, training: trainingDefs, activityDefs: activities,
   });
   return { sim, career };
 }

@@ -1,0 +1,31 @@
+# DISKARTE — Roadmap
+
+Vision notes from the designer (round 23+), to be delivered **unti-unti** (step by step).
+
+## Done (v0.4 line)
+- Sta. Elena district + jeepney line, Rural Bank (§9.5/§9.9), relocation (§5.3)
+- Galleria mall + wardrobe + chapel/school venues + bagyo with teeth
+- Career ladders v2 (skill-gated), gender selection, kapitbahay life, phone v2 (forecast + texts)
+- **Recreation & hobbies v1**: basketball, volleyball, swimming, tennis, baseball, billiards,
+  darts — Sunday barangay leagues with prize pots (Sports Complex + Rec Hall + both courts)
+
+## Next steps (in order)
+1. **Bangka/ferry** — river crossing as a cheap scenic alternative to the bridge line;
+   later bancas to neighboring islets. Boats are the first step toward inter-island travel.
+2. **Inter-island travel** — barko (ferry to Cebu-like hub) then eroplano (airport),
+   each with fare/time/needs costs and destination content.
+3. **Animation bar (standing quality bar)** — every vehicle keeps a driver AND visible
+   passengers; walkers bob while moving (done for strollers); ride cinematics stay
+   "inside the vehicle".
+4. **Metropolis — "Maynila-like" capital district** (big map expansion):
+   - MRT/LRT/commuter train with stations, elevated rails, multi-stop rides
+   - denser city content: corporate offices (M3 careers), universities, big malls
+5. **Recreation v2** — more hobbies (badminton, chess, boxing/gym), skill-driven minigames
+6. **Challenge/scenario system** (explicitly deferred by design): each task/action can
+   carry a challenge scenario (e.g. quota shifts, rush orders, court pressure) —
+   design pass before implementation.
+
+## Constraints that carry forward
+- All vehicles: driver + passengers visible, reasonable motion (no sliding).
+- Economy: integer centavos, ledger conservation invariants, day-summary rules.
+- Tests/tsc/lint/build green each round; commit; present.

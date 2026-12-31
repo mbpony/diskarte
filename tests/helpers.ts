@@ -17,13 +17,14 @@ import { OnboardingService } from '../src/core/onboarding/onboarding';
 import { Simulation } from '../src/core/simulation';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
-  trainingSchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
+  trainingSchema, activitySchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
   lifeGoalSchema, deductionSchema, onboardingStepSchema,
 } from '../src/data/schemas';
 import itemsJson from '../src/data/items.json';
 import jobsJson from '../src/data/jobs.json';
 import documentsJson from '../src/data/documents.json';
 import npcsJson from '../src/data/npcs.json';
+import activitiesJson from '../src/data/activities.json';
 import poisJson from '../src/data/pois.json';
 import expensesJson from '../src/data/expenses.json';
 import trainingJson from '../src/data/training.json';
@@ -41,6 +42,7 @@ export const data = {
   jobs: jobSchema.array().parse(jobsJson),
   documents: documentSchema.array().parse(documentsJson),
   npcs: npcSchema.array().parse(npcsJson),
+  activityDefs: activitySchema.array().parse(activitiesJson),
   pois: poiSchema.array().parse(poisJson),
   expenses: expenseSchema.array().parse(expensesJson),
   training: trainingSchema.array().parse(trainingJson),
@@ -101,6 +103,7 @@ export function makeGame(eventSeed = 1): GameServices {
     deductionDefs: data.deductions, goals, loans, onboarding,
     items: data.items, documentDefs: data.documents, jobs: data.jobs,
     expenseDefs: data.expenses, pois: data.pois, npcs: data.npcs, training: data.training,
+    activityDefs: data.activityDefs,
   });
   return {
     sim, clock, wallet, ledger, tx, needs, inventory, documents, career,

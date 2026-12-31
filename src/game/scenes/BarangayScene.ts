@@ -46,6 +46,8 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_se_basketball: 'basketball',
   poi_se_homes: 'rentals',
   poi_mall: 'mall',
+  poi_sports_complex: 'sports_complex',
+  poi_rec_hall: 'rec_hall',
 };
 
 const FALLBACK_FILL: Record<string, number> = {
@@ -179,7 +181,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe']);
+    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -263,6 +265,15 @@ export class BarangayScene extends Phaser.Scene {
   // An ambient walker patrolling a loop of sidewalk waypoints (decorative).
   private spawnStroller(texture: string, y: number, waypoints: number[]): void {
     const spr = this.add.image(waypoints[0]!, y, texture).setOrigin(0.5, 1).setScale(0.12).setDepth(5);
+    // walk bob: small yoyo hop while the x-tween moves them — alive, not sliding.
+    this.tweens.add({
+      targets: spr,
+      y: y - 3,
+      duration: 240,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
     let i = 0;
     const step = (): void => {
       i = (i + 1) % waypoints.length;

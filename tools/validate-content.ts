@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ZodTypeAny } from 'zod';
 import {
-  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
+  itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, activitySchema, eventSchema,
   backgroundSchema, difficultySchema, favorSchema, transportSchema,
   lifeGoalSchema, deductionSchema, onboardingStepSchema,
 } from '../src/data/schemas';
@@ -15,6 +15,7 @@ const checks: [string, ZodTypeAny][] = [
   ['pois.json', poiSchema],
   ['expenses.json', expenseSchema],
   ['training.json', trainingSchema],
+  ['activities.json', activitySchema],
   ['events.json', eventSchema],
   ['backgrounds.json', backgroundSchema],
   ['difficulties.json', difficultySchema],

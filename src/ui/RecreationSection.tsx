@@ -1,0 +1,67 @@
+import { actions, useGameStore } from '../state/store';
+import { formatPesoShort, toCentavos } from '../types/money';
+
+// §16 player dream: sports and games as hobbies — practice the week, league on Sunday.
+export function RecreationSection(props: { poiId: string }): JSX.Element {
+  useGameStore((s) => s.frame);
+  const { sim, wallet } = useGameStore.getState();
+  const activities = sim.recreationAt(props.poiId);
+  const cash = wallet.balance().cash + wallet.balance().bank;
+  const isSunday = sim.chapelInfo('poi_chapel').isSunday; // day % 7 === 0 — same flag
+
+  return (
+    <section className="mt-3 rounded-lg bg-white/5 p-3">
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">
+        Recreation · hobbies that pay off
+      </h3>
+      <ul className="space-y-1.5">
+        {activities.map((a) => {
+          const level = sim.hobbyLevelOf(a.id);
+          const price = a.costCentavos;
+          const affordable = cash >= price;
+          const leagueReady = a.league && level >= 3;
+          return (
+            <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
+              <span>
+                {a.name}
+                <span className="ml-2 text-xs text-white/50">
+                  {price === 0 ? 'Free' : formatPesoShort(toCentavos(price))}
+                </span>
+                <span className="ml-1.5 text-[10px] text-white/35">
+                  mood +{a.moodGain} · energy −{a.energyCost}
+                </span>
+                <span className={`ml-1.5 text-[10px] font-bold ${level >= 3 ? 'text-amber-300' : 'text-white/40'}`}>
+                  Lv {level}
+                </span>
+              </span>
+              <span className="flex shrink-0 gap-1">
+                {isSunday && leagueReady && (
+                  <button
+                    className="rounded bg-fuchsia-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-fuchsia-400"
+                    onClick={() => actions.run((s) => s.playTournament(a.id, props.poiId), 'promote')}
+                    title="Sunday league — win the prize pot"
+                  >
+                    🏆 League
+                  </button>
+                )}
+                <button
+                  className={`rounded px-2.5 py-1 text-xs font-semibold ${
+                    affordable ? 'bg-amber-400 text-black hover:bg-amber-300' : 'bg-white/10 text-white/40'
+                  }`}
+                  disabled={!affordable}
+                  onClick={() => actions.run((s) => s.playActivity(a.id, props.poiId), 'coin')}
+                >
+                  {affordable ? 'Play' : 'Save up'}
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[11px] text-white/40">
+        Every session counts — Lv 3 unlocks Sunday league (Day 7, 14, 21…) for a prize pot.
+        Tournaments cost real energy; eat first.
+      </p>
+    </section>
+  );
+}

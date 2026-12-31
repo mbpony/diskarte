@@ -36,7 +36,7 @@ export const npcSchema = z.object({
 export const poiSchema = z.object({
   id: z.string(), name: z.string(),
   x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int(),
-  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park', 'civic', 'school', 'mall']),
+  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park', 'civic', 'school', 'mall', 'recreation']),
   vendorIds: z.array(z.string()),
   description: z.string(),
 });
@@ -66,6 +66,13 @@ export const difficultySchema = z.object({
   id: z.string(), name: z.string(),
   startingCashCentavos: z.number().int().nonnegative().nullable(),
   description: z.string(),
+});
+export const activitySchema = z.object({
+  id: z.string(), name: z.string(), venuePoiId: z.string(),
+  costCentavos: z.number().int().nonnegative(), minutes: z.number().int().positive(),
+  energyCost: z.number().nonnegative(), hungerCost: z.number().nonnegative(),
+  moodGain: z.number().nonnegative(), prizeCentavos: z.number().int().nonnegative(),
+  league: z.boolean(),
 });
 export const trainingSchema = z.object({
   id: z.string(), name: z.string(),

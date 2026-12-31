@@ -27,7 +27,7 @@ import type { LoanService } from './finance/loans';
 import type { LifeGoalService } from './goals/lifeGoals';
 import type { OnboardingService } from './onboarding/onboarding';
 import type {
-  ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData, NpcData,
+  ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData, NpcData, ActivityData,
   BackgroundData, DifficultyData, FavorData, TransportData, DeductionData,
 } from '../data/types';
 import type { SaveDataV1 } from '../persistence/saveSchema';
@@ -62,6 +62,7 @@ export interface SimulationDeps {
   pois: PoiData[];
   training: TrainingData[];
   npcs: NpcData[];
+  activityDefs: ActivityData[];
 }
 
 export interface JobOutcome { accepted: boolean; reason: string; breakdown: string; }
@@ -97,7 +98,7 @@ export class Simulation {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
     // Every centavo flows through the ledger — observe it for the day summary.
     deps.ledger.onRecord = (entry) => {
-      if (entry.kind === 'salary') this.dayStats.earned += entry.amount;
+      if (entry.kind === 'salary' || entry.kind === 'prize') this.dayStats.earned += entry.amount;
       else if (entry.kind === 'transfer' || entry.kind === 'loan') {
         // cash↔bank moves are neither income nor spending; loans are debt, not wages
       } else if (entry.kind === 'event') {
@@ -770,6 +771,69 @@ export class Simulation {
     return ok(this.npcLine(npcId));
   }
 
+  // --- recreation: hobbies with real Sundays (§16 player dream) ---------------
+
+  private hobbies = new Map<string, number>(); // activityId → sessions played (xp)
+
+  recreationAt(poiId: string): ActivityData[] {
+    return this.deps.activityDefs.filter((a) => a.venuePoiId === poiId);
+  }
+
+  hobbyLevelOf(activityId: string): number {
+    return Math.min(5, 1 + Math.floor((this.hobbies.get(activityId) ?? 0) / 3));
+  }
+
+  playActivity(activityId: string, atPoiId: string): Result<string> {
+    const def = this.deps.activityDefs.find((a) => a.id === activityId);
+    if (!def) return err(`Unknown activity: ${activityId}`);
+    if (def.venuePoiId !== atPoiId) return err(`${def.name} isn't played here`);
+    if (def.costCentavos > 0) {
+      const paid = this.deps.tx.purchase(toCentavos(def.costCentavos), `${def.name} session`);
+      if (!paid.ok) return paid;
+    }
+    const bonus = 2 * (this.hobbyLevelOf(activityId) - 1);
+    this.deps.needs.apply({ energy: -def.energyCost, hunger: -def.hungerCost, mood: def.moodGain + bonus });
+    this.advanceMinutes(def.minutes);
+    const xp = Math.min(15, (this.hobbies.get(activityId) ?? 0) + 1);
+    this.hobbies.set(activityId, xp);
+    return ok(`${def.name} session done — laro pa! (Hobby Lv ${this.hobbyLevelOf(activityId)}, ${xp} sessions)`);
+  }
+
+  // League day: Sundays only, and only for players who've put in the reps.
+  tournamentOpen(activityId: string): boolean {
+    const def = this.deps.activityDefs.find((a) => a.id === activityId);
+    if (!def?.league) return false;
+    if (this.deps.clock.now().day % 7 !== 0) return false;
+    return this.hobbyLevelOf(activityId) >= 3;
+  }
+
+  playTournament(activityId: string, atPoiId: string): Result<string> {
+    const def = this.deps.activityDefs.find((a) => a.id === activityId);
+    if (!def) return err(`Unknown activity: ${activityId}`);
+    if (def.venuePoiId !== atPoiId) return err(`${def.name} league is played elsewhere`);
+    if (!def.league) return err(`${def.name} has no barangay league — just play for fun`);
+    const day = this.deps.clock.now().day;
+    if (day % 7 !== 0) return err('League day is Sunday — practice the rest of the week');
+    const level = this.hobbyLevelOf(activityId);
+    if (level < 3) return err(`League needs Hobby Lv 3 — you're Lv ${level}. Practice muna.`);
+    // Day-seeded roll: the same Sunday always plays out the same way.
+    const idx = Math.max(0, this.deps.activityDefs.findIndex((a) => a.id === activityId));
+    const roll = new Rng(day * 7919 + idx).next();
+    const winChance = Math.min(0.85, 0.35 + 0.1 * level);
+    this.advanceMinutes(150);
+    if (roll < winChance) {
+      const prize = toCentavos(def.prizeCentavos);
+      this.deps.wallet.credit(prize, 'cash');
+      this.deps.ledger.record('prize', prize, this.deps.wallet.total(), `League prize — ${def.name} (Day ${day})`);
+      this.deps.needs.apply({ energy: -28, hunger: -12, mood: 25 });
+      this.hobbies.set(activityId, Math.min(15, (this.hobbies.get(activityId) ?? 0) + 2));
+      return ok(`CHAMPION! ${def.name} league prize ₱${def.prizeCentavos / 100} — ang galing mo! 🏆`);
+    }
+    this.deps.needs.apply({ energy: -28, hunger: -12, mood: 8 });
+    this.hobbies.set(activityId, Math.min(15, (this.hobbies.get(activityId) ?? 0) + 1));
+    return ok(`${def.name} league: talo ngayon — the reps still count. Balik next Sunday.`);
+  }
+
   chapelInfo(atPoiId: string): { candleDone: boolean; prayedToday: boolean; isSunday: boolean } {
     if (!this.chapelGuard(atPoiId).ok) return { candleDone: false, prayedToday: false, isSunday: false };
     const day = this.deps.clock.now().day;
@@ -901,6 +965,7 @@ export class Simulation {
         : {}),
       ...(this.relocatedRent ? { relocatedRentCentavos: this.relocatedRent } : {}),
       ...(this.equipped.size > 0 ? { equipped: this.equippedIds() } : {}),
+      ...(this.hobbies.size > 0 ? { hobbies: Object.fromEntries(this.hobbies) } : {}),
       ...(this.lastSummary ? { lastDaySummary: this.lastSummary } : {}),
       ledger: d.ledger.snapshot(30),
     };
@@ -934,6 +999,7 @@ export class Simulation {
         : null,
     });
     this.lastSummary = save.lastDaySummary ?? null;
+    this.hobbies = new Map(Object.entries(save.hobbies ?? {}));
     // Wardrobe: only trust equipped items that are known wearables and still owned.
     this.equipped = new Map();
     if (save.equipped) {

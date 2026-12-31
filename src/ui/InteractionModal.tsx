@@ -4,6 +4,7 @@ import { BankSection } from './BankSection';
 import { MallSection } from './MallSection';
 import { WardrobeSection } from './WardrobeSection';
 import { ChapelSection } from './ChapelSection';
+import { RecreationSection } from './RecreationSection';
 import { catalogForPoi } from '../core/economy/shop';
 import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
 import { formatPesoShort, toCentavos } from '../types/money';
@@ -23,6 +24,7 @@ const KIND_CHIP: Record<string, string> = {
   civic: 'bg-indigo-500/20 text-indigo-200',
   school: 'bg-orange-500/20 text-orange-200',
   mall: 'bg-fuchsia-500/20 text-fuchsia-200',
+  recreation: 'bg-lime-500/20 text-lime-200',
 };
 
 export function InteractionModal(): JSX.Element | null {
@@ -246,8 +248,11 @@ export function InteractionModal(): JSX.Element | null {
         {(poi.kind === 'home' || poi.id === 'poi_se_homes') && <WardrobeSection />}
 
         {(poi.id === 'poi_chapel' || poi.id === 'poi_se_chapel') && <ChapelSection poiId={poi.id} />}
+        {(poi.id === 'poi_basketball' || poi.id === 'poi_se_basketball' || poi.kind === 'recreation') && (
+          <RecreationSection poiId={poi.id} />
+        )}
 
-        {poi.kind === 'park' && (
+        {poi.kind === 'park' && (poi.id === 'poi_park' || poi.id.includes('plaza')) && (
           <Section title="Public park">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-white/70">Sit on a bench — free. 15 minutes, some mood and energy back. Fiesta grounds.</span>

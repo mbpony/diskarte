@@ -17,6 +17,7 @@ export const saveDataSchema = z.object({
   }),
   inventory: z.array(z.tuple([z.string(), z.number().int().positive()])),
   equipped: z.array(z.string()).optional(),
+  hobbies: z.record(z.string(), z.number().int().nonnegative()).optional(),
   documentsOwned: z.array(z.string()),
   documentsPending: z.array(z.tuple([z.string(), z.number().int().positive()])),
   career: z.object({
