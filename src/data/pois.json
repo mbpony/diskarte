@@ -324,5 +324,136 @@
     "kind": "travel",
     "vendorIds": [],
     "description": "The San Isidro Loop jeepney. Board here or at any stop."
+  },
+  {
+    "id": "poi_se_sari_sari",
+    "name": "Sta. Elena Sari-sari",
+    "x": 3760,
+    "y": 90,
+    "w": 200,
+    "h": 170,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_se_sari"
+    ],
+    "description": "Aling Nena's store at the edge of the line. Cold sodas after the ride."
+  },
+  {
+    "id": "poi_se_karinderya",
+    "name": "Karinderya ni Lola Emma",
+    "x": 4150,
+    "y": 90,
+    "w": 210,
+    "h": 170,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_se_karinderya"
+    ],
+    "description": "Sinigang that tastes like home. Porters eat here by the dozen."
+  },
+  {
+    "id": "poi_se_school",
+    "name": "Sta. Elena Elementary",
+    "x": 3760,
+    "y": 500,
+    "w": 380,
+    "h": 190,
+    "kind": "school",
+    "vendorIds": [],
+    "description": "The district school. Study sessions count the same."
+  },
+  {
+    "id": "poi_se_plaza",
+    "name": "Sta. Elena Plaza",
+    "x": 4350,
+    "y": 500,
+    "w": 280,
+    "h": 200,
+    "kind": "park",
+    "vendorIds": [],
+    "description": "A statue, pigeons, and gossip from two barangays."
+  },
+  {
+    "id": "poi_se_homes",
+    "name": "Sta. Elena Boarding House",
+    "x": 4760,
+    "y": 500,
+    "w": 220,
+    "h": 180,
+    "kind": "rentals",
+    "vendorIds": [],
+    "description": "Rooms for folks who work the port. Cheaper rent, farther from home."
+  },
+  {
+    "id": "poi_se_rice_mill",
+    "name": "Rice Mill",
+    "x": 3700,
+    "y": 880,
+    "w": 340,
+    "h": 190,
+    "kind": "services",
+    "vendorIds": [
+      "shop_se_ricemill"
+    ],
+    "description": "Fresh-milled rice and kakanin from the fields."
+  },
+  {
+    "id": "poi_se_fruit_stand",
+    "name": "Fruit Stand",
+    "x": 4180,
+    "y": 880,
+    "w": 210,
+    "h": 180,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_se_fruitstand"
+    ],
+    "description": "Lanzones and santol, straight from the orchards."
+  },
+  {
+    "id": "poi_se_fish_port",
+    "name": "Sta. Elena Fish Port",
+    "x": 4500,
+    "y": 880,
+    "w": 420,
+    "h": 200,
+    "kind": "market",
+    "vendorIds": [
+      "shop_se_fishport"
+    ],
+    "description": "The morning catch lands here. Morning-only, and worth the ride."
+  },
+  {
+    "id": "poi_se_chapel",
+    "name": "Sta. Elena Chapel",
+    "x": 3780,
+    "y": 1260,
+    "w": 260,
+    "h": 200,
+    "kind": "civic",
+    "vendorIds": [],
+    "description": "Older than the bridge. Light a candle before your first shift."
+  },
+  {
+    "id": "poi_se_basketball",
+    "name": "Sta. Elena Court",
+    "x": 4280,
+    "y": 1260,
+    "w": 300,
+    "h": 220,
+    "kind": "park",
+    "vendorIds": [],
+    "description": "Half-court with a view of the paddies. Rivals of San Isidro every fiesta."
+  },
+  {
+    "id": "poi_se_terminal",
+    "name": "Sta. Elena Terminal",
+    "x": 3900,
+    "y": 1632,
+    "w": 200,
+    "h": 60,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Where the line ends. Tricycles here stay local."
   }
 ]

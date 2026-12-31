@@ -3,10 +3,29 @@
     {
       "id": "route_san_isidro_loop",
       "name": "San Isidro Loop",
-      "stopPoiIds": ["poi_jeepney_terminal", "poi_public_market", "poi_employment_center", "poi_clinic"],
+      "stopPoiIds": [
+        "poi_jeepney_terminal",
+        "poi_public_market",
+        "poi_employment_center",
+        "poi_clinic"
+      ],
       "fareCentavos": 1200,
       "rideMinutes": 20,
       "loopMinutes": 35
+    },
+    {
+      "id": "route_sta_elena_line",
+      "name": "San Isidro – Sta. Elena Line",
+      "stopPoiIds": [
+        "poi_jeepney_terminal",
+        "poi_public_market",
+        "poi_se_terminal",
+        "poi_se_fish_port",
+        "poi_se_plaza"
+      ],
+      "fareCentavos": 1800,
+      "rideMinutes": 25,
+      "loopMinutes": 45
     }
   ],
   "tricycle": {

@@ -296,15 +296,15 @@ function FavorCard({ favor, poiId }: { favor: FavorData; poiId: string }): JSX.E
 
 function TransportSection({ poiId }: { poiId: string }): JSX.Element {
   const { data } = useGameStore.getState();
-  const route = data.transport.jeepneyRoutes[0];
-  if (!route) return <></>;
-  const isJeepneyStop = route.stopPoiIds.includes(poiId);
+  // Every line serving this stop gets its own ride board.
+  const routes = data.transport.jeepneyRoutes.filter((r) => r.stopPoiIds.includes(poiId));
   const isTricycleTerminal = poiId === 'poi_tricycle_terminal';
   const poiName = (id: string): string => data.pois.find((p) => p.id === id)?.name ?? id;
   return (
     <>
-      {isJeepneyStop && (
+      {routes.map((route) => (
         <Section
+          key={route.id}
           title={`Jeepney — ${route.name} · ${formatPesoShort(toCentavos(route.fareCentavos))} / ${route.rideMinutes} min`}
         >
           <ul className="space-y-1.5">
@@ -317,7 +317,7 @@ function TransportSection({ poiId }: { poiId: string }): JSX.Element {
           </ul>
           <p className="mt-1.5 text-[11px] text-white/40">Full loop: {route.loopMinutes} min. Fares rise with fuel price events (later milestone).</p>
         </Section>
-      )}
+      ))}
       {isTricycleTerminal && (
         <Section
           title={`Tricycle — door-to-door · ${formatPesoShort(toCentavos(data.transport.tricycle.fareCentavos))} / ${data.transport.tricycle.hopMinutes} min`}

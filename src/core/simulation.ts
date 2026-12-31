@@ -474,20 +474,23 @@ export class Simulation {
 
   // Jeepney: fixed route, fare shown before boarding, single ride 20 min.
   boardJeepney(targetStopPoiId: string, atPoiId: string): Result<string> {
-    const route = this.deps.transport.jeepneyRoutes[0];
-    if (!route) return err('No jeepney routes yet');
+    if (this.deps.transport.jeepneyRoutes.length === 0) return err('No jeepney routes yet');
     if (!this.poiIsLocal(atPoiId)) return err('Unknown stop');
-    if (!route.stopPoiIds.includes(atPoiId)) {
-      return err('Board at any route stop: terminal, market, employment center, or clinic');
-    }
-    if (!route.stopPoiIds.includes(targetStopPoiId)) {
-      return err('That stop is not on the San Isidro Loop');
+    // Find a line that serves BOTH where you stand and where you're going.
+    const route = this.deps.transport.jeepneyRoutes.find(
+      (r) => r.stopPoiIds.includes(atPoiId) && r.stopPoiIds.includes(targetStopPoiId),
+    );
+    if (!route) {
+      if (this.deps.transport.jeepneyRoutes.some((r) => r.stopPoiIds.includes(atPoiId))) {
+        return err('That stop is not on this line — check the routes on the board');
+      }
+      return err('Board at any route stop: sheds along the main road');
     }
     if (targetStopPoiId === atPoiId) return err('You are already there');
     const paid = this.deps.tx.purchase(toCentavos(route.fareCentavos), `Jeepney fare — ${route.name}`);
     if (!paid.ok) return paid;
     this.advanceMinutes(route.rideMinutes);
-    return ok(`Rode the jeepney for ₱${route.fareCentavos / 100}.`);
+    return ok(`Rode the ${route.name} for ₱${route.fareCentavos / 100}.`);
   }
 
   // Tricycle: door-to-door hop from the tricycle terminal to any POI.
@@ -497,6 +500,10 @@ export class Simulation {
     }
     const target = this.deps.pois.find((p) => p.id === targetPoiId);
     if (!target) return err('Unknown destination');
+    // Tricycles are local — cross-country rides belong to the jeepney line.
+    if (target.x > 2600) {
+      return err('Too far for a tricycle — take the San Isidro – Sta. Elena jeepney line');
+    }
     if (targetPoiId === atPoiId) return err('You are already here');
     const paid = this.deps.tx.purchase(toCentavos(this.deps.transport.tricycle.fareCentavos), 'Tricycle fare');
     if (!paid.ok) return paid;

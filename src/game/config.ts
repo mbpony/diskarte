@@ -1,7 +1,7 @@
 export const GAME_WIDTH = 1024;
 export const GAME_HEIGHT = 640;
 // GDD §5.3: 64×48 tiles at 32px = 2048×1536 world, viewed through the viewport.
-export const WORLD_WIDTH = 2560;
+export const WORLD_WIDTH = 5120;
 export const WORLD_HEIGHT = 2160;
 
 export const TILE_SIZE = 32;

@@ -71,5 +71,29 @@
     },
     "orientationDays": 3,
     "applicationFeeCentavos": 5000
+  },
+  {
+    "id": "job_fish_port_helper",
+    "title": "Fish Port Helper",
+    "employerId": "npc_mang_berto",
+    "industry": "logistics",
+    "locationId": "poi_se_fish_port",
+    "payCentavosPerDay": 52000,
+    "payFrequency": "weekly",
+    "hoursPerDay": 9,
+    "requires": {
+      "educationTier": 0,
+      "documents": [
+        "doc_barangay_clearance"
+      ]
+    },
+    "skillMatch": "technical",
+    "trainingDays": 0,
+    "orientationDays": 1,
+    "applicationFeeCentavos": 0,
+    "promotion": {
+      "title": "Lead Porter",
+      "payCentavosPerDay": 65000
+    }
   }
 ]

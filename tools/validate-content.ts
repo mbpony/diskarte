@@ -45,7 +45,7 @@ if (!transportResult.success) {
   console.error('✗ transport.json:', transportResult.error.issues);
   failed = true;
 } else {
-  console.log('✓ transport.json (1 route + tricycle)');
+  console.log(`✓ transport.json (${transportResult.data.jeepneyRoutes.length} routes + tricycle)`);
 }
 
 if (failed) process.exit(1);

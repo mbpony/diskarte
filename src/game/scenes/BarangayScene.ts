@@ -32,13 +32,23 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_water_station: 'water_station',
   poi_school: 'school',
   poi_post_office: 'commercial',
+  poi_plaza: 'plaza',
+  poi_se_sari_sari: 'sari_sari',
+  poi_se_karinderya: 'karinderya',
+  poi_se_school: 'school',
+  poi_se_plaza: 'plaza',
+  poi_se_rice_mill: 'rice_mill',
+  poi_se_fruit_stand: 'fruit_stand',
+  poi_se_fish_port: 'fish_port',
+  poi_se_chapel: 'chapel',
+  poi_se_basketball: 'basketball',
+  poi_se_homes: 'rentals',
 };
 
 const FALLBACK_FILL: Record<string, number> = {
   poi_clinic: 0xe8e4da,
   poi_internet_cafe: 0x6fa8dc,
   poi_employment_center: 0xd8b0dc,
-  poi_public_market: 0xe8b86a,
   poi_rentals: 0xc9a882,
   poi_fire_station: 0xe05c4f,
   poi_park: 0x86c26a,
@@ -66,10 +76,20 @@ const STOP_X: Record<string, number> = {
   poi_public_market: 260,
   poi_employment_center: 1405,
   poi_clinic: 620,
+  poi_se_terminal: 4000,
+  poi_se_fish_port: 4710,
+  poi_se_plaza: 4490,
 };
-const SHED_X = [260, 620, 1000, 1405];
+const SHED_X = [260, 620, 1000, 1405, 4000, 4490, 4710];
 // Dirt paths connecting rows to the road sidewalk.
-const PATHS_X = [260, 420, 620, 1000, 1140, 1405, 1960, 2300];
+const PATHS_X = [260, 420, 620, 1000, 1140, 1405, 1960, 2300, 3860, 4490, 4870];
+// The countryside separates the two barangays (x 2560–3700).
+const PADDY_X0 = 2620;
+const RIVER_X0 = 3380;
+const RIVER_X1 = 3520;
+const NIPA_HUTS: [number, number][] = [
+  [2680, 360], [2980, 760], [3140, 1300], [2820, 2080],
+];
 const PALMS: [number, number][] = [
   [350, 60], [760, 55], [1150, 60], [1560, 55], [1990, 60], [2450, 55],
   [70, 400], [420, 420], [810, 400], [1200, 420], [1610, 400], [2020, 420], [2460, 400],
@@ -77,6 +97,11 @@ const PALMS: [number, number][] = [
   [540, 1180], [940, 1160], [1740, 1180], [2200, 1160],
   [520, 2060], [900, 2080], [1360, 2060], [1800, 2080], [2320, 2060],
   [60, 1500], [2500, 1500],
+  [3720, 60], [4100, 55], [4600, 60], [5040, 55],
+  [3660, 420], [4280, 400], [4720, 420], [5050, 400],
+  [3640, 790], [4060, 800], [5050, 800],
+  [3700, 1160], [4680, 1180],
+  [3960, 2060], [4400, 2080], [4900, 2060], [2620, 1500], [5060, 1500],
 ];
 
 // Ambient light by hour: piecewise color + alpha, lerped at the seams (GDD §16.1
@@ -148,7 +173,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'jeepney', 'tricycle', 'palm']);
+    const textures = new Set<string>(['character', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -549,6 +574,30 @@ export class BarangayScene extends Phaser.Scene {
       g.fillStyle(FLOWERS[i % FLOWERS.length]!, 0.9).fillCircle(x, y, 3);
     }
 
+    // Countryside between the two barangays: rice paddies, river, bridge.
+    for (let row = 0; row < 4; row++) {
+      const py = 140 + row * 360;
+      for (let col = 0; col < 2; col++) {
+        const px = PADDY_X0 + col * 350;
+        g.fillStyle(0x9cc46e, 0.9).fillRoundedRect(px, py, 320, 300, 14);
+        g.fillStyle(0x7fae54, 0.8).fillRoundedRect(px + 14, py + 14, 292, 120, 10);
+        g.fillStyle(0xa9d6e8, 0.5).fillRoundedRect(px + 20, py + 150, 280, 130, 12);
+        g.fillStyle(0xc5e3ef, 0.5).fillRect(px + 40, py + 175, 60, 8);
+        g.fillStyle(0xc5e3ef, 0.5).fillRect(px + 140, py + 220, 80, 8);
+        g.fillStyle(0x8a7a52, 0.9).fillRect(px, py + 145, 320, 10); // levee
+      }
+    }
+    // The river, running north–south across the whole map.
+    g.fillStyle(0x4a7f9e, 1).fillRect(RIVER_X0 - 26, 0, RIVER_X1 - RIVER_X0 + 52, WORLD_HEIGHT);
+    g.fillStyle(0x6fa8c8, 1).fillRect(RIVER_X0, 0, RIVER_X1 - RIVER_X0, WORLD_HEIGHT);
+    for (let y = 40; y < WORLD_HEIGHT; y += 90) {
+      g.fillStyle(0x9fcbe0, 0.6).fillEllipse(
+        RIVER_X0 + 40 + ((y * 37) % 50), y + ((y * 17) % 30), 70, 12,
+      );
+    }
+    g.fillStyle(0x5d8f4a, 1).fillRect(RIVER_X0 - 60, 0, 40, WORLD_HEIGHT);
+    g.fillStyle(0x5d8f4a, 1).fillRect(RIVER_X1 + 20, 0, 40, WORLD_HEIGHT);
+
     // The main road runs the full width — it exits both map edges (the next
     // barangay instance connects through it in the map-instance pass).
     g.fillStyle(SIDEWALK, 1).fillRect(0, 1580, WORLD_WIDTH, 40);
@@ -561,6 +610,13 @@ export class BarangayScene extends Phaser.Scene {
     for (let x = 912; x < 1088; x += 40) {
       g.fillStyle(ROAD_LINE, 0.5).fillRect(x, ROAD_TOP + 8, 20, 164);
     }
+    // The road crosses the river on a wooden bridge.
+    g.fillStyle(0x8a5a3a, 1).fillRect(RIVER_X0 - 30, ROAD_TOP, RIVER_X1 - RIVER_X0 + 60, ROAD_BOT - ROAD_TOP);
+    for (let y = ROAD_TOP + 10; y < ROAD_BOT; y += 26) {
+      g.fillStyle(0x6e4527, 1).fillRect(RIVER_X0 - 30, y, RIVER_X1 - RIVER_X0 + 60, 6);
+    }
+    g.fillStyle(0xa8794f, 1).fillRect(RIVER_X0 - 34, ROAD_TOP - 6, 8, ROAD_BOT - ROAD_TOP + 12);
+    g.fillStyle(0xa8794f, 1).fillRect(RIVER_X1 + 26, ROAD_TOP - 6, 8, ROAD_BOT - ROAD_TOP + 12);
     // Dirt paths from each row down to the sidewalk.
     for (const x of PATHS_X) {
       g.fillStyle(PATH, 0.55).fillRect(x - 30, 1470, 60, 110);
@@ -643,6 +699,17 @@ export class BarangayScene extends Phaser.Scene {
         const palm = this.add.image(x, y + 44, 'palm').setOrigin(0.5, 1).setDepth(2);
         palm.setScale(0.42);
       }
+    }
+    // Countryside dressing: nipa huts along the paddies…
+    for (const [x, y] of NIPA_HUTS) {
+      if (this.textures.exists('nipa_hut')) {
+        this.add.image(x, y, 'nipa_hut').setOrigin(0.5, 1).setDepth(2).setScale(0.55);
+      }
+    }
+    // …and a carabao wading in the paddy, right where it should be.
+    if (this.textures.exists('carabao')) {
+      const carabao = this.add.image(2780, 640, 'carabao').setOrigin(0.5, 1).setDepth(2).setScale(0.5);
+      this.tweens.add({ targets: carabao, y: 646, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
   }
 }

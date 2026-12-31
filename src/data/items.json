@@ -256,5 +256,110 @@
     "vendors": [
       "shop_water_refill"
     ]
+  },
+  {
+    "id": "item_tuyo",
+    "name": "Dried Fish (tuyo)",
+    "category": "food",
+    "basePriceCentavos": 3000,
+    "effects": {
+      "hunger": 38,
+      "energy": 6,
+      "mood": 3
+    },
+    "durationMinutes": 20,
+    "vendors": [
+      "shop_se_fishport"
+    ]
+  },
+  {
+    "id": "item_squid",
+    "name": "Fresh Squid",
+    "category": "food",
+    "basePriceCentavos": 4500,
+    "effects": {
+      "hunger": 45,
+      "energy": 10,
+      "mood": 5
+    },
+    "durationMinutes": 20,
+    "vendors": [
+      "shop_se_fishport"
+    ]
+  },
+  {
+    "id": "item_kakanin",
+    "name": "Kakanin Plate",
+    "category": "food",
+    "basePriceCentavos": 2000,
+    "effects": {
+      "hunger": 30,
+      "energy": 8,
+      "mood": 8
+    },
+    "durationMinutes": 15,
+    "vendors": [
+      "shop_se_ricemill"
+    ]
+  },
+  {
+    "id": "item_lanzones",
+    "name": "Lanzones Bundle",
+    "category": "food",
+    "basePriceCentavos": 4000,
+    "effects": {
+      "hunger": 18,
+      "energy": 10,
+      "mood": 12
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_se_fruitstand"
+    ]
+  },
+  {
+    "id": "item_santol",
+    "name": "Santol (3 pcs)",
+    "category": "food",
+    "basePriceCentavos": 1500,
+    "effects": {
+      "hunger": 12,
+      "energy": 5,
+      "mood": 6
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_se_fruitstand"
+    ]
+  },
+  {
+    "id": "item_sinigang_se",
+    "name": "Sinigang na Isda",
+    "category": "food",
+    "basePriceCentavos": 7000,
+    "effects": {
+      "hunger": 55,
+      "energy": 18,
+      "mood": 14
+    },
+    "durationMinutes": 30,
+    "vendors": [
+      "shop_se_karinderya"
+    ]
+  },
+  {
+    "id": "item_soda_se",
+    "name": "Iced Soda Bottle",
+    "category": "drink",
+    "basePriceCentavos": 2500,
+    "effects": {
+      "hunger": 8,
+      "energy": 14,
+      "mood": 8
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_se_sari"
+    ]
   }
 ]
