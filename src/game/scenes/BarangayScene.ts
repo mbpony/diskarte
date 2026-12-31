@@ -369,10 +369,34 @@ export class BarangayScene extends Phaser.Scene {
     }
   }
 
+  private interiorLaunched = false;
+
   update(_time: number, delta: number): void {
     const state = useGameStore.getState();
     const { activePoiId, clock, scheduler, data } = state;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
+
+    // §17.2: an interior request pauses the world and launches the room instance.
+    if (state.interiorPoiId) {
+      if (!this.interiorLaunched && !this.scene.isActive('Interior')) {
+        this.interiorLaunched = true;
+        this.scene.launch('Interior');
+        this.scene.pause();
+      }
+      return;
+    }
+    this.interiorLaunched = false;
+    // Back outside: drop the player at the POI doorstep (interior exit teleport).
+    if (state.pendingTeleportPoiId) {
+      const poi = POIS.find((p) => p.id === state.pendingTeleportPoiId);
+      if (poi) {
+        this.player.setPosition(poi.x + poi.w / 2, poi.y + poi.h + 34);
+        (this.player.body as Phaser.Physics.Arcade.Body).reset(
+          this.player.x, this.player.y,
+        );
+        useGameStore.setState({ pendingTeleportPoiId: null });
+      }
+    }
 
     // §11 ride cinematics: the vehicle drives, the chibi rides inside.
     if (!this.ride && state.activeRide) this.beginRide(state.activeRide.vehicle, state.activeRide.toPoiId);

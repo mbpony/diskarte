@@ -14,7 +14,7 @@ export function TopBar(): JSX.Element {
   const overdue = sim.overdueCount();
 
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm">
       <span className="font-semibold">{clock.format()}</span>
       <span key={`c${balance.cash}`} className="animate-pulse-once">Cash {formatPesoShort(balance.cash)}</span>
       <span key={`b${balance.bank}`} className="animate-pulse-once">Bank {formatPesoShort(balance.bank)}</span>

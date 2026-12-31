@@ -15,6 +15,7 @@ import { ObjectiveBanner } from '../ui/ObjectiveBanner';
 import { SettingsModal } from '../ui/SettingsModal';
 import { HelpModal } from '../ui/HelpModal';
 import { TouchControls } from '../ui/TouchControls';
+import { InteriorOverlay } from '../ui/InteriorOverlay';
 import { PoachModal } from '../ui/PoachModal';
 import { audio } from '../core/audio/audioEngine';
 import { TitleScreen } from '../ui/TitleScreen';
@@ -77,7 +78,7 @@ function GameLayout(): JSX.Element {
 
   return (
     <div
-      className={`flex min-h-screen flex-col gap-4 bg-[#10231b] p-4 text-white ${textScale === 'large' ? 'text-lg' : ''}`}
+      className={`flex min-h-screen flex-col gap-3 bg-[#10231b] p-3 text-white sm:gap-4 sm:p-4 ${textScale === 'large' ? 'text-lg' : ''}`}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
@@ -102,6 +103,7 @@ function GameLayout(): JSX.Element {
         </aside>
       </main>
       <InteractionModal />
+      <InteriorOverlay />
       <DaySummaryModal />
       <PoachModal />
       <TouchControls />

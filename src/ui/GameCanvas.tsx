@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game/config';
 import { BarangayScene } from '../game/scenes/BarangayScene';
+import { InteriorScene } from '../game/scenes/InteriorScene';
 
 export function GameCanvas(): JSX.Element {
   const host = useRef<HTMLDivElement>(null);
@@ -18,7 +19,7 @@ export function GameCanvas(): JSX.Element {
       // §25.14: playable down to a 360px viewport — FIT scales the canvas.
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       physics: { default: 'arcade', arcade: { debug: false } },
-      scene: [BarangayScene],
+      scene: [BarangayScene, InteriorScene],
     });
     return () => {
       game.current?.destroy(true);
@@ -29,7 +30,8 @@ export function GameCanvas(): JSX.Element {
   return (
     <div
       ref={host}
-      className="mx-auto aspect-[8/5] w-full max-w-[1024px] overflow-hidden rounded-lg border border-white/10"
+      className="mx-auto aspect-[8/5] w-full max-w-[1024px] touch-none select-none overflow-hidden rounded-lg border border-white/10"
+      style={{ maxHeight: 'min(70dvh, 660px)' }}
       role="application"
       aria-label="Diskarte barangay map"
     />

@@ -118,6 +118,8 @@ export interface GameState {
   frame: number;
   activePoiId: string | null;
   pendingTeleportPoiId: string | null;
+  interiorPoiId: string | null;
+  interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
   activeRide: { vehicle: 'jeepney' | 'tricycle'; toPoiId: string } | null;
@@ -164,6 +166,8 @@ export const useGameStore = create<GameState>()(() => ({
   frame: 0,
   activePoiId: null,
   pendingTeleportPoiId: null,
+  interiorPoiId: null,
+  interiorPrompt: null,
   nearPoiId: null,
   activeRide: null,
   daySummary: null,
@@ -362,6 +366,37 @@ export const actions = {
   },
   closePoi(): void {
     useGameStore.setState({ activePoiId: null, lastOutcome: null });
+  },
+  // §17.2 interiors: entering swaps the world map for a dedicated room instance.
+  enterInterior(poiId: string): void {
+    const name = useGameStore.getState().data.pois.find((p) => p.id === poiId)?.name ?? poiId;
+    useGameStore.setState({
+      interiorPoiId: poiId,
+      activePoiId: null,
+      interiorPrompt: null,
+      toast: `Pumasok sa ${name} — lumapit sa altar/istatwa at pindutin [E] (o tap ang button).`,
+    });
+    bump();
+  },
+  exitInterior(): void {
+    const { interiorPoiId } = useGameStore.getState();
+    if (!interiorPoiId) return;
+    const name = useGameStore.getState().data.pois.find((p) => p.id === interiorPoiId)?.name ?? interiorPoiId;
+    useGameStore.setState({
+      interiorPoiId: null,
+      interiorPrompt: null,
+      activePoiId: null,
+      pendingTeleportPoiId: interiorPoiId, // BarangayScene drops you at the doorstep
+      toast: `Lumabas ka na sa ${name}.`,
+    });
+    bump();
+  },
+  // The [E] key inside an interior: walk to a prop to act, door to leave.
+  interiorActivate(): void {
+    const prompt = useGameStore.getState().interiorPrompt;
+    if (!prompt) return;
+    if (prompt.kind === 'door') actions.exitInterior();
+    else actions.openPoi(prompt.poiId);
   },
   // Runs a simulation action; Result<string> success values become toasts.
   run(fn: (sim: Simulation) => Result<unknown>, okSfx: SfxName | null = null): boolean {

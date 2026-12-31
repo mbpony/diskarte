@@ -98,6 +98,11 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   courts — hobby levels grow with every session, and Lv 3+ players can join
   Sunday barangay leagues (Day 7, 14, 21…) for real prize pots. The full
   metropolis/bangka/eroplano vision lives in docs/ROADMAP.md.
+- **Building interiors (§17.2):** chapels and the Rec Hall are real instances —
+  press Pumasok at the door to swap into a zoomed top-down room (pews, flickering
+  candles, billiard tables, a dartboard), walk to a prop and press [E] to act,
+  exit at the doorstep. Mobile-first UI: compact pill bars, thumb-sized buttons,
+  FIT-scaled canvas for PC → phone.
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
   Communication 70%, Junior Officer Intelligence 70%, Lead Porter Technical
   65%) — seminars and barangay-school study groups are the ladder, and the job

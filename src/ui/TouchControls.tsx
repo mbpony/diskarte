@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { actions, useGameStore } from '../state/store';
 import { computeJoystickVector, resetTouchVector, touchVector } from '../game/touchInput';
+import { interiorFor } from '../game/interiors';
 
 function isCoarsePointer(): boolean {
   if (typeof window === 'undefined') return false;
@@ -18,6 +19,9 @@ export function TouchControls(): JSX.Element | null {
   const nearPoiId = useGameStore((s) => s.nearPoiId);
   const nearPoiName = useGameStore((s) => s.data.pois.find((p) => p.id === s.nearPoiId)?.name ?? null);
   const activePoiId = useGameStore((s) => s.activePoiId);
+  const interiorId = useGameStore((s) => s.interiorPoiId);
+  const interiorPrompt = useGameStore((s) => s.interiorPrompt);
+  const interiorName = interiorId ? interiorFor(interiorId)?.name ?? null : null;
 
   if (!enabled) return null;
 
@@ -66,12 +70,15 @@ export function TouchControls(): JSX.Element | null {
             : 'border-white/20 bg-black/30 text-white/50'
         }`}
         onClick={() => {
-          if (activePoiId) actions.closePoi();
+          if (interiorId) actions.interiorActivate();
+          else if (activePoiId) actions.closePoi();
           else if (nearPoiId) actions.openPoi(nearPoiId);
         }}
         aria-label={activePoiId ? 'Close window' : nearPoiName ? `Enter ${nearPoiName}` : 'Nothing nearby'}
       >
-        {activePoiId ? 'CLOSE' : (nearPoiName ?? '···')}
+        {interiorId
+          ? (interiorPrompt ? (interiorPrompt.kind === 'door' ? 'EXIT' : interiorPrompt.label) : (interiorName ?? '···'))
+          : (activePoiId ? 'CLOSE' : (nearPoiName ?? '···'))}
       </button>
     </>
   );

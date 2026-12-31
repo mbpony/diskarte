@@ -3,6 +3,7 @@ import { MarketIntel } from './MarketIntel';
 import { BankSection } from './BankSection';
 import { MallSection } from './MallSection';
 import { WardrobeSection } from './WardrobeSection';
+import { interiorFor } from '../game/interiors';
 import { ChapelSection } from './ChapelSection';
 import { RecreationSection } from './RecreationSection';
 import { catalogForPoi } from '../core/economy/shop';
@@ -60,7 +61,7 @@ export function InteractionModal(): JSX.Element | null {
       aria-label={poi.name}
     >
       <div
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-white/10 bg-[#16241d] p-4 shadow-2xl"
+        className="max-h-[86dvh] w-[min(94vw,32rem)] overflow-y-auto rounded-xl border border-white/10 bg-[#16241d] p-3 shadow-2xl sm:p-4"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="mb-3 flex items-start justify-between gap-2">
@@ -72,6 +73,14 @@ export function InteractionModal(): JSX.Element | null {
               </span>
             </div>
             <p className="mt-0.5 text-xs text-white/60">{poi.description}</p>
+            {interiorFor(poi.id) && (
+              <button
+                className="mt-2 w-full rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20 active:scale-[0.98]"
+                onClick={() => actions.enterInterior(poi.id)}
+              >
+                🚪 Pumasok — paminsahang interior view
+              </button>
+            )}
           </div>
           <button
             className="rounded px-2 py-1 text-white/60 hover:bg-white/10 hover:text-white"
@@ -381,9 +390,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function ActionButton({ label, onClick }: { label: string; onClick: () => void }): JSX.Element {
+  // compact, thumb-friendly: used across every POI section.
   return (
     <button
-      className="rounded bg-amber-400 px-3 py-1 text-xs font-semibold text-black hover:bg-amber-300 active:bg-amber-500"
+      className="rounded bg-amber-400 px-3 py-1.5 text-xs font-bold text-black shadow hover:bg-amber-300 active:bg-amber-500"
       onClick={onClick}
     >
       {label}

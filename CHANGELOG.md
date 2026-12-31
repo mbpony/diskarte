@@ -75,6 +75,22 @@ All notable changes to **DISKARTE** are documented here.
   eroplano/challenge vision, unti-unti style.
 - **Animation polish:** ambient strollers now walk-bob (yoyo hop) while
   patrolling — no more sliding sprites.
+- **Building interiors (§17.2 instances):** the chapel doors (both barangays)
+  and the Rec Hall now open into dedicated room scenes — InteriorScene renders
+  a zoomed top-down room (checkered warm floor, wall band, lamp pools,
+  vignette) with procedural props: pews, altar + cross, FLICKERING candle
+  stands, two billiard tables with pockets and balls, a dartboard, rugs,
+  plants. Enter via the Pumasok button at the POI dialog; walk near a prop and
+  press [E] (or tap the mobile button) to act — the same tested sim methods
+  run inside; the door (or Lumabas button) drops you at the doorstep via
+  pendingTeleport. Config-driven (src/game/interiors.ts) so future venues
+  (mall, school, homes) plug in without new scene code.
+- **UI/device polish:** FIT-scaled canvas with max-height clamp for laptops;
+  compact App paddings and TopBar; modal sized to min(94vw, 32rem) with
+  dvh-height; thumb-sized ActionButtons with press feedback; InteriorOverlay
+  room bar (name + [E] hint + Lumabas); TouchControls interact button is
+  interior-aware (shows the nearby prop label); global tap-highlight removal,
+  slim scrollbars, amber focus rings.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +
