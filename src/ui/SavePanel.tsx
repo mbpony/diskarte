@@ -35,6 +35,12 @@ export function SavePanel(): JSX.Element {
         >
           Main menu
         </button>
+        <button
+          className="rounded bg-white/10 px-2 py-1 text-xs text-white/70 hover:bg-white/20"
+          onClick={() => actions.openSettings()}
+        >
+          ⚙ Settings
+        </button>
       </div>
       <p className="mt-2 text-[10px] text-white/30">{clock.format()}</p>
     </section>

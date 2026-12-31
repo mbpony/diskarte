@@ -12,11 +12,12 @@ import { EventEngine } from '../src/core/events/eventEngine';
 import { Scheduler, type NpcSchedule } from '../src/core/npc/scheduler';
 import { FavorsService } from '../src/core/social/favors';
 import { LifeGoalService } from '../src/core/goals/lifeGoals';
+import { OnboardingService } from '../src/core/onboarding/onboarding';
 import { Simulation } from '../src/core/simulation';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
   trainingSchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
-  lifeGoalSchema, deductionSchema,
+  lifeGoalSchema, deductionSchema, onboardingStepSchema,
 } from '../src/data/schemas';
 import itemsJson from '../src/data/items.json';
 import jobsJson from '../src/data/jobs.json';
@@ -32,6 +33,7 @@ import favorsJson from '../src/data/favors.json';
 import transportJson from '../src/data/transport.json';
 import lifeGoalsJson from '../src/data/lifeGoals.json';
 import deductionsJson from '../src/data/deductions.json';
+import onboardingJson from '../src/data/onboarding.json';
 
 export const data = {
   items: itemSchema.array().parse(itemsJson),
@@ -48,6 +50,7 @@ export const data = {
   transport: transportSchema.parse(transportJson),
   lifeGoals: lifeGoalSchema.array().parse(lifeGoalsJson),
   deductions: deductionSchema.array().parse(deductionsJson),
+  onboardingSteps: onboardingStepSchema.array().parse(onboardingJson),
 };
 
 export interface GameServices {
@@ -65,6 +68,7 @@ export interface GameServices {
   events: EventEngine;
   favors: FavorsService;
   goals: LifeGoalService;
+  onboarding: OnboardingService;
   scheduler: Scheduler;
 }
 
@@ -87,16 +91,17 @@ export function makeGame(eventSeed = 1): GameServices {
   const scheduler = new Scheduler(schedules);
   const favors = new FavorsService();
   const goals = new LifeGoalService();
+  const onboarding = new OnboardingService(data.onboardingSteps);
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors,
     favorDefs: data.favors, transport: data.transport,
-    deductionDefs: data.deductions, goals,
+    deductionDefs: data.deductions, goals, onboarding,
     items: data.items, documentDefs: data.documents, jobs: data.jobs,
     expenseDefs: data.expenses, pois: data.pois, training: data.training,
   });
   return {
     sim, clock, wallet, ledger, tx, needs, inventory, documents, career,
-    expenses, priceEngine, events, favors, goals, scheduler,
+    expenses, priceEngine, events, favors, goals, onboarding, scheduler,
   };
 }

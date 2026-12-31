@@ -140,6 +140,10 @@
     },
     "celebrated": false
   },
+  "onboarding": {
+    "index": 5,
+    "dismissed": 0
+  },
   "lastPayStub": {
     "gross": 770000,
     "deductions": [
@@ -169,7 +173,7 @@
   "ledger": [
     {
       "id": "led_1",
-      "ts": 1798676361222,
+      "ts": 1798676714174,
       "kind": "purchase",
       "amount": 1500,
       "balanceAfter": 448500,
@@ -177,7 +181,7 @@
     },
     {
       "id": "led_2",
-      "ts": 1798676361222,
+      "ts": 1798676714174,
       "kind": "purchase",
       "amount": 15000,
       "balanceAfter": 433500,
@@ -185,7 +189,7 @@
     },
     {
       "id": "led_3",
-      "ts": 1798676361222,
+      "ts": 1798676714174,
       "kind": "purchase",
       "amount": 5000,
       "balanceAfter": 428500,
@@ -193,7 +197,7 @@
     },
     {
       "id": "led_4",
-      "ts": 1798676361224,
+      "ts": 1798676714176,
       "kind": "event",
       "amount": 2000,
       "balanceAfter": 430500,
@@ -201,7 +205,7 @@
     },
     {
       "id": "led_5",
-      "ts": 1798676361224,
+      "ts": 1798676714176,
       "kind": "purchase",
       "amount": 18000,
       "balanceAfter": 412500,
@@ -209,7 +213,7 @@
     },
     {
       "id": "led_6",
-      "ts": 1798676361224,
+      "ts": 1798676714176,
       "kind": "purchase",
       "amount": 6500,
       "balanceAfter": 406000,
@@ -217,7 +221,7 @@
     },
     {
       "id": "led_7",
-      "ts": 1798676361224,
+      "ts": 1798676714176,
       "kind": "event",
       "amount": -5000,
       "balanceAfter": 401000,
@@ -225,7 +229,7 @@
     },
     {
       "id": "led_8",
-      "ts": 1798676361224,
+      "ts": 1798676714176,
       "kind": "event",
       "amount": -5000,
       "balanceAfter": 396000,
@@ -233,7 +237,7 @@
     },
     {
       "id": "led_9",
-      "ts": 1798676361224,
+      "ts": 1798676714176,
       "kind": "purchase",
       "amount": 18000,
       "balanceAfter": 378000,
@@ -241,7 +245,7 @@
     },
     {
       "id": "led_10",
-      "ts": 1798676361224,
+      "ts": 1798676714176,
       "kind": "purchase",
       "amount": 6500,
       "balanceAfter": 371500,
@@ -249,7 +253,7 @@
     },
     {
       "id": "led_11",
-      "ts": 1798676361239,
+      "ts": 1798676714193,
       "kind": "salary",
       "amount": 770000,
       "balanceAfter": 1141500,
@@ -257,7 +261,7 @@
     },
     {
       "id": "led_12",
-      "ts": 1798676361239,
+      "ts": 1798676714193,
       "kind": "contribution",
       "amount": 27951,
       "balanceAfter": 1113549,
@@ -265,7 +269,7 @@
     },
     {
       "id": "led_13",
-      "ts": 1798676361239,
+      "ts": 1798676714193,
       "kind": "contribution",
       "amount": 21175,
       "balanceAfter": 1092374,
@@ -273,7 +277,7 @@
     },
     {
       "id": "led_14",
-      "ts": 1798676361239,
+      "ts": 1798676714193,
       "kind": "event",
       "amount": -5000,
       "balanceAfter": 1087374,

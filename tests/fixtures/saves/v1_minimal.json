@@ -114,5 +114,9 @@
     },
     "celebrated": false
   },
+  "onboarding": {
+    "index": 0,
+    "dismissed": 0
+  },
   "ledger": []
 }

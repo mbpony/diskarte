@@ -105,6 +105,9 @@ export const lifeGoalSchema = z.object({
     }),
   ).min(3).max(3),
 });
+export const onboardingStepSchema = z.object({
+  id: z.string(), title: z.string(), hint: z.string(),
+});
 export const deductionSchema = z.object({
   id: z.string(), label: z.string(),
   kind: z.enum(['contribution', 'tax']),

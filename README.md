@@ -38,10 +38,16 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   not a replacement for walking
 - **Skippable lore intro (GDD §4.2)** and §17.5 descriptive money errors
   ("Not enough money — need ₱85, have ₱10")
+- **Onboarding objectives (GDD §6.3):** the scripted first-hour checklist — eat →
+  phone → job board → documents → hired — one at a time, every one skippable,
+  collapsing as you outpace it; no fail state
+- **Settings & Help (GDD §17.6):** text size (1.25×) and day-summary toggle
+  (persisted separately from the save); controls + "how do I earn money?" guide;
+  Esc closes the top window (§17.4)
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates (GDD §25–§27): 154 automated tests including **property tests** (300
+Quality gates (GDD §25–§27): 162 automated tests including **property tests** (300
 seeded random sequences, money-conservation invariants), **save-migration fixtures**
 (`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
 (create → breakfast → documents → apply → hired → shift → payday → save/reload).

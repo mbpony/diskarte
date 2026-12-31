@@ -71,6 +71,9 @@ export const saveDataSchema = z.object({
       celebrated: z.boolean(),
     })
     .optional(),
+  onboarding: z
+    .object({ index: z.number().int().nonnegative(), dismissed: z.number().int().nonnegative() })
+    .optional(),
   lastDaySummary: z
     .object({
       day: z.number().int().positive(),

@@ -16,11 +16,12 @@ import { EventEngine } from '../src/core/events/eventEngine';
 import { Scheduler, type NpcSchedule } from '../src/core/npc/scheduler';
 import { FavorsService } from '../src/core/social/favors';
 import { LifeGoalService } from '../src/core/goals/lifeGoals';
+import { OnboardingService } from '../src/core/onboarding/onboarding';
 import { Simulation } from '../src/core/simulation';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema,
   trainingSchema, eventSchema, backgroundSchema, difficultySchema, favorSchema, transportSchema,
-  deductionSchema,
+  deductionSchema, onboardingStepSchema,
 } from '../src/data/schemas';
 import itemsJson from '../src/data/items.json';
 import jobsJson from '../src/data/jobs.json';
@@ -35,6 +36,7 @@ import difficultiesJson from '../src/data/difficulties.json';
 import favorsJson from '../src/data/favors.json';
 import transportJson from '../src/data/transport.json';
 import deductionsJson from '../src/data/deductions.json';
+import onboardingJson from '../src/data/onboarding.json';
 
 const items = itemSchema.array().parse(itemsJson);
 const jobs = jobSchema.array().parse(jobsJson);
@@ -68,10 +70,11 @@ function build() {
   const scheduler = new Scheduler(schedules);
   const favors = new FavorsService();
   const goals = new LifeGoalService();
+  const onboarding = new OnboardingService(onboardingStepSchema.array().parse(onboardingJson));
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
-    deductionDefs, goals,
+    deductionDefs, goals, onboarding,
     items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   return { sim, career };

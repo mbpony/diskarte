@@ -13,6 +13,7 @@ import { Scheduler, type NpcSchedule } from '../core/npc/scheduler';
 import { EventEngine } from '../core/events/eventEngine';
 import { FavorsService } from '../core/social/favors';
 import { LifeGoalService } from '../core/goals/lifeGoals';
+import { OnboardingService } from '../core/onboarding/onboarding';
 import { Simulation, type JobOutcome, type DaySummary } from '../core/simulation';
 
 export type MessageKind = 'pay' | 'job' | 'doc' | 'bill' | 'event' | 'promo' | 'info';
@@ -44,15 +45,16 @@ import favorsJson from '../data/favors.json';
 import transportJson from '../data/transport.json';
 import lifeGoalsJson from '../data/lifeGoals.json';
 import deductionsJson from '../data/deductions.json';
+import onboardingJson from '../data/onboarding.json';
 import {
   itemSchema, jobSchema, documentSchema, npcSchema, poiSchema, expenseSchema, trainingSchema, eventSchema,
   backgroundSchema, difficultySchema, favorSchema, transportSchema,
-  lifeGoalSchema, deductionSchema,
+  lifeGoalSchema, deductionSchema, onboardingStepSchema,
 } from '../data/schemas';
 import type {
   ItemData, JobData, DocumentData, NpcData, PoiData, ExpenseData, TrainingData, EventData,
   BackgroundData, DifficultyData, FavorData, TransportData,
-  LifeGoalData, DeductionData,
+  LifeGoalData, DeductionData, OnboardingStepData,
 } from '../data/types';
 
 const items: ItemData[] = itemSchema.array().parse(itemsJson);
@@ -69,6 +71,7 @@ const favorDefs: FavorData[] = favorSchema.array().parse(favorsJson);
 const transport: TransportData = transportSchema.parse(transportJson);
 const lifeGoals: LifeGoalData[] = lifeGoalSchema.array().parse(lifeGoalsJson);
 const deductionDefs: DeductionData[] = deductionSchema.array().parse(deductionsJson);
+const onboardingSteps: OnboardingStepData[] = onboardingStepSchema.array().parse(onboardingJson);
 
 const schedules: NpcSchedule[] = npcs.map((n) => ({
   npcId: n.id, role: n.role, startHour: n.startHour, endHour: n.endHour, poiId: n.poiId,
@@ -89,14 +92,15 @@ function createGame(save?: SaveDataV1) {
   const events = new EventEngine(20260, eventDefs);
   const favors = new FavorsService();
   const goals = new LifeGoalService();
+  const onboarding = new OnboardingService(onboardingSteps);
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
-    deductionDefs, goals,
+    deductionDefs, goals, onboarding,
     items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   if (save) sim.applySave(save);
-  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events, favors, goals };
+  return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events, favors, goals, onboarding };
 }
 
 export type Phase = 'title' | 'creation' | 'playing';
@@ -109,8 +113,11 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   daySummary: DaySummary | null;
   phoneOpen: boolean;
+  settingsOpen: boolean;
+  helpOpen: boolean;
   phoneMessages: PhoneMessage[];
   lorePending: boolean;
+  settings: Settings;
   toast: string | null;
   lastOutcome: (JobOutcome & { jobId: string }) | null;
   sim: Simulation;
@@ -127,11 +134,12 @@ export interface GameState {
   events: EventEngine;
   favors: FavorsService;
   goals: LifeGoalService;
+  onboarding: OnboardingService;
   data: {
     items: ItemData[]; jobs: JobData[]; documents: DocumentData[]; npcs: NpcData[];
     pois: PoiData[]; expenses: ExpenseData[]; training: TrainingData[];
     backgrounds: BackgroundData[]; difficulties: DifficultyData[]; favors: FavorData[];
-    transport: TransportData; lifeGoals: LifeGoalData[];
+    transport: TransportData; lifeGoals: LifeGoalData[]; onboardingSteps: OnboardingStepData[];
   };
 }
 
@@ -147,19 +155,42 @@ export const useGameStore = create<GameState>()(() => ({
   pendingTeleportPoiId: null,
   daySummary: null,
   phoneOpen: false,
+  settingsOpen: false,
+  helpOpen: false,
   phoneMessages: [],
   lorePending: false,
+  settings: loadSettings(),
   toast: bootSave ? `Welcome back — Day ${bootSave.savedAtDay}.` : null,
   lastOutcome: null,
   ...game,
   data: {
     items, jobs, documents: documentDefs, npcs, pois, expenses: expenseDefs,
     training: trainingDefs, backgrounds, difficulties, favors: favorDefs, transport,
-    lifeGoals,
+    lifeGoals, onboardingSteps,
   },
 }));
 
 export const FRAME_MS = 250;
+
+// §17.6 Settings: small preferences live outside the save file.
+export interface Settings { textScale: 'normal' | 'large'; showDaySummary: boolean; }
+const SETTINGS_KEY = 'diskarte.settings.v1';
+function loadSettings(): Settings {
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Settings>;
+      return {
+        textScale: parsed.textScale === 'large' ? 'large' : 'normal',
+        showDaySummary: parsed.showDaySummary !== false,
+      };
+    }
+  } catch { /* sandboxed or corrupt — defaults */ }
+  return { textScale: 'normal', showDaySummary: true };
+}
+function persistSettings(s: Settings): void {
+  try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+}
 
 // §25.4: the clock pauses when the page is hidden and resumes at the prior speed.
 let preHideSpeed: 0 | 1 | 2 | 4 | null = null;
@@ -194,14 +225,35 @@ export const actions = {
   },
   togglePhone(): void {
     useGameStore.setState((s) => ({ phoneOpen: !s.phoneOpen, activePoiId: null }));
+    useGameStore.getState().onboarding.complete('obj_phone');
     bump();
   },
   closePhone(): void {
     useGameStore.setState({ phoneOpen: false });
     bump();
   },
+  openSettings(): void {
+    useGameStore.setState({ settingsOpen: true, activePoiId: null, phoneOpen: false });
+    bump();
+  },
+  closeSettings(): void {
+    useGameStore.setState({ settingsOpen: false });
+    bump();
+  },
+  openHelp(): void {
+    useGameStore.setState({ helpOpen: true, activePoiId: null, phoneOpen: false });
+    bump();
+  },
+  closeHelp(): void {
+    useGameStore.setState({ helpOpen: false });
+    bump();
+  },
   openPoi(id: string): void {
     useGameStore.setState({ activePoiId: id, lastOutcome: null });
+    if (id === 'poi_employment_center') {
+      useGameStore.getState().onboarding.complete('obj_job_board');
+    }
+    bump();
   },
   // Tricycle: pay at the terminal, then the scene teleports the player door-to-door.
   tricycleHop(targetPoiId: string): void {
@@ -254,7 +306,8 @@ export const actions = {
     const { sim } = useGameStore.getState();
     const result = sim.sleep();
     if (result.ok) {
-      useGameStore.setState({ toast: result.value, daySummary: sim.getLastDaySummary(), activePoiId: null });
+      const showModal = useGameStore.getState().settings.showDaySummary;
+      useGameStore.setState({ toast: result.value, daySummary: showModal ? sim.getLastDaySummary() : null, activePoiId: null });
     } else {
       useGameStore.setState({ toast: result.error });
     }
@@ -330,6 +383,12 @@ export const actions = {
     useGameStore.setState({ lorePending: false });
     bump();
   },
+  updateSettings(patch: Partial<Settings>): void {
+    const settings = { ...useGameStore.getState().settings, ...patch };
+    persistSettings(settings);
+    useGameStore.setState({ settings });
+    bump();
+  },
   openCreation(): void {
     useGameStore.setState({ phase: 'creation', activePoiId: null, lastOutcome: null, toast: null });
     bump();
@@ -350,6 +409,20 @@ export const actions = {
   },
   clearToast(): void {
     useGameStore.setState({ toast: null });
+  },
+  skipObjective(): void {
+    useGameStore.getState().onboarding.skip();
+    bump();
+  },
+  // §17.4: Esc closes whatever is on top.
+  escapeTopModal(): void {
+    const s = useGameStore.getState();
+    if (s.daySummary) useGameStore.setState({ daySummary: null });
+    else if (s.settingsOpen) useGameStore.setState({ settingsOpen: false });
+    else if (s.helpOpen) useGameStore.setState({ helpOpen: false });
+    else if (s.phoneOpen) useGameStore.setState({ phoneOpen: false });
+    else if (s.activePoiId) useGameStore.setState({ activePoiId: null });
+    bump();
   },
   pauseForHidden(): void {
     const { clock } = useGameStore.getState();

@@ -1,0 +1,7 @@
+[
+  { "id": "obj_breakfast", "title": "You need to eat.", "hint": "Buy breakfast at the Bakery or Karinderya, then eat it from your inventory." },
+  { "id": "obj_phone", "title": "Check your phone.", "hint": "Press P (or tap 📱) — vacancies, bank, messages, and the calendar live there." },
+  { "id": "obj_job_board", "title": "Find a job.", "hint": "Walk to the Employment Center and browse the board." },
+  { "id": "obj_documents", "title": "Get your papers.", "hint": "Pick a vacancy, then secure its required documents — they cost money and time, so plan." },
+  { "id": "obj_hired", "title": "Get hired.", "hint": "Apply at the Employment Center. Every rejection tells you exactly what to fix." }
+]

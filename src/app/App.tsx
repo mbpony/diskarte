@@ -11,6 +11,9 @@ import { Toast } from '../ui/Toast';
 import { DaySummaryModal } from '../ui/DaySummaryModal';
 import { PhoneModal } from '../ui/PhoneModal';
 import { IntroModal } from '../ui/IntroModal';
+import { ObjectiveBanner } from '../ui/ObjectiveBanner';
+import { SettingsModal } from '../ui/SettingsModal';
+import { HelpModal } from '../ui/HelpModal';
 import { TitleScreen } from '../ui/TitleScreen';
 import { CreationScreen } from '../ui/CreationScreen';
 import { FRAME_MS, actions, useGameStore } from '../state/store';
@@ -41,11 +44,22 @@ export function App(): JSX.Element {
 
 function GameLayout(): JSX.Element {
   // Subscribing to frame forces a re-render after every simulation tick.
-  const frame = useGameStore((s) => s.frame);
-  void frame;
+  useGameStore((s) => s.frame);
+  const textScale = useGameStore((s) => s.settings.textScale);
+
+  // §17.4: Esc closes the top window.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') actions.escapeTopModal();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <div className="flex min-h-screen flex-col gap-4 bg-[#10231b] p-4 text-white">
+    <div
+      className={`flex min-h-screen flex-col gap-4 bg-[#10231b] p-4 text-white ${textScale === 'large' ? 'text-lg' : ''}`}
+    >
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">DISKARTE</h1>
@@ -55,6 +69,7 @@ function GameLayout(): JSX.Element {
         </div>
         <TopBar />
       </header>
+      <ObjectiveBanner />
       <main className="flex flex-1 flex-col gap-4 lg:flex-row">
         <div className="min-w-0 flex-1">
           <GameCanvas />
@@ -70,6 +85,8 @@ function GameLayout(): JSX.Element {
       <InteractionModal />
       <DaySummaryModal />
       <PhoneModal />
+      <SettingsModal />
+      <HelpModal />
       <IntroModal />
       <Toast />
     </div>

@@ -17,6 +17,7 @@ import type { EventEngine } from './events/eventEngine';
 import type { Scheduler } from './npc/scheduler';
 import type { FavorsService } from './social/favors';
 import type { LifeGoalService } from './goals/lifeGoals';
+import type { OnboardingService } from './onboarding/onboarding';
 import type {
   ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData,
   BackgroundData, DifficultyData, FavorData, TransportData, DeductionData,
@@ -44,6 +45,7 @@ export interface SimulationDeps {
   transport: TransportData;
   deductionDefs: DeductionData[];
   goals: LifeGoalService;
+  onboarding: OnboardingService;
   items: ItemData[];
   documentDefs: DocumentData[];
   jobs: JobData[];
@@ -227,6 +229,7 @@ export class Simulation {
     if (!removed.ok) return err(`You don't have ${item.name}`);
     const e = item.effects;
     this.deps.needs.apply({ hunger: e.hunger, energy: e.energy, mood: e.mood });
+    this.deps.onboarding.complete('obj_breakfast');
     this.advanceMinutes(item.durationMinutes);
     return ok(`Used ${item.name}.`);
   }
@@ -244,6 +247,7 @@ export class Simulation {
     const paid = this.deps.tx.purchase(toCentavos(doc.costCentavos), `Secured ${doc.name}`);
     if (!paid.ok) return paid;
     this.deps.documents.acquire(docId, this.deps.clock.now().day, doc.waitDays);
+    this.deps.onboarding.complete('obj_documents');
     this.advanceMinutes(doc.durationMinutes);
     return ok(doc.waitDays > 0
       ? `${doc.name} processing — pick it up on Day ${this.deps.clock.now().day + doc.waitDays}.`
@@ -286,6 +290,7 @@ export class Simulation {
     if (outcome.accepted) {
       this.deps.career.assignJob(jobId, this.deps.clock.now().day);
       this.promotionNotifiedFor = null;
+      this.deps.onboarding.complete('obj_hired');
     }
     return ok(outcome);
   }
@@ -551,6 +556,7 @@ export class Simulation {
       events: d.events.snapshot(),
       favors: d.favors.snapshot(),
       goal: d.goals.snapshot(),
+      onboarding: d.onboarding.snapshot(),
       ...(this.lastPayStub ? { lastPayStub: this.lastPayStub } : {}),
       ...(this.lastSummary ? { lastDaySummary: this.lastSummary } : {}),
       ledger: d.ledger.snapshot(30),
@@ -582,6 +588,7 @@ export class Simulation {
     if (save.events) d.events.restore({ active: save.events.active, lastRolledDay: save.events.lastRolledDay });
     if (save.favors) d.favors.restore(save.favors);
     if (save.goal) d.goals.restore(save.goal);
+    if (save.onboarding) d.onboarding.restore(save.onboarding);
     if (save.lastPayStub) {
       this.lastPayStub = {
         gross: toCentavos(save.lastPayStub.gross),
