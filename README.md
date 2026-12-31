@@ -22,10 +22,20 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   handling, price drift and event-driven price shocks
 - **Social slice (GDD §15.1):** favors for all 5 NPCs, recurring fiesta, NPC dialogue
 - **Progression (GDD §12.5):** training, education tiers, experience/reputation growth
+- **Life Goals (GDD §4.4):** pick one of 5 goals at creation — milestones tracked live
+  in the sidebar, "Life Chapter Complete" badge, no rewards beyond it
+- **Orientation & pay stubs (GDD §12.4, §12.7, §25.10–11):** attend 1–3 orientation days
+  before your first shift; paydays produce a pay stub (gross → security/health/tax → net)
+  with every deduction as its own ledger line; daily wages are exempt
+- **Work performance (GDD §12.7):** every shift is scored from your condition
+  (energy/hunger/mood/discipline) and shown as feedback; promotions require a healthy
+  rolling average; discipline rises with shifts and decays on skipped days
+- **Day summary (GDD §17.6):** sleeping opens a wrap-up card — earned, spent, net,
+  rent-due warning — then the new day begins
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates (GDD §25–§27): 139 automated tests including **property tests** (300
+Quality gates (GDD §25–§27): 147 automated tests including **property tests** (300
 seeded random sequences, money-conservation invariants), **save-migration fixtures**
 (`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
 (create → breakfast → documents → apply → hired → shift → payday → save/reload).
