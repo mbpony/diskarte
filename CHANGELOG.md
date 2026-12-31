@@ -5,6 +5,10 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **GitHub Pages hosting guide** (docs/DEPLOY.md): the repo ships
+  Pages-ready — relative Vite `base`, relative Phaser asset base, CI +
+  auto-deploy workflows; the guide covers the mobile-friendly push + the
+  one-time "Source: GitHub Actions" toggle.
 - **Hamon mode (challenge/scenario):** six self-contained scenario runs —
   Bara-Bara Survival (₱300 → ₱5,000 in 14 days), Ipon Challenge (₱2,000 →
   ₱20,000 in 30), Kolehiyo Speedrun (Vocational tier in 18), Corporate Dream

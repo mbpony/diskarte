@@ -2,6 +2,8 @@
 
 A single-player Filipino life & economic simulation set in a fictional, parallel-universe Philippines. You start with **₱5,000**, no family help, and one barangay to build a life in.
 
+> 🎮 **Play it:** free hosting via GitHub Pages — see [`docs/DEPLOY.md`](docs/DEPLOY.md) for the 5-minute setup (works great from a phone).
+
 > Start with what you have. Build what comes next.
 
 ## Status
