@@ -51,7 +51,6 @@ export function SwimGame(): JSX.Element {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const done = strokes >= SWIM_STROKES;

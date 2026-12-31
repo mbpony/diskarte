@@ -94,10 +94,13 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   a nightly diskarte check — and NPC texts: storm warnings from Mang Domeng &
   Aling Rosa, bank installment reminders, and a nightly kapitbahay text
 - **Recreation & hobbies:** basketball, volleyball, swimming, tennis, baseball,
-  billiards and darts across the Sports Complex, Rec Hall and both barangay
-  courts — hobby levels grow with every session, and Lv 3+ players can join
-  Sunday barangay leagues (Day 7, 14, 21…) for real prize pots. The full
-  metropolis/bangka/eroplano vision lives in docs/ROADMAP.md.
+  billiards, darts, bowling (learn the pocket line for strikes), badminton
+  (smash high, lift low — real rally rules vs Berto) and boxing pad work
+  (±74ms perfect timing) across the Sports Complex, Rec Hall, barangay courts,
+  the bowling center and the boxing gym — hobby levels grow with every session,
+  and Lv 3+ players can join Sunday barangay leagues (Day 7, 14, 21…) for real
+  prize pots. The full metropolis/bangka/eroplano vision lives in
+  docs/ROADMAP.md.
 - **Building interiors (§17.2):** chapels and the Rec Hall are real instances —
   press Pumasok at the door to swap into a zoomed top-down room (pews, flickering
   candles, billiard tables, a dartboard), walk to a prop and press [E] to act,

@@ -42,7 +42,6 @@ describe('8-ball engine — the physics is real', () => {
 
   it('a ball resting in a pocket is potted — and pockets sit on the rails', () => {
     const balls = createTable();
-    balls.push!; // no-op to keep shape
     const corner = TABLE.pockets[0]!;
     balls[1]!.x = corner.x + 4;
     balls[1]!.y = corner.y + 4;

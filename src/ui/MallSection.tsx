@@ -6,16 +6,16 @@ import { formatPesoShort, toCentavos } from '../types/money';
 export function MallSection(): JSX.Element {
   useGameStore((s) => s.frame); // live prices
   const { data, priceEngine, wallet } = useGameStore.getState();
-  const poi = data.pois.find((p) => p.id === 'poi_mall');
-  if (!poi) return <></>;
-
   const departments: { id: string; label: string; icon: string }[] = [
     { id: 'shop_mall_electronics', label: 'Electronics', icon: '📱' },
     { id: 'shop_mall_fashion', label: 'Fashion', icon: '👟' },
     { id: 'shop_mall_jewelry', label: 'Jewelry', icon: '💎' },
     { id: 'shop_mall_grocery', label: 'Groceries', icon: '🛒' },
   ];
+  // hooks stay above any early return (rules-of-hooks)
   const [active, setActive] = useState(departments[0]!.id);
+  const poi = data.pois.find((p) => p.id === 'poi_mall');
+  if (!poi) return <></>;
   const items = data.items.filter((i) => i.vendors.includes(active));
   const cash = wallet.balance();
   const cashTotal = cash.cash + cash.bank;

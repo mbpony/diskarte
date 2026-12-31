@@ -515,5 +515,38 @@
     "kind": "travel",
     "vendorIds": [],
     "description": "Bangka station sa east bank — sakay papuntang San Isidro side."
+  },
+  {
+    "id": "poi_bowling",
+    "name": "Ilog Lanes Bowling Center",
+    "x": 2300,
+    "y": 1900,
+    "w": 320,
+    "h": 190,
+    "kind": "recreation",
+    "vendorIds": [],
+    "description": "Glossy wooden lanes at the riverside road. ₱80 a game — strike ka man o gutter, may kanta pa rin."
+  },
+  {
+    "id": "poi_badminton",
+    "name": "Sta. Elena Covered Court",
+    "x": 4660,
+    "y": 1260,
+    "w": 260,
+    "h": 200,
+    "kind": "recreation",
+    "vendorIds": [],
+    "description": "Tin-roof court with bright bulbs. ₱25 court share — smash or lift, desisyon mo."
+  },
+  {
+    "id": "poi_boxing",
+    "name": "Kamaong Selda Boxing Gym",
+    "x": 2520,
+    "y": 1260,
+    "w": 250,
+    "h": 200,
+    "kind": "recreation",
+    "vendorIds": [],
+    "description": "Sulat ni Manny sa dingding. ₱50 pad session — timing ang lahat-lahat."
   }
 ]

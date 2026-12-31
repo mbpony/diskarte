@@ -5,7 +5,21 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
-- **Second barangay — Sta. Elena:** countryside crossing (rice paddies, river,
+- **Bowling center (🎳):** a real 2D pin deck — 10 pins in a triangle, a
+  hooking pocket line you can learn (aim off-center with spin → STRIKE),
+  pin-on-pin hops, gutters, 3 frames × 2 rolls with strike/spare bonuses
+  (+10/+5). ₱80 lane fee; 42+ pins in a game wins the ₱50 lane pot.
+- **Badminton court (🏸):** shuttlecock physics with exponential drag, a
+  chest-height rule — meet the shuttle high for a SMASH (fast, can clip the
+  net) or let it drop for a safe lofty LIFT; real rally rules (in-bounds drop
+  = that side loses, sail past the baseline = last hitter loses). Berto
+  covers, whiffs on smashes by skill tier, and smashes back. First to 5 wins
+  ₱45 (₱25 court fee).
+- **Boxing gym (🥊):** pad work — L/R combos scroll to the hit line, tap the
+  matching side: ±74ms = PERFECT, ±158ms = good, sleep on it = miss. 16 pads,
+  12+ perfect takes the ₱35 pot (₱50 session).
+- **Three new POIs + sprites:** bowling center, covered badminton court, and
+  the boxing gym on the map (47 POIs, 12 recreation activities).- **Second barangay — Sta. Elena:** countryside crossing (rice paddies, river,
   wooden bridge), 11 new POIs, 7 new sprites (market stalls, plaza, fish port,
   rice mill, fruit stand, nipa hut, carabao), and route 2 "San Isidro – Sta.
   Elena Line" (₱18, 25 min). Tricycles refuse cross-district hops.
@@ -64,8 +78,8 @@ All notable changes to **DISKARTE** are documented here.
   storm warnings from Domeng & Rosa, Rural Bank installment reminders (due
   ≤3 days), and a nightly kapitbahay text with a deterministic sender
   rotation — capped at 30, rendered above system notices in Mensahe.
-- **Recreation & hobbies v1:** 7 sports (basketball, volleyball, swimming,
-  tennis, baseball, billiards, darts) at the new San Isidro Sports Complex +
+- **Recreation & hobbies v1:** 10 sports (basketball, volleyball, swimming,
+  tennis, baseball, billiards, darts, bowling, badminton, boxing) at the new San Isidro Sports Complex +
   Barangay Rec Hall + both barangay courts (kind 'recreation', 2 new sprites,
   42 POIs). Sessions cost time/energy/hunger (+ venue fees) and grow hobby
   XP (Lv 1–5, mood bonus per level). Sunday barangay leagues: Lv 3+ players

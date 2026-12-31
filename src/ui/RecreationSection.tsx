@@ -89,6 +89,33 @@ export function RecreationSection(props: { poiId: string }): JSX.Element {
                     🎾 Tira
                   </button>
                 )}
+                {a.id === 'act_bowling' && (
+                  <button
+                    className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"
+                    onClick={() => actions.startBowling(props.poiId)}
+                    title="3 frames, real pins — 24+ pins pays ₱50"
+                  >
+                    🎳 Tira
+                  </button>
+                )}
+                {a.id === 'act_badminton' && (
+                  <button
+                    className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"
+                    onClick={() => actions.startBadminton(props.poiId)}
+                    title="Smash or lift vs Berto — first to 5 pays ₱45"
+                  >
+                    🏸 Tira
+                  </button>
+                )}
+                {a.id === 'act_boxing' && (
+                  <button
+                    className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"
+                    onClick={() => actions.startBoxing(props.poiId)}
+                    title="Pad work — 12+ perfect punches pays ₱35"
+                  >
+                    🥊 Tira
+                  </button>
+                )}
                 {a.id === 'act_swimming' && (
                   <button
                     className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"

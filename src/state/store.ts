@@ -120,7 +120,7 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
-  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | null;
+  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | 'bowling' | 'badminton' | 'boxing' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
   activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka'; toPoiId: string } | null;
@@ -436,6 +436,64 @@ export const actions = {
   },
   closeMinigame(): void {
     useGameStore.setState({ minigame: null });
+    bump();
+  },
+  startBowling(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_bowling', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'bowling', toast: r.value });
+    bump();
+  },
+  finishBowling(total: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (total >= 24) {
+      result = sim.sideBetWin(5000, `Bowling ${total} pins in 3 frames — panalo sa lane`);
+    } else if (total >= 15) {
+      result = sim.moodBonus(6, `${total} pins — ganda ng form mo. Mood +6.`);
+    } else {
+      result = sim.moodBonus(3, `${total} pins — ang importante, nag-enjoy. Mood +3.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
+    bump();
+  },
+  startBadminton(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_badminton', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'badminton', toast: r.value });
+    bump();
+  },
+  finishBadminton(you: number, them: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (you >= 5) {
+      result = sim.sideBetWin(4500, `Badminton match ${you}–${them} vs Berto`);
+    } else {
+      result = sim.moodBonus(4, `Natalo sa badminton (${you}–${them}) — ang smash, susi. Mood +4.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
+    bump();
+  },
+  startBoxing(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_boxing', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'boxing', toast: r.value });
+    bump();
+  },
+  finishBoxing(perfect: number, good: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (perfect >= 12) {
+      result = sim.sideBetWin(3500, `Pad work — ${perfect} perfect punches, nagulat ang sparmate`);
+    } else if (perfect + good >= 10) {
+      result = sim.moodBonus(6, `${perfect} perfect + ${good} ok — may chinaman ka na. Mood +6.`);
+    } else {
+      result = sim.moodBonus(2, `Timing pa lang, galing mo na sumapak… este. Mood +2.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
     bump();
   },
   startTennis(atPoiId: string): void {

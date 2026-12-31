@@ -48,6 +48,9 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_mall: 'mall',
   poi_sports_complex: 'sports_complex',
   poi_rec_hall: 'rec_hall',
+  poi_bowling: 'bowling',
+  poi_badminton: 'badminton',
+  poi_boxing: 'boxing_gym',
 };
 
 const FALLBACK_FILL: Record<string, number> = {
@@ -181,7 +184,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka']);
+    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka', 'bowling', 'badminton', 'boxing_gym']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }

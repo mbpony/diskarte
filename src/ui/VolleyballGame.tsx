@@ -54,7 +54,7 @@ export function VolleyballGame(): JSX.Element {
       ctx.strokeStyle = '#171717';
       ctx.stroke();
       // ball + shadow
-      if (s.live || true) {
+      {
         ctx.fillStyle = 'rgba(0,0,0,0.25)';
         ctx.beginPath();
         ctx.ellipse(s.ball.x, VOLLEY.groundY + 4, Math.max(4, 12 - (VOLLEY.groundY - s.ball.y) / 40), 3, 0, 0, Math.PI * 2);
