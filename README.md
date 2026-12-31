@@ -44,10 +44,16 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Settings & Help (GDD §17.6):** text size (1.25×) and day-summary toggle
   (persisted separately from the save); controls + "how do I earn money?" guide;
   Esc closes the top window (§17.4)
+- **Touch input (GDD §17.4):** virtual stick + tap-to-interact on phones — the
+  interact button names the nearest building
+- **Audio (GDD §16.3 placeholder):** 5 synthesized ambience layers (rooster mornings,
+  midday birds + market chatter, rain, night crickets), 12 UI sounds, day/night music
+  pads — all original WebAudio, zero asset files, toggle in Settings; licensed in
+  [`docs/audio-licenses.md`](docs/audio-licenses.md)
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates (GDD §25–§27): 168 automated tests including **property tests** (300
+Quality gates (GDD §25–§27): 176 automated tests including **property tests** (300
 seeded random sequences, money-conservation invariants), **save-migration fixtures**
 (`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
 (create → breakfast → documents → apply → hired → shift → payday → save/reload).
