@@ -20,6 +20,12 @@ export class ExpenseService {
     }
   }
 
+  // Relocation: the rent line changes amount, same id and cadence.
+  setRentAmount(amountCentavos: number): void {
+    const def = this.defs.find((d) => d.id === 'exp_rent');
+    if (def) def.amountCentavos = amountCentavos;
+  }
+
   // Definitions beyond the global catalog (§9.6 background obligations) —
   // persisted so they survive save/load.
   extrasSnapshot(): ExpenseData[] { return this.extras.map((d) => ({ ...d })); }

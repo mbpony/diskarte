@@ -60,5 +60,5 @@ git push origin main --tags
   (via the background's `extraExpense`, persisted in saves).
 - **Interview:** §17.6's "Interview" screen is represented by the transparent odds
   breakdown + rejection reasons (§12.9's step 5–6 wording); no separate screen.
-- **Loans:** §9.10 mandates interface-only in v0.1 — `LoanService` implements the
-  §9.9 model and is tested but is not offered in-game yet.
+- **Loans:** activated in v0.4 at the Rural Bank (§9.9 fully in-game: ₱2k/₱5k
+  products, weekly installments, credit standing). The v0.1 stub note is history.

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { toCentavos } from '../types/money';
 import { Clock } from '../core/time/clock';
 import { Wallet } from '../core/finance/wallet';
 import { Ledger } from '../core/finance/ledger';
@@ -13,6 +14,7 @@ import { Scheduler, type NpcSchedule } from '../core/npc/scheduler';
 import { EventEngine } from '../core/events/eventEngine';
 import { FavorsService } from '../core/social/favors';
 import { LifeGoalService } from '../core/goals/lifeGoals';
+import { LoanService } from '../core/finance/loans';
 import { OnboardingService } from '../core/onboarding/onboarding';
 import { activeAmbienceLayers, audio, musicTrack, type SfxName } from '../core/audio/audioEngine';
 import { Simulation, type JobOutcome, type DaySummary } from '../core/simulation';
@@ -24,7 +26,7 @@ export interface PhoneMessage { id: number; day: number; text: string; kind: Mes
 function classifyMessage(text: string): MessageKind {
   if (/Payday|promotion/i.test(text)) return /Payday/i.test(text) ? 'pay' : 'promo';
   if (/ready|certificate|clearance|Resume|ID/i.test(text)) return 'doc';
-  if (/overdue|rent|utilities/i.test(text)) return 'bill';
+  if (/overdue|rent|utilities|installment/i.test(text)) return 'bill';
   if (/Hired|job|Orientation/i.test(text)) return 'job';
   if (/Fiesta|Bagyo|Brownout|delay|pera|kapitbahay/i.test(text)) return 'event';
   return 'info';
@@ -93,11 +95,12 @@ function createGame(save?: SaveDataV1) {
   const events = new EventEngine(20260, eventDefs);
   const favors = new FavorsService();
   const goals = new LifeGoalService();
+  const loans = new LoanService();
   const onboarding = new OnboardingService(onboardingSteps);
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
-    deductionDefs, goals, onboarding,
+    deductionDefs, goals, loans, onboarding,
     items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   if (save) sim.applySave(save);
@@ -437,6 +440,29 @@ export const actions = {
   },
   flashToast(text: string): void {
     useGameStore.setState({ toast: text });
+  },
+  bankTransfer(direction: 'deposit' | 'withdraw', amount: number): void {
+    const { sim, wallet } = useGameStore.getState();
+    const all = direction === 'deposit' ? wallet.balance().cash : wallet.balance().bank;
+    const cents = amount === -1 ? all : toCentavos(amount);
+    const r = direction === 'deposit' ? sim.depositToBank(cents) : sim.withdrawFromBank(cents);
+    if (r.ok) { audio.sfx('coin'); useGameStore.setState({ toast: r.value }); }
+    else useGameStore.setState({ toast: r.error });
+    bump();
+  },
+  takeLoan(principal: number, periods: number): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.takeLoan(toCentavos(principal), periods);
+    if (r.ok) { audio.sfx('coin'); useGameStore.setState({ toast: r.value }); }
+    else useGameStore.setState({ toast: r.error });
+    bump();
+  },
+  relocate(homeId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.relocateTo(homeId);
+    if (r.ok) { audio.sfx('coin'); useGameStore.setState({ toast: r.value, activePoiId: null }); }
+    else useGameStore.setState({ toast: r.error });
+    bump();
   },
   buyItemBulk(itemId: string, poiId: string, qty: number): void {
     this.run((s) => s.buyItemBulk(itemId, poiId, qty), 'coin');

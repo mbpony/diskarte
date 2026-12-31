@@ -44,278 +44,318 @@
   "prices": [
     [
       "item_pandesal",
-      1439
+      1476
     ],
     [
       "item_spanish_bread",
-      2031
+      1807
     ],
     [
       "item_ensaymada",
-      3751
+      3452
     ],
     [
       "item_lugaw",
-      3821
+      4206
     ],
     [
       "item_silog",
-      8001
+      7979
     ],
     [
       "item_extra_rice",
-      1402
+      1529
     ],
     [
       "item_coffee",
-      1196
+      1147
     ],
     [
       "item_water",
-      1948
+      2114
     ],
     [
       "item_load_50",
-      4964
+      4660
     ],
     [
       "item_market_fish",
-      3655
+      3560
     ],
     [
       "item_market_veg",
-      1913
+      1827
     ],
     [
       "item_market_fruit",
-      1356
+      1400
     ],
     [
       "item_cup_noodles",
-      2332
+      2392
     ],
     [
       "item_sardines",
-      2223
+      1994
     ],
     [
       "item_milo",
-      1627
+      1616
     ],
     [
       "item_haircut",
-      6532
+      6037
+    ],
+    [
+      "item_vitamins",
+      2455
+    ],
+    [
+      "item_cough_syrup",
+      3782
+    ],
+    [
+      "item_water_refill",
+      790
+    ],
+    [
+      "item_tuyo",
+      2833
+    ],
+    [
+      "item_squid",
+      4245
+    ],
+    [
+      "item_kakanin",
+      1898
+    ],
+    [
+      "item_lanzones",
+      4197
+    ],
+    [
+      "item_santol",
+      1556
+    ],
+    [
+      "item_sinigang_se",
+      7106
+    ],
+    [
+      "item_soda_se",
+      2404
     ]
   ],
   "priceChanges": [
     {
+      "itemId": "item_soda_se",
+      "day": 14,
+      "from": 2593,
+      "to": 2404,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_sinigang_se",
+      "day": 14,
+      "from": 6901,
+      "to": 7106,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_santol",
+      "day": 14,
+      "from": 1450,
+      "to": 1556,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_lanzones",
+      "day": 14,
+      "from": 3969,
+      "to": 4197,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_kakanin",
+      "day": 14,
+      "from": 1907,
+      "to": 1898,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_squid",
+      "day": 14,
+      "from": 4283,
+      "to": 4245,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_tuyo",
+      "day": 14,
+      "from": 2801,
+      "to": 2833,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_water_refill",
+      "day": 14,
+      "from": 817,
+      "to": 790,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_cough_syrup",
+      "day": 14,
+      "from": 3740,
+      "to": 3782,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_vitamins",
+      "day": 14,
+      "from": 2526,
+      "to": 2455,
+      "cause": "Weekly market drift"
+    },
+    {
       "itemId": "item_haircut",
       "day": 14,
       "from": 6286,
-      "to": 6532,
+      "to": 6037,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_milo",
       "day": 14,
       "from": 1714,
-      "to": 1627,
+      "to": 1616,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_sardines",
       "day": 14,
       "from": 2163,
-      "to": 2223,
+      "to": 1994,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_cup_noodles",
       "day": 14,
       "from": 2482,
-      "to": 2332,
+      "to": 2392,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_market_fruit",
       "day": 14,
       "from": 1426,
-      "to": 1356,
+      "to": 1400,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_market_veg",
       "day": 14,
       "from": 1846,
-      "to": 1913,
+      "to": 1827,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_market_fish",
       "day": 14,
       "from": 3524,
-      "to": 3655,
+      "to": 3560,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_load_50",
       "day": 14,
       "from": 5035,
-      "to": 4964,
+      "to": 4660,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_water",
       "day": 14,
       "from": 2016,
-      "to": 1948,
+      "to": 2114,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_coffee",
       "day": 14,
       "from": 1205,
-      "to": 1196,
+      "to": 1147,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_extra_rice",
       "day": 14,
       "from": 1471,
-      "to": 1402,
+      "to": 1529,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_silog",
       "day": 14,
       "from": 8406,
-      "to": 8001,
+      "to": 7979,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_lugaw",
       "day": 14,
       "from": 4092,
-      "to": 3821,
+      "to": 4206,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_ensaymada",
       "day": 14,
       "from": 3674,
-      "to": 3751,
+      "to": 3452,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_spanish_bread",
       "day": 14,
       "from": 1901,
-      "to": 2031,
+      "to": 1807,
       "cause": "Weekly market drift"
     },
     {
       "itemId": "item_pandesal",
       "day": 14,
       "from": 1424,
-      "to": 1439,
+      "to": 1476,
       "cause": "Weekly market drift"
     },
     {
-      "itemId": "item_haircut",
-      "day": 7,
-      "from": 6000,
-      "to": 6286,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_milo",
-      "day": 7,
-      "from": 1800,
-      "to": 1714,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_sardines",
-      "day": 7,
-      "from": 2200,
-      "to": 2163,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_cup_noodles",
+      "itemId": "item_soda_se",
       "day": 7,
       "from": 2500,
-      "to": 2482,
+      "to": 2593,
       "cause": "Weekly market drift"
     },
     {
-      "itemId": "item_market_fruit",
+      "itemId": "item_sinigang_se",
+      "day": 7,
+      "from": 7000,
+      "to": 6901,
+      "cause": "Weekly market drift"
+    },
+    {
+      "itemId": "item_santol",
       "day": 7,
       "from": 1500,
-      "to": 1426,
+      "to": 1450,
       "cause": "Weekly market drift"
     },
     {
-      "itemId": "item_market_veg",
-      "day": 7,
-      "from": 1800,
-      "to": 1846,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_market_fish",
-      "day": 7,
-      "from": 3500,
-      "to": 3524,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_load_50",
-      "day": 7,
-      "from": 5000,
-      "to": 5035,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_water",
-      "day": 7,
-      "from": 2000,
-      "to": 2016,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_coffee",
-      "day": 7,
-      "from": 1200,
-      "to": 1205,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_extra_rice",
-      "day": 7,
-      "from": 1500,
-      "to": 1471,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_silog",
-      "day": 7,
-      "from": 8500,
-      "to": 8406,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_lugaw",
+      "itemId": "item_lanzones",
       "day": 7,
       "from": 4000,
-      "to": 4092,
-      "cause": "Weekly market drift"
-    },
-    {
-      "itemId": "item_ensaymada",
-      "day": 7,
-      "from": 3500,
-      "to": 3674,
+      "to": 3969,
       "cause": "Weekly market drift"
     }
   ],
@@ -385,7 +425,7 @@
   "ledger": [
     {
       "id": "led_1",
-      "ts": 1798682201143,
+      "ts": 1798692220431,
       "kind": "purchase",
       "amount": 1500,
       "balanceAfter": 448500,
@@ -393,7 +433,7 @@
     },
     {
       "id": "led_2",
-      "ts": 1798682201144,
+      "ts": 1798692220431,
       "kind": "purchase",
       "amount": 15000,
       "balanceAfter": 433500,
@@ -401,7 +441,7 @@
     },
     {
       "id": "led_3",
-      "ts": 1798682201144,
+      "ts": 1798692220431,
       "kind": "purchase",
       "amount": 5000,
       "balanceAfter": 428500,
@@ -409,7 +449,7 @@
     },
     {
       "id": "led_4",
-      "ts": 1798682201146,
+      "ts": 1798692220433,
       "kind": "event",
       "amount": 2000,
       "balanceAfter": 430500,
@@ -417,7 +457,7 @@
     },
     {
       "id": "led_5",
-      "ts": 1798682201147,
+      "ts": 1798692220433,
       "kind": "purchase",
       "amount": 18000,
       "balanceAfter": 412500,
@@ -425,7 +465,7 @@
     },
     {
       "id": "led_6",
-      "ts": 1798682201147,
+      "ts": 1798692220433,
       "kind": "purchase",
       "amount": 6500,
       "balanceAfter": 406000,
@@ -433,7 +473,7 @@
     },
     {
       "id": "led_7",
-      "ts": 1798682201147,
+      "ts": 1798692220433,
       "kind": "event",
       "amount": -5000,
       "balanceAfter": 401000,
@@ -441,7 +481,7 @@
     },
     {
       "id": "led_8",
-      "ts": 1798682201147,
+      "ts": 1798692220434,
       "kind": "event",
       "amount": -5000,
       "balanceAfter": 396000,
@@ -449,7 +489,7 @@
     },
     {
       "id": "led_9",
-      "ts": 1798682201148,
+      "ts": 1798692220434,
       "kind": "purchase",
       "amount": 18000,
       "balanceAfter": 378000,
@@ -457,7 +497,7 @@
     },
     {
       "id": "led_10",
-      "ts": 1798682201148,
+      "ts": 1798692220434,
       "kind": "purchase",
       "amount": 6500,
       "balanceAfter": 371500,
@@ -465,7 +505,7 @@
     },
     {
       "id": "led_11",
-      "ts": 1798682201163,
+      "ts": 1798692220455,
       "kind": "salary",
       "amount": 770000,
       "balanceAfter": 1141500,
@@ -473,7 +513,7 @@
     },
     {
       "id": "led_12",
-      "ts": 1798682201163,
+      "ts": 1798692220455,
       "kind": "contribution",
       "amount": 27951,
       "balanceAfter": 1113549,
@@ -481,7 +521,7 @@
     },
     {
       "id": "led_13",
-      "ts": 1798682201163,
+      "ts": 1798692220455,
       "kind": "contribution",
       "amount": 21175,
       "balanceAfter": 1092374,
@@ -489,7 +529,7 @@
     },
     {
       "id": "led_14",
-      "ts": 1798682201164,
+      "ts": 1798692220455,
       "kind": "event",
       "amount": -5000,
       "balanceAfter": 1087374,

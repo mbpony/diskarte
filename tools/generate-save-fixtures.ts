@@ -16,6 +16,7 @@ import { EventEngine } from '../src/core/events/eventEngine';
 import { Scheduler, type NpcSchedule } from '../src/core/npc/scheduler';
 import { FavorsService } from '../src/core/social/favors';
 import { LifeGoalService } from '../src/core/goals/lifeGoals';
+import { LoanService } from '../src/core/finance/loans';
 import { OnboardingService } from '../src/core/onboarding/onboarding';
 import { Simulation } from '../src/core/simulation';
 import {
@@ -70,11 +71,12 @@ function build() {
   const scheduler = new Scheduler(schedules);
   const favors = new FavorsService();
   const goals = new LifeGoalService();
+  const loans = new LoanService();
   const onboarding = new OnboardingService(onboardingStepSchema.array().parse(onboardingJson));
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
-    deductionDefs, goals, onboarding,
+    deductionDefs, goals, loans, onboarding,
     items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
   });
   return { sim, career };

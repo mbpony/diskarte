@@ -66,6 +66,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   worker — fully playable offline after first load (§1 offline rule)
 - **Poaching (GDD §12.2 step 11):** hold a job 15+ days with reputation ≥ 45% and a
   competitor may offer your work at +15% — decide within 3 days; orientation waived
+- **Rural Bank (GDD §9.5, §9.9):** deposit/withdraw at the teller, ₱2k/₱5k loans with
+  weekly installments, credit standing that climbs on-time and drops on missed dues
+  (raising future rates), and a moving desk — relocate to Sta. Elena for ₱140/wk rent
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 

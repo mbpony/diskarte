@@ -1,5 +1,6 @@
 import { actions, useGameStore } from '../state/store';
 import { MarketIntel } from './MarketIntel';
+import { BankSection } from './BankSection';
 import { catalogForPoi } from '../core/economy/shop';
 import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
 import { formatPesoShort, toCentavos } from '../types/money';
@@ -210,7 +211,7 @@ export function InteractionModal(): JSX.Element | null {
           </Section>
         )}
 
-        {poi.kind === 'home' && (
+        {(poi.kind === 'home' || poi.id === 'poi_se_homes') && (
           <Section title="Rest">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-white/70">Sleep until 6:00 AM. Restores energy, autosaves, bills get settled at midnight.</span>
@@ -221,6 +222,7 @@ export function InteractionModal(): JSX.Element | null {
 
         {poi.kind === 'travel' && <TransportSection poiId={poi.id} />}
         {poi.kind === 'market' && <MarketIntel />}
+        {poi.id === 'poi_bank' && <BankSection />}
 
         {poi.kind === 'park' && (
           <Section title="Public park">

@@ -98,6 +98,46 @@
     [
       "item_haircut",
       6000
+    ],
+    [
+      "item_vitamins",
+      2500
+    ],
+    [
+      "item_cough_syrup",
+      3500
+    ],
+    [
+      "item_water_refill",
+      800
+    ],
+    [
+      "item_tuyo",
+      3000
+    ],
+    [
+      "item_squid",
+      4500
+    ],
+    [
+      "item_kakanin",
+      2000
+    ],
+    [
+      "item_lanzones",
+      4000
+    ],
+    [
+      "item_santol",
+      1500
+    ],
+    [
+      "item_sinigang_se",
+      7000
+    ],
+    [
+      "item_soda_se",
+      2500
     ]
   ],
   "goal": {

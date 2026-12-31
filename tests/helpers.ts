@@ -12,6 +12,7 @@ import { EventEngine } from '../src/core/events/eventEngine';
 import { Scheduler, type NpcSchedule } from '../src/core/npc/scheduler';
 import { FavorsService } from '../src/core/social/favors';
 import { LifeGoalService } from '../src/core/goals/lifeGoals';
+import { LoanService } from '../src/core/finance/loans';
 import { OnboardingService } from '../src/core/onboarding/onboarding';
 import { Simulation } from '../src/core/simulation';
 import {
@@ -91,12 +92,13 @@ export function makeGame(eventSeed = 1): GameServices {
   const scheduler = new Scheduler(schedules);
   const favors = new FavorsService();
   const goals = new LifeGoalService();
+  const loans = new LoanService();
   const onboarding = new OnboardingService(data.onboardingSteps);
   const sim = new Simulation({
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors,
     favorDefs: data.favors, transport: data.transport,
-    deductionDefs: data.deductions, goals, onboarding,
+    deductionDefs: data.deductions, goals, loans, onboarding,
     items: data.items, documentDefs: data.documents, jobs: data.jobs,
     expenseDefs: data.expenses, pois: data.pois, training: data.training,
   });

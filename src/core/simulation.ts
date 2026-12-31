@@ -14,9 +14,11 @@ import type { DocumentsService } from './documents/documents';
 import type { ExpenseService } from './economy/expenses';
 import type { PriceEngine } from './economy/priceEngine';
 import { Rng } from './rng/rng';
+import { periodPayment, totalCost } from './finance/loans';
 import type { EventEngine } from './events/eventEngine';
 import type { Scheduler } from './npc/scheduler';
 import type { FavorsService } from './social/favors';
+import type { LoanService } from './finance/loans';
 import type { LifeGoalService } from './goals/lifeGoals';
 import type { OnboardingService } from './onboarding/onboarding';
 import type {
@@ -46,6 +48,7 @@ export interface SimulationDeps {
   transport: TransportData;
   deductionDefs: DeductionData[];
   goals: LifeGoalService;
+  loans: LoanService;
   onboarding: OnboardingService;
   items: ItemData[];
   documentDefs: DocumentData[];
@@ -81,6 +84,7 @@ export class Simulation {
   private lastSummary: DaySummary | null = null;
   private promotionNotifiedFor: string | null = null;
   private poachRng = new Rng(90210);
+  private relocatedRent: number | null = null;
   private pendingPoach: { jobId: string; multiplierBps: number; offeredDay: number; expiresDay: number } | null = null;
 
   constructor(private deps: SimulationDeps) {
@@ -88,7 +92,9 @@ export class Simulation {
     // Every centavo flows through the ledger — observe it for the day summary.
     deps.ledger.onRecord = (entry) => {
       if (entry.kind === 'salary') this.dayStats.earned += entry.amount;
-      else if (entry.kind === 'event') {
+      else if (entry.kind === 'transfer' || entry.kind === 'loan') {
+        // cash↔bank moves are neither income nor spending; loans are debt, not wages
+      } else if (entry.kind === 'event') {
         if (entry.amount >= 0) this.dayStats.earned += entry.amount;
         else this.dayStats.spent += -entry.amount;
       } else this.dayStats.spent += entry.amount;
@@ -206,6 +212,17 @@ export class Simulation {
       } else {
         this.deps.expenses.markUnpaid(charge.expenseId, charge.amount, completedDay);
         this.pushNotice(`${charge.label} is overdue — settle it when you have cash.`);
+      }
+    }
+    // §9.9: loan installments due today — pay or lose credit standing.
+    for (const { loan, amount } of this.deps.loans.dueOn(completedDay)) {
+      const paid = this.deps.tx.purchase(amount, `Loan installment (${loan.id})`);
+      if (paid.ok) {
+        this.deps.loans.markPaid(loan.id);
+        this.pushNotice('Loan installment paid — credit standing rises.');
+      } else {
+        this.deps.loans.markMissed(loan.id);
+        this.pushNotice('Loan installment MISSED — credit standing drops, future loans cost more.');
       }
     }
     // promotion availability (§12.7) → one phone message per job
@@ -639,6 +656,10 @@ export class Simulation {
       goal: d.goals.snapshot(),
       onboarding: d.onboarding.snapshot(),
       ...(this.lastPayStub ? { lastPayStub: this.lastPayStub } : {}),
+      ...(this.deps.loans.creditStanding !== 70 || this.deps.loans.openLoans().length > 0
+        ? { loans: this.deps.loans.snapshot() }
+        : {}),
+      ...(this.relocatedRent ? { relocatedRentCentavos: this.relocatedRent } : {}),
       ...(this.lastSummary ? { lastDaySummary: this.lastSummary } : {}),
       ledger: d.ledger.snapshot(30),
     };
@@ -672,6 +693,16 @@ export class Simulation {
         : null,
     });
     this.lastSummary = save.lastDaySummary ?? null;
+    if (save.loans) {
+      this.deps.loans.restore({
+        standing: save.loans.standing,
+        loans: save.loans.loans.map((l) => ({ ...l, principalCentavos: toCentavos(l.principalCentavos) })),
+      });
+    }
+    if (save.relocatedRentCentavos) {
+      this.relocatedRent = save.relocatedRentCentavos;
+      this.deps.expenses.setRentAmount(save.relocatedRentCentavos);
+    }
     for (const def of save.extraExpenses ?? []) d.expenses.addExpense(def);
     d.expenses.restoreOverdue(
       save.overdue.map(([id, o]) => [id, { amount: toCentavos(o.amount), dayDue: o.dayDue }]),
@@ -779,6 +810,87 @@ export class Simulation {
   getPoachOffer(): { jobId: string; multiplierBps: number; offeredDay: number; expiresDay: number } | null {
     if (this.pendingPoach && this.deps.clock.now().day >= this.pendingPoach.expiresDay) return null;
     return this.pendingPoach;
+  }
+
+  // --- §9.5 bank transfers ------------------------------------------------
+  depositToBank(amount: Centavos): Result<string> {
+    const moved = this.deps.tx.transfer('bank', amount, 'Cash deposit');
+    if (!moved.ok) return err(moved.error);
+    return ok(`Deposited ${formatPeso(amount)} — safe from street temptations now.`);
+  }
+
+  withdrawFromBank(amount: Centavos): Result<string> {
+    const moved = this.deps.tx.transfer('cash', amount, 'Bank withdrawal');
+    if (!moved.ok) return err(moved.error);
+    return ok(`Withdrew ${formatPeso(amount)} in cash.`);
+  }
+
+  // --- §9.9 loans, finally with a door ------------------------------------
+  takeLoan(principal: Centavos, periods: number): Result<string> {
+    const terms = this.deps.loans.quote(principal, periods, 7);
+    const day = this.deps.clock.now().day;
+    const loan = this.deps.loans.take(terms, day);
+    // Loan cash lands in the pocket (it exists to be spent in the sari-sari).
+    // Kind 'loan' marks a defined §9.8 money source (credit creation).
+    const credited = this.deps.wallet.credit(principal, 'cash');
+    if (!credited.ok) return err(credited.error);
+    this.deps.ledger.record('loan', principal, this.deps.wallet.total(), `Loan released — ${loan.id}`);
+    const installment = this.deps.loans.installmentFor(loan);
+    this.pushNotice(`Loan released: ${formatPeso(principal)} in cash — first installment due Day ${day + 7}.`);
+    return ok(
+      `Loan released: ${formatPeso(principal)} — ${periods} weekly installments of ${formatPeso(installment)}. Miss them and your credit standing drops.`,
+    );
+  }
+
+  loansInfo(): {
+    standing: number;
+    open: { id: string; installment: Centavos; nextDueDay: number; periodsLeft: number; missed: number }[];
+    quotes: { principal: Centavos; periods: number; installment: Centavos; total: Centavos }[];
+  } {
+    const open = this.deps.loans.openLoans().map((l) => ({
+      id: l.id,
+      installment: this.deps.loans.installmentFor(l),
+      nextDueDay: l.startDay + (l.periodsPaid + 1) * l.dueEveryDays,
+      periodsLeft: l.periodsTotal - l.periodsPaid,
+      missed: l.missed,
+    }));
+    const quotes = [
+      { principal: toCentavos(200000), periods: 4 },
+      { principal: toCentavos(500000), periods: 8 },
+    ].map((q) => {
+      const terms = this.deps.loans.quote(q.principal, q.periods, 7);
+      return {
+        principal: q.principal,
+        periods: q.periods,
+        installment: periodPayment(q.principal, terms.rateBps, q.periods),
+        total: totalCost(q.principal, terms.rateBps, q.periods),
+      };
+    });
+    return { standing: this.deps.loans.creditStanding, open, quotes };
+  }
+
+  rentInfo(): { rentCentavos: Centavos; home: 'san_isidro' | 'sta_elena' } {
+    return {
+      rentCentavos: toCentavos(this.relocatedRent ?? 18000),
+      home: this.relocatedRent === 14000 ? 'sta_elena' : 'san_isidro',
+    };
+  }
+
+  // --- relocation (§5.3: cheaper rent, farther ride) -----------------------
+  relocateTo(homePoiId: string): Result<string> {
+    const FEE = toCentavos(50000);
+    const target = homePoiId === 'poi_se_homes'
+      ? { rent: 14000, name: 'the Sta. Elena boarding house' }
+      : homePoiId === 'poi_home'
+        ? { rent: 18000, name: 'your old room in San Isidro' }
+        : null;
+    if (!target) return err('You cannot move there');
+    const paid = this.deps.tx.purchase(FEE, 'Moving day (tricycle + bayad)');
+    if (!paid.ok) return err(paid.error);
+    this.deps.expenses.setRentAmount(target.rent);
+    this.relocatedRent = target.rent;
+    this.pushNotice('New home, new rent. Kaya mo yan.');
+    return ok(`Moved into ${target.name} — rent is now ₱${target.rent / 100}/week.`);
   }
 
   acceptPoach(): Result<string> {

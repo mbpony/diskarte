@@ -45,6 +45,25 @@ export const saveDataSchema = z.object({
     z.tuple([z.string(), z.object({ amount: z.number().int().positive(), dayDue: z.number().int().positive() })]),
   ),
   extraExpenses: z.array(expenseSchema).optional(),
+  loans: z
+    .object({
+      standing: z.number().int().min(0).max(100),
+      loans: z.array(
+        z.object({
+          id: z.string(),
+          principalCentavos: z.number().int().positive(),
+          rateBps: z.number().int().nonnegative(),
+          periodsTotal: z.number().int().positive(),
+          periodsPaid: z.number().int().nonnegative(),
+          dueEveryDays: z.number().int().positive(),
+          startDay: z.number().int().positive(),
+          missed: z.number().int().nonnegative(),
+          settled: z.boolean(),
+        }),
+      ),
+    })
+    .optional(),
+  relocatedRentCentavos: z.number().int().positive().optional(),
   prices: z.array(z.tuple([z.string(), z.number().int().positive()])),
   priceChanges: z
     .array(

@@ -2,6 +2,27 @@
 
 All notable changes to **DISKARTE** are documented here.
 
+## Unreleased
+
+### Added
+- **Second barangay — Sta. Elena:** countryside crossing (rice paddies, river,
+  wooden bridge), 11 new POIs, 7 new sprites (market stalls, plaza, fish port,
+  rice mill, fruit stand, nipa hut, carabao), and route 2 "San Isidro – Sta.
+  Elena Line" (₱18, 25 min). Tricycles refuse cross-district hops.
+- **Fish Port Helper job** (Mang Berto, ₱520/day): shifts gate on standing at the
+  port — the daily jeepney commute becomes a real tradeoff.
+- **Sta. Elena goods:** dried fish, squid, kakanin, lanzones, santol, sinigang.
+- **Rural Bank (§9.5/§9.9):** cash↔bank transfers (zero-delta ledger rows,
+  day-summary neutral), ₱2k/₱5k loans with weekly installments, credit standing
+  0–100 climbing on-time and dropping on misses (rates follow standing), full
+  save persistence — the §9.10 stub is now a door.
+- **Relocation:** move to the Sta. Elena boarding house (₱500 fee, ₱140/wk rent)
+  or back to San Isidro (₱180/wk); rent persists in saves; sleep works at both.
+- **World & physics polish:** 13 establishments added (chapel, plaza, school,
+  botika, bank, police, fire, post office, gas, water, vulcanizing, court,
+  lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +
+  passengers + exhaust puffs on all traffic, sedans and trucks cruising.
+
 ## v0.3.0 — Windows open (2026-12-31)
 
 ### Added
