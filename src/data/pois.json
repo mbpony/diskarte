@@ -627,5 +627,60 @@
     "kind": "park",
     "vendorIds": [],
     "description": "Benches under palm trees, train hum overhead. The city breathes here."
+  },
+  {
+    "id": "poi_metro_lrt_market",
+    "name": "LRT — Pamilihang Metro Stop",
+    "x": 180,
+    "y": 600,
+    "w": 150,
+    "h": 90,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "The green LRT circulator — ₱15 a hop around the district."
+  },
+  {
+    "id": "poi_metro_lrt_tech",
+    "name": "LRT — Tala Tech Stop",
+    "x": 1490,
+    "y": 300,
+    "w": 150,
+    "h": 90,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Ring stop for the tech park. Trains every few minutes."
+  },
+  {
+    "id": "poi_metro_lrt_office",
+    "name": "LRT — Torre Apostol Stop",
+    "x": 1300,
+    "y": 990,
+    "w": 150,
+    "h": 90,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Ring stop at the office tower. The circulator never stops."
+  },
+  {
+    "id": "poi_metro_subway_central",
+    "name": "Subway — Central Entrance",
+    "x": 490,
+    "y": 1150,
+    "w": 120,
+    "h": 80,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Stairs down to the underground express. ₱20 to Tala East."
+  },
+  {
+    "id": "poi_metro_subway_east",
+    "name": "Subway — Tala East Entrance",
+    "x": 1800,
+    "y": 1150,
+    "w": 120,
+    "h": 80,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Stairs down to the underground express. ₱20 to Central."
   }
 ]

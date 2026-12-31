@@ -74,3 +74,117 @@ export function trainsAt(tMs: number): TrainState[] {
 // Metro-district POIs live in pois.json under the poi_metro_ prefix; the
 // barangay scene filters them out and the metro scene renders only them.
 export const isMetroPoi = (id: string): boolean => id.startsWith('poi_metro_');
+// --- LRT circulator (elevated ring around the district) --------------------
+// The LRT loop runs a rectangular ring: west side up, across the north, down
+// the east, back along the south. Two 2-car trains circulate forever.
+export const LRT = {
+  railY: 380, // north segment y (deck band drawn per segment)
+  ringCorners: [
+    { x: 240, y: 960 }, // s = 0 (start of the west leg, heading up)
+    { x: 240, y: 380 },
+    { x: 2160, y: 380 },
+    { x: 2160, y: 960 },
+  ] as { x: number; y: number }[],
+  perimeter: 2 * (1920 + 580),
+  cars: 2,
+  carLen: 74,
+  speedPxPerS: 128,
+  maxHeads: 6,
+} as const;
+
+// Stop ids in circulation order (s ascending): west → north → south.
+export const LRT_STOPS: { poiId: string; s: number; label: string }[] = [
+  { poiId: 'poi_metro_lrt_market', s: 260, label: 'Pamilihang Metro' },
+  { poiId: 'poi_metro_lrt_tech', s: 1900, label: 'Tala Tech Park' },
+  { poiId: 'poi_metro_lrt_office', s: 3940, label: 'Torre Apostol' },
+];
+
+export function nextLrtStop(poiId: string): { poiId: string; s: number; label: string } | null {
+  const idx = LRT_STOPS.findIndex((st) => st.poiId === poiId);
+  if (idx < 0) return null;
+  return LRT_STOPS[(idx + 1) % LRT_STOPS.length]!;
+}
+
+// s (distance along the ring) → position + travel heading.
+export function lrtPointAt(s: number): { x: number; y: number; dirX: number; dirY: number } {
+  const c = LRT.ringCorners;
+  const legs: { ax: number; ay: number; bx: number; by: number; len: number }[] = [];
+  for (let i = 0; i < 4; i++) {
+    const a = c[i]!;
+    const b = c[(i + 1) % 4]!;
+    legs.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, len: Math.hypot(b.x - a.x, b.y - a.y) });
+  }
+  let rest = ((s % LRT.perimeter) + LRT.perimeter) % LRT.perimeter;
+  for (const leg of legs) {
+    if (rest <= leg.len) {
+      const ux = (leg.bx - leg.ax) / leg.len;
+      const uy = (leg.by - leg.ay) / leg.len;
+      return { x: leg.ax + ux * rest, y: leg.ay + uy * rest, dirX: ux, dirY: uy };
+    }
+    rest -= leg.len;
+  }
+  return { x: c[0]!.x, y: c[0]!.y, dirX: 0, dirY: 1 };
+}
+
+export interface LrtTrain { id: number; s: number; x: number; y: number; dirX: number; dirY: number; heads: number[] }
+
+export function lrtTrainsAt(tMs: number): LrtTrain[] {
+  const trains: LrtTrain[] = [];
+  for (let id = 0; id < 2; id++) {
+    const s = ((tMs / 1000) * LRT.speedPxPerS + id * (LRT.perimeter / 2)) % LRT.perimeter;
+    const pt = lrtPointAt(s);
+    const cycle = Math.floor((tMs / 1000) / 12); // load swaps every ~12s
+    trains.push({
+      id,
+      s,
+      x: pt.x,
+      y: pt.y,
+      dirX: pt.dirX,
+      dirY: pt.dirY,
+      heads: Array.from({ length: LRT.cars }, (_, car) => 2 + ((id * 7919 + cycle * 104729 + car * 31337) >>> 3) % (LRT.maxHeads - 1)),
+    });
+  }
+  return trains;
+}
+
+// --- Subway (underground express, visible as a cutaway at the map bottom) ---
+export const SUBWAY = {
+  railY: 1412, // inside the cutaway band (1360–1440)
+  stationXs: [520, 1880], // Central-U and Tala East-U
+  dwellMs: 3000,
+  runMs: 7000,
+  cars: 4,
+  carLen: 80,
+  carGap: 5,
+  maxHeads: 8,
+} as const;
+
+export interface SubwayTrain { id: number; x: number; dir: 1 | -1; phase: MetroPhase; heads: number[]; doorOpen: boolean }
+
+export function subwayTrainsAt(tMs: number): SubwayTrain[] {
+  const trains: SubwayTrain[] = [];
+  const cycle = SUBWAY.dwellMs + SUBWAY.runMs;
+  for (let id = 0; id < 2; id++) {
+    const t = ((tMs + id * (cycle / 2)) % (cycle * 2) + cycle * 2) % (cycle * 2);
+    const leg = Math.floor(t / cycle);
+    const phaseT = t % cycle;
+    const dir: 1 | -1 = leg === 0 ? 1 : -1;
+    const from = leg === 0 ? SUBWAY.stationXs[0]! : SUBWAY.stationXs[1]!;
+    const to = leg === 0 ? SUBWAY.stationXs[1]! : SUBWAY.stationXs[0]!;
+    const dwell = phaseT < SUBWAY.dwellMs;
+    const runT = Math.max(0, phaseT - SUBWAY.dwellMs);
+    const eased = runT / SUBWAY.runMs;
+    const smooth = eased * eased * (3 - 2 * eased);
+    const x = dwell ? from : from + (to - from) * smooth;
+    const loadCycle = Math.floor((tMs + id * (cycle / 2)) / cycle);
+    trains.push({
+      id,
+      x,
+      dir,
+      phase: dwell ? 'dwell' : 'run',
+      doorOpen: dwell,
+      heads: Array.from({ length: SUBWAY.cars }, (_, car) => 3 + ((id * 5 + loadCycle * 11 + car * 17) >>> 2) % (SUBWAY.maxHeads - 2)),
+    });
+  }
+  return trains;
+}

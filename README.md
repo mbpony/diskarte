@@ -103,8 +103,11 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   and Lv 3+ players can join Sunday barangay leagues (Day 7, 14, 21…) for real
   prize pots. **The Metropolis** is now on the map: ride the elevated MRT
   (₱35 from San Isidro terminal) into a district of towers — corporate and
-  tech careers that pay double, an elevated rail with real boarding
-  animation, the city market and plaza. The rest of the metropolis/bangka/
+  tech careers that pay double, the city market and plaza. Three rail
+  systems run through it with visible track (ballast, sleepers, catenary):
+  the MRT express, the LRT circulator ring (₱15 hops) and a subway express
+  in a tunnel cutaway (₱20) — and every ride is a real cinematic: walk to
+  the platform, board through open doors, ride inside the train. The rest of the metropolis/bangka/
   eroplano vision lives in docs/ROADMAP.md.
 - **Building interiors (§17.2):** chapels and the Rec Hall are real instances —
   press Pumasok at the door to swap into a zoomed top-down room (pews, flickering

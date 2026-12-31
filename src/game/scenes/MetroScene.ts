@@ -6,17 +6,20 @@ import type { PoiData } from '../../data/types';
 import { actions, useGameStore } from '../../state/store';
 import { touchVector } from '../touchInput';
 import { characterTextureFor } from '../character';
-import { METRO, isMetroPoi, trainsAt, type TrainState } from '../metro';
+import { LRT, LRT_STOPS, METRO, SUBWAY, isMetroPoi, lrtPointAt, lrtTrainsAt, nextLrtStop, subwayTrainsAt, trainsAt } from '../metro';
 
-// Metropolis district: an elevated MRT line cuts through a grid of towers.
-// Trains cycle endlessly (dwell with open doors + passengers → run). Scene
-// swap follows the interiors pattern: store.district flips, BarangayScene
-// pauses, and this scene resumes Barangay when you ride home.
+// Metropolis district: THREE rail systems — the elevated MRT express line,
+// the elevated LRT circulator ring, and the subway cutaway under the avenue.
+// Every line has visible track (ballast, sleepers, catenary, pylons, deck
+// shadows) and trains that visibly run. Boarding a train plays a real ride
+// cinematic: walk to the platform, climb the stairs, board through open
+// doors, ride INSIDE the train (camera chases), step out at the destination.
 const POIS: PoiData[] = poiSchema.array().parse(poisJson).filter((p) => isMetroPoi(p.id));
 
 const METRO_SPAWN_X = 640;
 const METRO_SPAWN_Y = 1180;
 const INTERACT_RANGE = 96;
+const CUTAWAY_TOP = 1360;
 
 const SPRITE_BY_POI: Record<string, string> = {
   poi_metro_central: 'mrt_station',
@@ -36,6 +39,18 @@ function lightAt(hour: number): { color: number; alpha: number } {
 
 interface Walker { x: number; y: number; vx: number; color: number; bob: number }
 
+interface RailCine {
+  vehicle: 'mrt' | 'lrt' | 'subway';
+  stage: 'walk' | 'board' | 'run' | 'exit';
+  from: number; // rail coordinate (x for mrt/subway, ring-s for lrt)
+  to: number;
+  dir: 1 | -1;
+  t: number; // stage timer ms
+  runMs: number;
+  trainX: number; // player train x (mrt/subway)
+  trainS: number; // player train ring-s (lrt)
+}
+
 export class MetroScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -52,9 +67,12 @@ export class MetroScene extends Phaser.Scene {
   private walkerGfx!: Phaser.GameObjects.Graphics;
   private railGfx!: Phaser.GameObjects.Graphics;
   private trainGfx!: Phaser.GameObjects.Graphics;
+  private lrtImages: Phaser.GameObjects.Image[] = [];
+  private cineTrainGfx!: Phaser.GameObjects.Graphics;
   private walkers: Walker[] = [];
   private drawnHour = -1;
   private elapsed = 0;
+  private cine: RailCine | null = null;
 
   constructor() {
     super('Metro');
@@ -70,6 +88,7 @@ export class MetroScene extends Phaser.Scene {
   create(): void {
     this.elapsed = 0;
     this.drawnHour = -1;
+    this.cine = null;
     this.physics.world.setBounds(0, 0, METRO.width, METRO.height);
     this.cameras.main.setBounds(0, 0, METRO.width, METRO.height);
     this.cameras.main.setBackgroundColor('#2b3440');
@@ -81,7 +100,7 @@ export class MetroScene extends Phaser.Scene {
       if (poi.kind === 'travel' || poi.kind === 'park') continue;
       this.solids.add(this.add.rectangle(poi.x + poi.w / 2, poi.y + poi.h / 2, poi.w, poi.h));
     }
-    // Street-level pylon bases (the columns holding the deck).
+    // Street-level pylon bases (the columns holding both elevated lines).
     for (let x = 120; x < METRO.width; x += 180) {
       this.solids.add(this.add.rectangle(x, 1044, 18, 60));
     }
@@ -109,7 +128,7 @@ export class MetroScene extends Phaser.Scene {
     this.phoneKey = kb.addKey('P');
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const s = useGameStore.getState();
-      if (s.activePoiId || s.phoneOpen) return;
+      if (s.activePoiId || s.phoneOpen || s.activeRide) return;
       const hit = POIS.find(
         (q) => p.worldX >= q.x - 24 && p.worldX <= q.x + q.w + 24 && p.worldY >= q.y - 24 && p.worldY <= q.y + q.h + 24,
       );
@@ -129,6 +148,7 @@ export class MetroScene extends Phaser.Scene {
     this.walkerGfx = this.add.graphics().setDepth(5);
     this.railGfx = this.add.graphics().setDepth(8);
     this.trainGfx = this.add.graphics().setDepth(9);
+    this.cineTrainGfx = this.add.graphics().setDepth(9);
     this.prompt = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 26, '', {
         color: '#f8ead2', fontSize: '13px', fontStyle: 'bold',
@@ -138,11 +158,40 @@ export class MetroScene extends Phaser.Scene {
       .setDepth(12)
       .setScrollFactor(0);
 
+    this.buildLrtTextures();
     this.drawPoiSprites();
     this.spawnWalkers();
-    // The teleport brought you here — MetroScene already spawned you at the station.
-    if (useGameStore.getState().pendingTeleportPoiId) {
+    const pending = useGameStore.getState().pendingTeleportPoiId;
+    if (pending) {
       useGameStore.setState({ pendingTeleportPoiId: null });
+      // Arrived by MRT: the exit cinematic plays — train dwells, you step out.
+      if (useGameStore.getState().activeRide?.vehicle === 'mrt') {
+        this.cine = { vehicle: 'mrt', stage: 'exit', from: 0, to: 0, dir: 1, t: 0, runMs: 0, trainX: METRO.stationXs[0]!, trainS: 0 };
+      }
+    }
+  }
+
+  // LRT cars as textures so they can rotate along the ring.
+  private buildLrtTextures(): void {
+    if (!this.textures.exists('lrt_car')) {
+      const g = this.add.graphics();
+      g.fillStyle(0x2e7d46);
+      g.fillRect(0, 0, LRT.carLen, 20);
+      g.fillStyle(0xe8f2ec);
+      g.fillRect(0, 14, LRT.carLen, 6);
+      for (let w = 0; w < 3; w++) {
+        g.fillStyle(0x9fc4e0);
+        g.fillRect(6 + w * 24, 3, 16, 9);
+        if (w < 2) {
+          g.fillStyle(0xe8b98a);
+          g.fillCircle(6 + w * 24 + 8, 7, 3);
+        }
+      }
+      g.fillStyle(0x10151b);
+      g.fillCircle(12, 20, 4);
+      g.fillCircle(LRT.carLen - 12, 20, 4);
+      g.generateTexture('lrt_car', LRT.carLen, 24);
+      g.destroy();
     }
   }
 
@@ -150,22 +199,20 @@ export class MetroScene extends Phaser.Scene {
     const g = this.add.graphics().setDepth(0);
     g.fillStyle(0x39424e);
     g.fillRect(0, 0, METRO.width, METRO.height);
-    // sidewalks above/below the avenue
     g.fillStyle(0x4a545f);
     g.fillRect(0, 1040, METRO.width, 40);
     g.fillRect(0, 1200, METRO.width, 40);
     g.fillStyle(0x272e38);
-    g.fillRect(0, 1080, METRO.width, 120); // main avenue
+    g.fillRect(0, 1080, METRO.width, 120);
     g.fillStyle(0xf2c14e);
     for (let x = 40; x < METRO.width; x += 90) g.fillRect(x, 1138, 44, 5);
     g.fillStyle(0x272e38);
     g.fillRect(700, 340, 90, METRO.height - 340);
     g.fillRect(1700, 340, 90, METRO.height - 340);
-    // city blocks with window grids
     const blocks: [number, number, number, number, number][] = [
       [60, 380, 560, 260, 0x43506a], [850, 380, 500, 220, 0x3d5a52], [1840, 380, 460, 240, 0x4a4360],
       [60, 700, 560, 300, 0x3a4558], [860, 660, 700, 200, 0x44506a], [1840, 680, 460, 320, 0x3d4858],
-      [60, 1250, 560, 150, 0x333e4e], [850, 1250, 560, 150, 0x374250], [1420, 1250, 880, 150, 0x333e4e],
+      [60, 1250, 560, 100, 0x333e4e], [850, 1250, 560, 100, 0x374250], [1420, 1250, 880, 100, 0x333e4e],
     ];
     for (const [x, y, w, h, c] of blocks) {
       g.fillStyle(c);
@@ -177,12 +224,18 @@ export class MetroScene extends Phaser.Scene {
         }
       }
     }
-    // elevated deck band + rails
+    // MRT deck band + street shadows under it
+    g.fillStyle(0x000000, 0.22);
+    g.fillRect(0, METRO.deckBottom + 2, METRO.width, 16); // deck shadow on the city
     g.fillStyle(0x57646f);
     g.fillRect(0, METRO.deckTop, METRO.width, METRO.deckBottom - METRO.deckTop);
-    g.fillStyle(0x1d242c);
-    g.fillRect(0, METRO.railY - 4, METRO.width, 4);
-    g.fillRect(0, METRO.railY + 14, METRO.width, 4);
+    // Subway cutaway: the underground express, always visible at the bottom.
+    g.fillStyle(0x14181e);
+    g.fillRect(0, CUTAWAY_TOP, METRO.width, METRO.height - CUTAWAY_TOP);
+    g.fillStyle(0x2a2f36);
+    g.fillRect(0, CUTAWAY_TOP, METRO.width, 6);
+    g.fillStyle(0x0c0f13);
+    g.fillRect(0, SUBWAY.railY - 6, METRO.width, 26); // tunnel bore
   }
 
   private drawPoiSprites(): void {
@@ -201,14 +254,13 @@ export class MetroScene extends Phaser.Scene {
         g.fillStyle(0x6b7a8a, 1);
         g.fillRoundedRect(poi.x, poi.y, poi.w, poi.h, 12);
       }
-      const label = this.add
+      this.add
         .text(cx, poi.y - 10, poi.name, {
           color: '#f8ead2', fontSize: '11px', fontStyle: 'bold',
           stroke: '#0d1420', strokeThickness: 3,
         })
         .setOrigin(0.5, 1)
         .setDepth(4);
-      label.setScale(1);
     }
   }
 
@@ -227,35 +279,33 @@ export class MetroScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     const state = useGameStore.getState();
-    // Ride home: hand control back to the barangay scene.
     if (state.district !== 'metro') {
       this.scene.resume('Barangay');
       this.scene.stop('Metro');
       return;
     }
     this.elapsed += delta;
+    this.updateRailCine(delta);
 
     const { activePoiId, phoneOpen, sim, clock } = state;
-    if (!activePoiId && !phoneOpen) {
+    if (!activePoiId && !phoneOpen && !state.activeRide && !this.cine) {
       const v = new Phaser.Math.Vector2(0, 0);
       if (this.cursors.left.isDown || this.wasd.a.isDown) v.x -= 1;
       if (this.cursors.right.isDown || this.wasd.d.isDown) v.x += 1;
       if (this.cursors.up.isDown || this.wasd.w.isDown) v.y -= 1;
       if (this.cursors.down.isDown || this.wasd.s.isDown) v.y += 1;
-      // touchVector is a shared mutable state object (not a function).
       if (Math.hypot(touchVector.x, touchVector.y) > 0.01) {
         v.add(new Phaser.Math.Vector2(touchVector.x, touchVector.y));
       }
       const speed = 155 * (sim.rainSlowdown() ? 0.82 : 1);
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
       if (v.length() > 0) {
         v.normalize().scale(speed);
-        (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(v.x, v.y);
+        body.setVelocity(v.x, v.y);
       } else {
-        (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+        body.setVelocity(0, 0);
       }
-      if (Math.abs((this.player.body as Phaser.Physics.Arcade.Body).velocity.x) > 12) {
-        this.player.setFlipX((this.player.body as Phaser.Physics.Arcade.Body).velocity.x < 0);
-      }
+      if (Math.abs(body.velocity.x) > 12) this.player.setFlipX(body.velocity.x < 0);
       this.updateNearPoi();
     }
 
@@ -276,7 +326,175 @@ export class MetroScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.phoneKey) && !activePoiId) actions.togglePhone();
   }
 
-  private updateNearPoi(): void {
+  // --- the ride cinematic: walk → board → run → exit ----------------------
+  private startRideCine(vehicle: 'mrt' | 'lrt' | 'subway', fromPoiId: string, _toPoiId: string): void {
+    (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+    if (vehicle === 'lrt') {
+      const from = LRT_STOPS.find((st) => st.poiId === fromPoiId);
+      const to = nextLrtStop(fromPoiId);
+      if (!from || !to) return;
+      this.cine = { vehicle, stage: 'walk', from: from.s, to: to.s, dir: to.s > from.s ? 1 : -1, t: 0, runMs: 0, trainX: 0, trainS: from.s };
+    } else if (vehicle === 'subway') {
+      const xs = SUBWAY.stationXs;
+      const from = xs[0]!;
+      const to = xs[1]!;
+      const dir: 1 | -1 = to > from ? 1 : -1;
+      this.cine = { vehicle, stage: 'walk', from, to, dir, t: 0, runMs: 3000, trainX: from, trainS: 0 };
+    } else {
+      const dir: 1 | -1 = -1; // MRT departure runs west toward San Isidro
+      this.cine = { vehicle, stage: 'walk', from: METRO.stationXs[0]!, to: -260, dir, t: 0, runMs: 3400, trainX: METRO.stationXs[0]!, trainS: 0 };
+    }
+    this.walkToBoardSpot();
+  }
+
+  private walkToBoardSpot(): void {
+    const cine = this.cine!;
+    const spot = cine.vehicle === 'lrt' ? lrtPointAt(cine.from) : null;
+    const targetX = spot ? spot.x : cine.from;
+    const targetY = spot ? spot.y + 40 : cine.vehicle === 'subway' ? SUBWAY.railY - 60 : METRO.railY + 26;
+    this.tweens.add({
+      targets: this.player,
+      x: targetX, y: targetY,
+      duration: 800, ease: 'Sine.easeInOut',
+      onComplete: () => {
+        if (cine.vehicle !== 'lrt') {
+          // climb to the platform (subway: descend; mrt: ascend the stairs)
+          this.tweens.add({
+            targets: this.player,
+            y: cine.vehicle === 'subway' ? SUBWAY.railY + 16 : METRO.railY + 24,
+            alpha: 0.55,
+            duration: 700, ease: 'Sine.easeInOut',
+            onComplete: () => {
+              this.player.setAlpha(1);
+              this.cine!.stage = 'board';
+              this.cine!.t = 0;
+            },
+          });
+        } else {
+          this.cine!.stage = 'board';
+          this.cine!.t = 0;
+        }
+      },
+    });
+  }
+
+  private updateRailCine(delta: number): void {
+    const state = useGameStore.getState();
+    // A ride was booked (store action) — start the cinematic once.
+    if (!this.cine && state.activeRide && ['mrt', 'lrt', 'subway'].includes(state.activeRide.vehicle)) {
+      const ride = state.activeRide as { vehicle: 'mrt' | 'lrt' | 'subway'; fromPoiId: string; toPoiId: string };
+      this.startRideCine(ride.vehicle, ride.fromPoiId, ride.toPoiId);
+    }
+    const cine = this.cine;
+    if (!cine) return;
+    cine.t += delta;
+
+    if (cine.stage === 'board') {
+      // doors open for 600ms, then the player steps through and the train runs
+      if (cine.t > 600) {
+        this.tweens.add({
+          targets: this.player,
+          x: this.player.x + cine.dir * 16,
+          duration: 420, ease: 'Sine.easeIn',
+          onComplete: () => {
+            this.player.setVisible(false); // inside the train
+            cine.stage = 'run';
+            cine.t = 0;
+          },
+        });
+        cine.stage = 'run'; // transition next tick guards re-entry
+      }
+      return;
+    }
+
+    if (cine.stage === 'run') {
+      const eased = Math.min(1, cine.t / cine.runMs);
+      const smooth = eased * eased * (3 - 2 * eased);
+      const dist = cine.to - cine.from;
+      if (cine.vehicle === 'lrt') {
+        cine.trainS = cine.from + dist * smooth;
+        const pt = lrtPointAt(cine.trainS);
+        // the player marker rides INSIDE the train — the camera chases it
+        this.player.setPosition(pt.x, pt.y);
+        if (eased >= 1) this.arriveRailCine();
+        return;
+      }
+      cine.trainX = cine.from + dist * smooth;
+      this.player.setPosition(cine.trainX - cine.dir * 40, cine.vehicle === 'subway' ? SUBWAY.railY : METRO.railY);
+      if (eased >= 1) this.arriveRailCine();
+      return;
+    }
+
+    if (cine.stage === 'exit') {
+      if (cine.t === delta) {
+        // first frame: the player appears at the train door and steps out
+        const doorX = cine.vehicle === 'lrt' ? lrtPointAt(cine.to).x : cine.to;
+        const railTopY = cine.vehicle === 'subway' ? SUBWAY.railY : METRO.railY;
+        this.player.setVisible(true);
+        this.player.setPosition(doorX, railTopY + 16);
+        const exitY = cine.vehicle === 'mrt' ? railTopY + 30 : railTopY - 50; // deck: step down; subway: step up
+        this.tweens.add({
+          targets: this.player,
+          x: doorX - 34,
+          y: exitY,
+          alpha: cine.vehicle === 'mrt' ? 1 : 0.55,
+          duration: 520, ease: 'Sine.easeOut',
+          onComplete: () => this.player.setAlpha(1),
+        });
+      }
+      if (cine.t > 900) {
+        // MRT arrival from San Isidro: walk down to street level
+        if (cine.vehicle === 'mrt') {
+          this.tweens.add({
+            targets: this.player,
+            y: this.player.y + 900, // down the stairs to street level
+            alpha: 0.55,
+            duration: 900, ease: 'Sine.easeInOut',
+            onComplete: () => {
+              this.player.setAlpha(1);
+              const central = POIS.find((p) => p.id === 'poi_metro_central')!;
+              this.player.setPosition(central.x + central.w / 2, central.y + central.h + 26);
+              (this.player.body as Phaser.Physics.Arcade.Body).reset(this.player.x, this.player.y);
+              actions.finishRailCine();
+              this.cine = null;
+            },
+          });
+          cine.stage = 'walk'; // the descend tween owns the rest
+          cine.t = -99999;
+        } else {
+          const dest = POIS.find((p) => p.id === (state.activeRide?.toPoiId ?? ''));
+          if (dest) {
+            this.player.setPosition(dest.x + dest.w / 2, dest.y + dest.h + 26);
+          }
+          (this.player.body as Phaser.Physics.Arcade.Body).reset(this.player.x, this.player.y);
+          actions.finishRailCine();
+          this.cine = null;
+        }
+      }
+    }
+  }
+
+  private arriveRailCine(): void {
+    const cine = this.cine!;
+    if (cine.vehicle === 'mrt') {
+      // left the city toward San Isidro — hand off to the barangay scene
+      this.cameras.main.fadeOut(600, 10, 14, 20);
+      this.time.delayedCall(660, () => {
+        this.cameras.main.fadeIn(600, 10, 14, 20);
+        actions.finishRailCine(); // flips district + teleports home, clears ride
+        this.cine = null;
+        this.player.setVisible(true);
+        this.player.setAlpha(1);
+      });
+      cine.stage = 'exit';
+      cine.t = -99999; // idle — the delayed call finishes it
+      return;
+    }
+    // LRT/subway arrival: doors open, step out at the destination platform.
+    this.cine = { ...cine, stage: 'exit', t: 0 };
+  }
+
+  updateNearPoi(): void {
     let best: PoiData | null = null;
     let bestD = Infinity;
     for (const poi of POIS) {
@@ -295,18 +513,33 @@ export class MetroScene extends Phaser.Scene {
     }
   }
 
+  // --- visible track: ballast, sleepers, catenary, stations ---------------
+  private drawTrack(g: Phaser.GameObjects.Graphics, y: number, x0: number, x1: number, color: number): void {
+    g.fillStyle(0x2f363d); // ballast bed
+    g.fillRect(x0, y - 8, x1 - x0, 26);
+    g.fillStyle(0x3c3126); // sleepers
+    for (let x = x0; x < x1; x += 16) g.fillRect(x, y - 5, 9, 20);
+    g.fillStyle(0x8a959e); // rails
+    g.fillRect(x0, y - 6, x1 - x0, 2);
+    g.fillRect(x0, y + 8, x1 - x0, 2);
+    // catenary poles + wire
+    for (let x = x0 + 90; x < x1; x += 180) {
+      g.fillStyle(0x565f68);
+      g.fillRect(x - 3, y - 40, 6, 46);
+      g.fillRect(x - 26, y - 40, 52, 5);
+      g.lineStyle(1, 0x1a1f24, 0.8);
+      g.lineBetween(x0, y - 30, x1, y - 30);
+      g.lineStyle(1, 0x000000, 1);
+      g.fillStyle(0x565f68);
+    }
+    void color;
+  }
+
   private drawRailAndTrains(): void {
     const g = this.railGfx;
     g.clear();
-    // pylons from deck to street
-    g.fillStyle(0x3c4650);
-    for (let x = 120; x < METRO.width; x += 180) {
-      g.fillRect(x - 8, METRO.deckBottom, 16, 740);
-      g.fillStyle(0x2f3841);
-      g.fillRect(x - 14, 1074, 28, 12);
-      g.fillStyle(0x3c4650);
-    }
-    // station platforms at deck level + roofs + stairs
+    // MRT express line (deck band already drawn in the base layer)
+    this.drawTrack(g, METRO.railY, 0, METRO.width, 0x1e6fb8);
     for (const sx of METRO.stationXs) {
       g.fillStyle(0x6c7a86);
       g.fillRect(sx - METRO.platformW / 2, METRO.deckTop - 34, METRO.platformW, 30);
@@ -319,44 +552,161 @@ export class MetroScene extends Phaser.Scene {
       g.fillStyle(0x8a959e);
       g.fillRect(sx - 16, METRO.deckTop + 26, 32, 60);
     }
-    const t = this.trainGfx;
-    t.clear();
-    for (const train of trainsAt(this.elapsed)) this.drawTrain(t, train);
+    // pylons down to the street (below the MRT deck)
+    g.fillStyle(0x3c4650);
+    for (let x = 120; x < METRO.width; x += 180) {
+      g.fillRect(x - 8, METRO.deckBottom, 16, 740);
+      g.fillStyle(0x2f3841);
+      g.fillRect(x - 14, 1074, 28, 12);
+      g.fillStyle(0x3c4650);
+    }
+    // LRT ring deck (thin elevated band along the whole perimeter)
+    const c = LRT.ringCorners;
+    for (let i = 0; i < 4; i++) {
+      const a = c[i]!;
+      const b = c[(i + 1) % 4]!;
+      const horiz = a.y === b.y;
+      if (horiz) {
+        const x0 = Math.min(a.x, b.x);
+        g.fillStyle(0x000000, 0.18);
+        g.fillRect(x0, a.y + 18, Math.abs(b.x - a.x), 10); // shadow on the blocks
+        this.drawTrack(g, a.y, x0, Math.max(a.x, b.x), 0x2e7d46);
+      } else {
+        const y0 = Math.min(a.y, b.y);
+        g.fillStyle(0x000000, 0.18);
+        g.fillRect(a.x + 18, y0, 10, Math.abs(b.y - a.y));
+        this.drawTrack(g, a.y, 0, 0, 0x2e7d46);
+        // vertical segment: draw rotated sleepers manually
+        g.fillStyle(0x2f363d);
+        g.fillRect(a.x - 8, y0, 26, Math.abs(b.y - a.y));
+        g.fillStyle(0x3c3126);
+        for (let y = y0; y < Math.max(a.y, b.y); y += 16) g.fillRect(a.x - 5, y, 20, 9);
+        g.fillStyle(0x8a959e);
+        g.fillRect(a.x - 6, y0, 2, Math.abs(b.y - a.y));
+        g.fillRect(a.x + 8, y0, 2, Math.abs(b.y - a.y));
+      }
+    }
+    // LRT stop platforms + names
+    for (const st of LRT_STOPS) {
+      const pt = lrtPointAt(st.s);
+      g.fillStyle(0x6c7a86);
+      g.fillRect(pt.x - 55, pt.y - 26, 110, 22);
+      g.fillStyle(0x2e7d46);
+      g.fillRect(pt.x - 55, pt.y - 32, 110, 8);
+    }
+    // Subway cutaway: stations + always-running trains
+    for (const sx of SUBWAY.stationXs) {
+      g.fillStyle(0x31383f);
+      g.fillRect(sx - 130, CUTAWAY_TOP + 6, 260, METRO.height - CUTAWAY_TOP - 6);
+      g.fillStyle(0x14181e);
+      g.fillRect(sx - 96, SUBWAY.railY - 6, 192, 26);
+      g.fillStyle(0xf2c14e);
+      g.fillRect(sx - 130, CUTAWAY_TOP + 6, 260, 4);
+      g.fillStyle(0x8a959e);
+      g.fillRect(sx - 14, CUTAWAY_TOP + 10, 28, 30); // stair shaft
+    }
+    this.drawTrack(g, SUBWAY.railY, 0, METRO.width, 0x3b6fd6);
+    for (const train of subwayTrainsAt(this.elapsed)) {
+      this.drawCar(tgFix(this.trainGfx), train.x, train.dir, SUBWAY.cars, SUBWAY.railY, SUBWAY.carLen, SUBWAY.carGap, {
+        body: 0x3b6fd6, stripe: 0xe8f2ec, door: 0x12223a, win: 0xbfe0ef,
+      }, train.heads, train.doorOpen, 16);
+    }
+    // MRT trains
+    for (const train of trainsAt(this.elapsed)) {
+      this.drawCar(tgFix(this.trainGfx), train.x, train.dir, METRO.cars, METRO.railY, METRO.carLen, METRO.carGap, {
+        body: 0xf2c14e, stripe: 0xd64541, door: 0x143a56, win: 0x9fc4e0,
+      }, train.heads, train.doorOpen, 34);
+    }
+    // LRT trains: rotated textures along the ring
+    this.syncLrtImages();
+    // The player's cine train rides its own rail.
+    this.drawCineTrain();
   }
 
-  private drawTrain(t: Phaser.GameObjects.Graphics, train: TrainState): void {
-    const carLen = METRO.carLen;
-    const gap = METRO.carGap;
-    const y = METRO.railY;
-    for (let car = 0; car < METRO.cars; car++) {
-      const tail = train.x - car * (carLen + gap) * train.dir;
-      const left = Math.min(tail, tail - carLen * train.dir);
-      const bodyY = y - 18;
-      t.fillStyle(0xf2c14e);
-      t.fillRect(left, bodyY, carLen, 34);
-      t.fillStyle(0x1e6fb8);
-      t.fillRect(left, bodyY + 22, carLen, 12);
-      t.fillStyle(0xd64541);
-      t.fillRect(left, bodyY + 12, carLen, 4);
-      const heads = train.heads[car] ?? 4;
+  private syncLrtImages(): void {
+    const trains = lrtTrainsAt(this.elapsed);
+    const needed = trains.length * LRT.cars;
+    while (this.lrtImages.length < needed) {
+      const img = this.add.image(0, 0, 'lrt_car').setDepth(9);
+      this.lrtImages.push(img);
+    }
+    let idx = 0;
+    for (const train of trains) {
+      for (let car = 0; car < LRT.cars; car++) {
+        const img = this.lrtImages[idx++]!;
+        const back = train.s - car * (LRT.carLen + 6);
+        const pt = lrtPointAt(back);
+        img.setPosition(pt.x, pt.y - 8);
+        img.setRotation(Math.atan2(train.dirY, train.dirX));
+        img.setVisible(!this.cine || this.cine.vehicle !== 'lrt' || true);
+      }
+    }
+    for (let i = idx; i < this.lrtImages.length; i++) this.lrtImages[i]!.setVisible(false);
+  }
+
+  private drawCineTrain(): void {
+    const cine = this.cine;
+    const g = tgFix(this.cineTrainGfx);
+    g.clear();
+    if (!cine) return;
+    if (cine.stage !== 'run' && cine.stage !== 'board' && cine.stage !== 'exit') return;
+    if (cine.vehicle === 'lrt') {
+      // the cine LRT train is drawn over the ambient ones at its ring position
+      const pt = lrtPointAt(cine.trainS);
+      const img = this.add.image(pt.x, pt.y - 8, 'lrt_car').setRotation(Math.atan2(pt.dirY, pt.dirX)).setDepth(9);
+      this.time.delayedCall(0, () => img.destroy());
+      return;
+    }
+    const railY = cine.vehicle === 'subway' ? SUBWAY.railY : METRO.railY;
+    const cars = cine.vehicle === 'subway' ? SUBWAY.cars : METRO.cars;
+    const carLen = cine.vehicle === 'subway' ? SUBWAY.carLen : METRO.carLen;
+    const carGap = cine.vehicle === 'subway' ? SUBWAY.carGap : METRO.carGap;
+    this.drawCar(g, cine.trainX, cine.dir, cars, railY, carLen, carGap, cine.vehicle === 'subway' ? {
+      body: 0x3b6fd6, stripe: 0xe8f2ec, door: 0x12223a, win: 0xbfe0ef,
+    } : {
+      body: 0xf2c14e, stripe: 0xd64541, door: 0x143a56, win: 0x9fc4e0,
+    }, cars === METRO.cars ? [4, 5, 6] : [4, 5, 6, 5], cine.stage === 'board' || cine.stage === 'exit', 34);
+  }
+
+  // One train: cars from nose backwards, passenger heads, doors, headlight.
+  private drawCar(
+    t: Phaser.GameObjects.Graphics,
+    nose: number,
+    dir: 1 | -1,
+    cars: number,
+    railY: number,
+    carLen: number,
+    carGap: number,
+    livery: { body: number; stripe: number; door: number; win: number },
+    heads: number[],
+    doorOpen: boolean,
+    bodyH: number,
+  ): void {
+    for (let car = 0; car < cars; car++) {
+      const tail = nose - car * (carLen + carGap) * dir;
+      const left = Math.min(tail, tail - carLen * dir);
+      const bodyY = railY - bodyH / 2 - 2;
+      t.fillStyle(livery.body);
+      t.fillRect(left, bodyY, carLen, bodyH);
+      t.fillStyle(livery.stripe);
+      t.fillRect(left, bodyY + bodyH - 12, carLen, 6);
       for (let w = 0; w < 4; w++) {
-        const wx = left + 8 + w * 20;
-        const door = train.doorOpen && (w === 1 || w === 3);
-        t.fillStyle(door ? 0x143a56 : 0x9fc4e0);
-        t.fillRect(wx, bodyY + 4, 14, 12);
-        if (!door && w < heads) {
+        const wx = left + 8 + w * ((carLen - 20) / 4);
+        const door = doorOpen && (w === 1 || w === 3);
+        t.fillStyle(door ? livery.door : livery.win);
+        t.fillRect(wx, bodyY + 5, 13, 11);
+        if (!door && w < (heads[car] ?? 4)) {
           t.fillStyle(0xe8b98a);
-          t.fillCircle(wx + 7, bodyY + 9, 3);
+          t.fillCircle(wx + 6, bodyY + 10, 3);
         }
       }
       t.fillStyle(0x10151b);
-      t.fillCircle(left + 16, y + 16, 5);
-      t.fillCircle(left + carLen - 16, y + 16, 5);
+      t.fillCircle(left + 14, railY + 4, 5);
+      t.fillCircle(left + carLen - 14, railY + 4, 5);
     }
-    // headlight at the nose
     t.fillStyle(0xfff2b0);
-    const noseX = train.dir === 1 ? train.x : train.x - carLen * METRO.cars - gap * (METRO.cars - 1);
-    t.fillCircle(train.dir === 1 ? noseX - 2 : noseX + 2, y + 10, 3);
+    const noseX = dir === 1 ? nose : nose - cars * carLen - (cars - 1) * carGap;
+    t.fillCircle(dir === 1 ? noseX - 2 : noseX + 2, railY - 2, 3);
   }
 
   private drawWalkers(delta: number): void {
@@ -410,4 +760,10 @@ export class MetroScene extends Phaser.Scene {
       });
     }
   }
+}
+
+// Graphics is stored once; the previous per-frame clear pattern needs the same
+// object back — Graphics implements Graphics, so identity passthrough.
+function tgFix(g: Phaser.GameObjects.Graphics): Phaser.GameObjects.Graphics {
+  return g;
 }

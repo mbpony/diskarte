@@ -425,8 +425,8 @@ export class BarangayScene extends Phaser.Scene {
     if (!this.ride && state.activeRide) this.beginRide(state.activeRide.vehicle, state.activeRide.toPoiId);
     if (this.ride) {
       this.advanceRide(delta);
-    } else if (activePoiId || state.phoneOpen) {
-      body.setVelocity(0, 0);
+    } else if (activePoiId || state.phoneOpen || state.activeRide) {
+      body.setVelocity(0, 0); // rail cinematics tween the chibi themselves
     } else {
       // Polished physics: normalized diagonals + smooth accel/decel.
       let ix = 0;
@@ -539,7 +539,36 @@ export class BarangayScene extends Phaser.Scene {
 
   // --- travel cinematics -------------------------------------------------
 
-  private beginRide(vehicle: 'jeepney' | 'tricycle' | 'bangka', toPoiId: string): void {
+  private beginRide(vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway', toPoiId: string): void {
+    if (vehicle === 'lrt' || vehicle === 'subway') {
+      useGameStore.setState({ activeRide: null }); // metro-only lines — defensive
+      return;
+    }
+    if (vehicle === 'mrt') {
+      const ride = useGameStore.getState().activeRide;
+      if (ride?.targetDistrict !== 'metro') {
+        useGameStore.setState({ activeRide: null }); // arrived home — teleport did its job
+        return;
+      }
+      // DEPARTURE cinematic: walk through the concourse, fade, hand off to Metro.
+      const station = POIS.find((q) => q.id === toPoiId);
+      if (!station) return;
+      const doorX = station.x + station.w / 2;
+      const doorY = station.y + station.h + 26;
+      this.tweens.add({
+        targets: this.player,
+        x: doorX, y: doorY,
+        duration: 900, ease: 'Sine.easeInOut',
+        onComplete: () => {
+          this.cameras.main.fadeOut(650, 10, 14, 20);
+          this.time.delayedCall(720, () => {
+            useGameStore.setState({ district: 'metro', pendingTeleportPoiId: 'poi_metro_central' });
+            this.cameras.main.fadeIn(650, 10, 14, 20);
+          });
+        },
+      });
+      return;
+    }
     const dest = POIS.find((p) => p.id === toPoiId);
     if (!dest) return;
     let v: Vehicle;

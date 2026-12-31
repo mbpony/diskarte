@@ -251,6 +251,38 @@ export function InteractionModal(): JSX.Element | null {
         )}
 
         {poi.kind === 'travel' && <TransportSection poiId={poi.id} />}
+        {['poi_metro_lrt_market', 'poi_metro_lrt_tech', 'poi_metro_lrt_office'].includes(poi.id) && (
+          <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">LRT circulator — banoy na paikot ng distrito</h3>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">₱15, 8 minuto — susunod na stop ang makikita mo sa riles.</span>
+              <button
+                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-400"
+                onClick={() => actions.rideLrt()}
+              >
+                🚋 Sakay
+              </button>
+            </div>
+          </section>
+        )}
+        {(poi.id === 'poi_metro_subway_central' || poi.id === 'poi_metro_subway_east') && (
+          <section className="mt-3 rounded-lg bg-indigo-500/10 p-3 ring-1 ring-indigo-400/30">
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-200">Subway express — sa ilalim ng lungsod</h3>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">
+                {poi.id === 'poi_metro_subway_central'
+                  ? '₱20, 10 minuto — deretso Tala East. Bababa ka sa hagdan.'
+                  : '₱20 pauwing Central. Kitang-kita ang tren sa tunnel.'}
+              </span>
+              <button
+                className="shrink-0 rounded bg-indigo-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-400"
+                onClick={() => actions.rideSubway()}
+              >
+                🚇 Sakay
+              </button>
+            </div>
+          </section>
+        )}
         {(poi.id === 'poi_mrt_san_isidro' || poi.id === 'poi_metro_central') && (
           <section className="mt-3 rounded-lg bg-sky-500/10 p-3 ring-1 ring-sky-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-sky-200">MRT — riles papuntang Metropolis</h3>

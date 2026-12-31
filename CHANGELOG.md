@@ -5,6 +5,19 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Rail quality pass — visible tracks + the LRT + the subway (metro v2):**
+  every line now shows its track: ballast bed, wooden sleepers, twin rails,
+  catenary poles with cross beams and wire, deck shadows on the city. The
+  **LRT circulator** (green, 2-car trains) loops the district on an elevated
+  ring — Pamilihang Metro → Tala Tech → Torre Apostol (₱15, 8 min hop, next
+  stop logic). The **subway express** runs in a visible tunnel cutaway under
+  the avenue (blue 4-car trains, lit windows, stair shafts; ₱20, 10 min,
+  5AM–11PM) connecting Central and Tala East entrances. All rides play a real
+  **boarding cinematic**: the chibi walks to the platform, climbs/descends
+  the stairs, boards through open doors, rides INSIDE the train while the
+  camera chases, then steps out at the destination (MRT arrival also walks
+  down to street level). MRT departure/arrival uses camera fades for the
+  district hand-off. 54→59 POIs.
 - **The Metropolis + MRT (rail v1):** a third district — MetroScene with a
   grid of towers and an elevated rail line. Two trains shuttle endlessly
   between MRT Central and Tala East (dwell with open doors + swapping

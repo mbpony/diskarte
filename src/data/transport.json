@@ -44,5 +44,15 @@
     "minutes": 14,
     "startHour": 5,
     "endHour": 22
+  },
+  "lrt": {
+    "fareCentavos": 1500,
+    "minutes": 8
+  },
+  "subway": {
+    "fareCentavos": 2000,
+    "minutes": 10,
+    "startHour": 5,
+    "endHour": 23
   }
 }

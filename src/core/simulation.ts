@@ -679,6 +679,35 @@ export class Simulation {
     });
   }
 
+  rideLocalRail(line: 'lrt' | 'subway', atPoiId: string): Result<{ message: string; toPoiId: string }> {
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (line === 'lrt') {
+      const svc = this.deps.transport.lrt;
+      const stops = ['poi_metro_lrt_market', 'poi_metro_lrt_tech', 'poi_metro_lrt_office'];
+      if (!stops.includes(atPoiId)) return err('Sumakay sa LRT stop — yan ay hindi ring stop.');
+      if (hour < 5 || hour >= 22) return err('Ang LRT ay 5:00 AM – 10:00 PM lang.');
+      const idx = stops.indexOf(atPoiId);
+      const next = stops[(idx + 1) % stops.length]!;
+      const target = this.deps.pois.find((p) => p.id === next);
+      const paid = this.deps.tx.purchase(toCentavos(svc.fareCentavos), 'LRT fare');
+      if (!paid.ok) return paid;
+      this.advanceMinutes(svc.minutes);
+      return ok({ message: `LRT circulator — papuntang ${target?.name ?? next}. ₱${svc.fareCentavos / 100}.`, toPoiId: next });
+    }
+    const svc = this.deps.transport.subway;
+    const pair = ['poi_metro_subway_central', 'poi_metro_subway_east'];
+    if (!pair.includes(atPoiId)) return err('Bumaba sa subway entrance — hindi yan subway station.');
+    if (hour < svc.startHour || hour >= svc.endHour) {
+      return err(`Sarado ang subway (${svc.startHour}:00 AM – ${svc.endHour - 12}:00 PM) — tulog pa ang mga riles.`);
+    }
+    const next = atPoiId === pair[0] ? pair[1]! : pair[0]!;
+    const target = this.deps.pois.find((p) => p.id === next);
+    const paid = this.deps.tx.purchase(toCentavos(svc.fareCentavos), 'Subway fare');
+    if (!paid.ok) return paid;
+    this.advanceMinutes(svc.minutes);
+    return ok({ message: `Subway express — papuntang ${target?.name ?? next}. ₱${svc.fareCentavos / 100}, ${svc.minutes} min.`, toPoiId: next });
+  }
+
   // Park benches: free rest, small recovery (GDD §5.3 #15).
   restAtPark(atPoiId: string): Result<string> {
     if (atPoiId !== 'poi_park') return err('Find a bench at the park');

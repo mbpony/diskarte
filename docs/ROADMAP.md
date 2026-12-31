@@ -22,8 +22,13 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
    animated trains (dwell/run cycles, boarding passengers, driver), San
    Isidro terminal + MRT Central + Tala East stations, ₱35 fare inter-district
    rides, Torre Apostol + Tala Tech Park careers (₱900/₱750, skill-gated),
-   Pamilihang Metro, Plaza ng Metropolis. Still open:
-   - LRT loop line + more stations, commuter rail through Sta. Elena
+   Pamilihang Metro, Plaza ng Metropolis.
+   **STEP 2 SHIPPED (round 38):** visible track everywhere (ballast, sleepers,
+   catenary, deck shadows), the LRT circulator ring (3 stops, ₱15 hops), the
+   subway express in a tunnel cutaway (₱20, Central↔Tala East), and real
+   boarding cinematics on every ride (walk → stairs → doors → inside the
+   train → step out). Still open:
+   - commuter rail through Sta. Elena
    - inter-island barko routes + eroplano
    - denser city content: corporate offices (M3 careers), universities, big malls
 5. **Recreation v2** — more playable minigames on the established pattern

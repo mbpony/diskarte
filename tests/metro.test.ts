@@ -71,20 +71,29 @@ describe('MRT rides — fare, hours, direction', () => {
     expect(fresh.sim.rideMrt('poi_mrt_san_isidro').ok).toBe(false);
   });
 
-  it('the store action flips the district and queues the teleport', () => {
+  it('rideMrt books the ride; finishRailCine flips the district (cinematic hand-off)', () => {
     const store = useGameStore;
     makeGame();
     store.setState({ activePoiId: 'poi_mrt_san_isidro', district: 'san_isidro', activeRide: null });
     actions.rideMrt();
+    // the cinematic owns the flip: the ride is booked, the district waits
+    expect(store.getState().activeRide?.vehicle).toBe('mrt');
+    expect(store.getState().activeRide?.targetDistrict).toBe('metro');
+    expect(store.getState().activeRide?.fromPoiId).toBe('poi_mrt_san_isidro');
+    expect(store.getState().district).toBe('san_isidro');
+    expect(store.getState().activePoiId).toBeNull();
+    actions.finishRailCine(); // the scene calls this at the end of the ride
     expect(store.getState().district).toBe('metro');
     expect(store.getState().pendingTeleportPoiId).toBe('poi_metro_central');
-    expect(store.getState().activePoiId).toBeNull();
+    expect(store.getState().activeRide).toBeNull();
     // and back home
-    store.setState({ activePoiId: 'poi_metro_central' });
+    store.setState({ activePoiId: 'poi_metro_central', pendingTeleportPoiId: null });
     actions.rideMrt();
+    expect(store.getState().activeRide?.targetDistrict).toBe('san_isidro');
+    actions.finishRailCine();
     expect(store.getState().district).toBe('san_isidro');
     expect(store.getState().pendingTeleportPoiId).toBe('poi_mrt_san_isidro');
-    store.setState({ activePoiId: null, pendingTeleportPoiId: null, district: 'san_isidro' });
+    store.setState({ activePoiId: null, pendingTeleportPoiId: null, district: 'san_isidro', activeRide: null });
   });
 });
 
@@ -114,9 +123,10 @@ describe('the Metropolis — real places, real jobs', () => {
     expect(isMetroPoi('poi_metro_office')).toBe(true);
     expect(isMetroPoi('poi_mrt_san_isidro')).toBe(false);
     const barangayCount = data.pois.filter((p) => !isMetroPoi(p.id)).length;
-    expect(barangayCount).toBe(data.pois.length - 6); // 5 metro POIs + central? no — central is metro
+    expect(barangayCount).toBe(data.pois.length - 11); // 6 metro POIs + 3 LRT stops + 2 subway entrances
     expect(data.pois.filter((p) => isMetroPoi(p.id)).map((p) => p.id)).toEqual([
       'poi_metro_central', 'poi_metro_east', 'poi_metro_office', 'poi_metro_tech', 'poi_metro_market', 'poi_metro_plaza',
+      'poi_metro_lrt_market', 'poi_metro_lrt_tech', 'poi_metro_lrt_office', 'poi_metro_subway_central', 'poi_metro_subway_east',
     ]);
   });
 
