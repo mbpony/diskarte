@@ -26,6 +26,7 @@ import { TennisGame } from '../ui/TennisGame';
 import { BowlingGame } from '../ui/BowlingGame';
 import { BadmintonGame } from '../ui/BadmintonGame';
 import { BoxingGame } from '../ui/BoxingGame';
+import { FishingGame } from '../ui/FishingGame';
 import { PoachModal } from '../ui/PoachModal';
 import { audio } from '../core/audio/audioEngine';
 import { TitleScreen } from '../ui/TitleScreen';
@@ -84,6 +85,7 @@ function MinigameHost(): JSX.Element | null {
   if (minigame === 'bowling') return <BowlingGame />;
   if (minigame === 'badminton') return <BadmintonGame />;
   if (minigame === 'boxing') return <BoxingGame />;
+  if (minigame === 'fishing') return <FishingGame />;
   return null;
 }
 

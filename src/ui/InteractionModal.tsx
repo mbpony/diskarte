@@ -271,7 +271,7 @@ export function InteractionModal(): JSX.Element | null {
         {(poi.kind === 'home' || poi.id === 'poi_se_homes') && <WardrobeSection />}
 
         {(poi.id === 'poi_chapel' || poi.id === 'poi_se_chapel') && <ChapelSection poiId={poi.id} />}
-        {(poi.id === 'poi_basketball' || poi.id === 'poi_se_basketball' || poi.kind === 'recreation') && (
+        {(poi.id === 'poi_basketball' || poi.id === 'poi_se_basketball' || poi.kind === 'recreation' || poi.id === 'poi_se_fish_port') && (
           <RecreationSection poiId={poi.id} />
         )}
 

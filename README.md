@@ -95,9 +95,11 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   Aling Rosa, bank installment reminders, and a nightly kapitbahay text
 - **Recreation & hobbies:** basketball, volleyball, swimming, tennis, baseball,
   billiards, darts, bowling (learn the pocket line for strikes), badminton
-  (smash high, lift low — real rally rules vs Berto) and boxing pad work
-  (±74ms perfect timing) across the Sports Complex, Rec Hall, barangay courts,
-  the bowling center and the boxing gym — hobby levels grow with every session,
+  (smash high, lift low — real rally rules vs Berto), boxing pad work
+  (±74ms perfect timing) and **fishing sa bangka** (cast deep for tuna, hook
+  the kagat, reel with feel — surges snap greedy lines) across the Sports
+  Complex, Rec Hall, barangay courts, the bowling center, the boxing gym and
+  the Sta. Elena fish port — hobby levels grow with every session,
   and Lv 3+ players can join Sunday barangay leagues (Day 7, 14, 21…) for real
   prize pots. The full metropolis/bangka/eroplano vision lives in
   docs/ROADMAP.md.

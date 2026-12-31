@@ -19,7 +19,14 @@ All notable changes to **DISKARTE** are documented here.
   matching side: ±74ms = PERFECT, ±158ms = good, sleep on it = miss. 16 pads,
   12+ perfect takes the ₱35 pot (₱50 session).
 - **Three new POIs + sprites:** bowling center, covered badminton court, and
-  the boxing gym on the map (47 POIs, 12 recreation activities).- **Second barangay — Sta. Elena:** countryside crossing (rice paddies, river,
+  the boxing gym on the map (47 POIs, 12 recreation activities).
+- **Fishing sa bangka (🎣, maritime v2):** rent a bangka at the Sta. Elena
+  fish port (₱30 bait & boat) and fish the deep — cast-power meter (far casts
+  reach tuna country), the kagat window shrinks for strong fish, and the reel
+  is a real fight: HOLD pulls, but every fish SURGES ("HUMUHUGOT!") and pure
+  greed snaps the lanya. 7 species from lumang sapatos (₱5) to tuna (₱120),
+  3 casts per trip, the haul sells as prize income. Probed curve: fast hands
+  + early release land 3/3 (₱124 avg), beginners take hipon/tilapia (₱71).- **Second barangay — Sta. Elena:** countryside crossing (rice paddies, river,
   wooden bridge), 11 new POIs, 7 new sprites (market stalls, plaza, fish port,
   rice mill, fruit stand, nipa hut, carabao), and route 2 "San Isidro – Sta.
   Elena Line" (₱18, 25 min). Tricycles refuse cross-district hops.

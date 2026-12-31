@@ -120,7 +120,7 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
-  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | 'bowling' | 'badminton' | 'boxing' | null;
+  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | 'bowling' | 'badminton' | 'boxing' | 'fishing' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
   activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka'; toPoiId: string } | null;
@@ -436,6 +436,35 @@ export const actions = {
   },
   closeMinigame(): void {
     useGameStore.setState({ minigame: null });
+    bump();
+  },
+  startFishing(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_fishing', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'fishing', toast: r.value });
+    bump();
+  },
+  finishFishing(totalCentavos: number, caught: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (totalCentavos > 0) {
+      result = sim.sellCatch(totalCentavos, `Benta ng huli — ${caught} isda mula sa bangka`);
+      useGameStore.setState({ toast: result.ok ? result.value : result.error });
+    } else {
+      useGameStore.setState({ toast: 'Walang huli kahit isa… ganyan talaga ang dagat.' });
+    }
+    let mood;
+    if (totalCentavos >= 9000) {
+      mood = sim.moodBonus(8, 'Bangis ng huli mo — pasabog sa palengke! Mood +8.');
+    } else if (caught >= 2) {
+      mood = sim.moodBonus(5, 'Magandang trapo. Mood +5.');
+    } else if (caught >= 1) {
+      mood = sim.moodBonus(3, 'May maidadagdag sa ulam. Mood +3.');
+    } else {
+      mood = sim.moodBonus(1, 'Bait lang ng bait — swerte bukas. Mood +1.');
+    }
+    useGameStore.setState({ minigame: null, toast: mood.ok ? mood.value : mood.error });
     bump();
   },
   startBowling(atPoiId: string): void {

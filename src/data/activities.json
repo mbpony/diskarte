@@ -142,5 +142,17 @@
     "moodGain": 14,
     "prizeCentavos": 3500,
     "league": false
+  },
+  {
+    "id": "act_fishing",
+    "name": "Maningisd sa bangka",
+    "venuePoiId": "poi_se_fish_port",
+    "costCentavos": 3000,
+    "minutes": 45,
+    "energyCost": 14,
+    "hungerCost": 6,
+    "moodGain": 12,
+    "prizeCentavos": 0,
+    "league": false
   }
 ]

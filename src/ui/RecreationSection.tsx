@@ -107,6 +107,15 @@ export function RecreationSection(props: { poiId: string }): JSX.Element {
                     🏸 Tira
                   </button>
                 )}
+                {a.id === 'act_fishing' && (
+                  <button
+                    className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"
+                    onClick={() => actions.startFishing(props.poiId)}
+                    title="Rent a bangka — cast, hook, reel with feel. Benta ang huli sa port!"
+                  >
+                    🎣 Huli
+                  </button>
+                )}
                 {a.id === 'act_boxing' && (
                   <button
                     className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"

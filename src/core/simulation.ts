@@ -853,6 +853,13 @@ export class Simulation {
   }
 
   // Minigame side bets & bonuses — every peso still hits the ledger (§9.8).
+  sellCatch(amountCentavos: number, reason: string): Result<string> {
+    const c = toCentavos(amountCentavos);
+    this.deps.wallet.credit(c, 'cash');
+    this.deps.ledger.record('prize', c, this.deps.wallet.total(), reason);
+    return ok(`${reason} — ₱${(c / 100).toFixed(0)} cash.`);
+  }
+
   sideBetWin(amountCentavos: number, reason: string): Result<string> {
     const prize = toCentavos(amountCentavos);
     this.deps.wallet.credit(prize, 'cash');
