@@ -29,7 +29,9 @@
     "currentJob": null,
     "workedDays": [],
     "educationProgress": 0,
-    "orientationDaysDone": 0
+    "orientationDaysDone": 0,
+    "discipline": 0.7,
+    "performance": []
   },
   "overdue": [],
   "prices": [

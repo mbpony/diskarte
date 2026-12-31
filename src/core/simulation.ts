@@ -7,7 +7,7 @@ import type { TransactionService } from './finance/transaction';
 import type { Needs } from './needs/needs';
 import type { Inventory } from './inventory/inventory';
 import type { CareerService } from './career/career';
-import { PROMOTION_AFTER_DAYS } from './career/career';
+import { PROMOTION_AFTER_DAYS, PROMOTION_MIN_PERFORMANCE } from './career/career';
 import { evaluateHiring } from './career/hiring';
 import { computePayWithStub, type PayStub } from './career/payroll';
 import type { DocumentsService } from './documents/documents';
@@ -54,15 +54,28 @@ export interface SimulationDeps {
 
 export interface JobOutcome { accepted: boolean; reason: string; breakdown: string; }
 
+// §17.6 Sleep/Summary screen data.
+export interface DaySummary { day: number; earned: number; spent: number; worked: boolean; }
+
 // The game master: orchestrates time, money, needs, documents, career and expenses.
 // Domain services stay pure; every rule that touches several systems lives here.
 export class Simulation {
   private pendingDecayMinutes = 0;
   private notice: string | null = null;
   private lastPayStub: PayStub | null = null;
+  private dayStats = { earned: 0, spent: 0 };
+  private lastSummary: DaySummary | null = null;
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
+    // Every centavo flows through the ledger — observe it for the day summary.
+    deps.ledger.onRecord = (entry) => {
+      if (entry.kind === 'salary') this.dayStats.earned += entry.amount;
+      else if (entry.kind === 'event') {
+        if (entry.amount >= 0) this.dayStats.earned += entry.amount;
+        else this.dayStats.spent += -entry.amount;
+      } else this.dayStats.spent += entry.amount;
+    };
   }
 
   // --- time -----------------------------------------------------------------
@@ -80,12 +93,13 @@ export class Simulation {
   }
 
   sleep(): Result<string> {
-    const now = this.deps.clock.now();
-    const minutesTo6AM = 24 * 60 - Math.floor(now.minutes) + 6 * 60;
+    const minutesTo6AM = 24 * 60 - Math.floor(this.deps.clock.now().minutes) + 6 * 60;
     this.advanceMinutes(minutesTo6AM);
     this.deps.needs.apply({ energy: 90, mood: 10 });
     return ok('Slept until 6:00 AM — a new day begins.');
   }
+
+  getLastDaySummary(): DaySummary | null { return this.lastSummary; }
 
   private afterTimeMoved(before: ClockState): void {
     const after = this.deps.clock.now();
@@ -104,6 +118,7 @@ export class Simulation {
 
   // Barangay texture: one roll per day — festival, weather, economy, or quiet.
   private startOfDay(newDay: number): void {
+    this.dayStats = { earned: 0, spent: 0 };
     const event = this.deps.events.rollForDay(newDay);
     if (event) this.applyEvent(event);
   }
@@ -133,6 +148,8 @@ export class Simulation {
   }
 
   private endOfDay(completedDay: number): void {
+    // Payroll clears worked days as it pays, so capture "did they work?" first.
+    const workedToday = this.deps.career.hasWorked(completedDay);
     // payroll (uses the promoted job data when a promotion is active)
     const job = this.currentJobData();
     if (job) {
@@ -149,8 +166,9 @@ export class Simulation {
         this.deps.career.clearWorkedDays(credit.fromDay, credit.toDay);
       }
     }
-    // goal counters
-    if (this.deps.career.hasWorked(completedDay)) this.deps.goals.bump('daysEmployed');
+    // goal counters + discipline (§12.7: skipping shifts damages discipline)
+    if (workedToday) this.deps.goals.bump('daysEmployed');
+    else if (this.deps.career.currentJob()) this.deps.career.daySkipped();
     // documents arriving overnight
     this.deps.documents.tickDay(completedDay + 1);
     // bills
@@ -162,6 +180,13 @@ export class Simulation {
         this.deps.expenses.markUnpaid(charge.expenseId, charge.amount, completedDay);
       }
     }
+    // §17.6: the day's recap settles once payroll and bills are final.
+    this.lastSummary = {
+      day: completedDay,
+      earned: this.dayStats.earned,
+      spent: this.dayStats.spent,
+      worked: workedToday,
+    };
   }
 
   // --- shopping -------------------------------------------------------------
@@ -292,12 +317,19 @@ export class Simulation {
       return err(`Work hours are ${WORK_HOUR_START}:00 AM – ${WORK_HOUR_END}:00 PM`);
     }
     if (this.deps.needs.get().energy < 15) return err('Too exhausted to work — sleep first');
+    // §12.7: performance from condition at shift start — visible, never a hidden dice roll.
+    const n = this.deps.needs.get();
+    const score =
+      0.4 * (n.energy / 100) + 0.3 * (n.hunger / 100) +
+      0.2 * (n.mood / 100) + 0.1 * this.deps.career.disciplineLevel;
+    this.deps.career.recordPerformance(score);
+    const label = score >= 0.8 ? 'Excellent' : score >= 0.65 ? 'Good' : score >= 0.5 ? 'Fair' : 'Poor';
     this.deps.career.markWorked(this.deps.clock.now().day);
     this.deps.career.recordShift();
     this.deps.goals.bump('shiftsWorked');
     this.advanceMinutes(job.hoursPerDay * 60);
     this.deps.needs.apply({ energy: -25, mood: -5 });
-    return ok('Shift complete.');
+    return ok(`Shift complete — performance ${Math.round(score * 100)}% (${label}).`);
   }
 
   promotionEligible(): boolean {
@@ -306,7 +338,10 @@ export class Simulation {
     const job = this.deps.jobs.find((j) => j.id === assignment.jobId);
     if (!job?.promotion) return false;
     const today = this.deps.clock.now().day;
-    return this.deps.career.workedDaysIn(assignment.startedDay, today) >= PROMOTION_AFTER_DAYS;
+    if (this.deps.career.workedDaysIn(assignment.startedDay, today) < PROMOTION_AFTER_DAYS) return false;
+    // §12.7: performance drives promotion — no history counts as passable.
+    const avg = this.deps.career.avgPerformance();
+    return avg === null || avg >= PROMOTION_MIN_PERFORMANCE;
   }
 
   acceptPromotion(): Result<string> {
@@ -492,6 +527,8 @@ export class Simulation {
         workedDays: d.career.allWorkedDays(),
         educationProgress: d.career.educationProgress,
         orientationDaysDone: d.career.orientationDone,
+        discipline: d.career.disciplineLevel,
+        performance: d.career.performanceHistory(),
       },
       overdue: d.expenses.overdueSnapshot(),
       prices: d.priceEngine.snapshot(),
@@ -499,6 +536,7 @@ export class Simulation {
       favors: d.favors.snapshot(),
       goal: d.goals.snapshot(),
       ...(this.lastPayStub ? { lastPayStub: this.lastPayStub } : {}),
+      ...(this.lastSummary ? { lastDaySummary: this.lastSummary } : {}),
       ledger: d.ledger.snapshot(30),
     };
   }
@@ -517,8 +555,11 @@ export class Simulation {
     d.career.restoreState({
       ...save.career,
       orientationDaysDone: save.career.orientationDaysDone ?? 0,
+      discipline: save.career.discipline ?? 0.7,
+      performance: save.career.performance ?? [],
       currentJob: save.career.currentJob ? { ...save.career.currentJob } : null,
     });
+    this.lastSummary = save.lastDaySummary ?? null;
     d.expenses.restoreOverdue(
       save.overdue.map(([id, o]) => [id, { amount: toCentavos(o.amount), dayDue: o.dayDue }]),
     );

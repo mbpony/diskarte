@@ -189,7 +189,7 @@ export function InteractionModal(): JSX.Element | null {
           <Section title="Rest">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="text-white/70">Sleep until 6:00 AM. Restores energy, autosaves, bills get settled at midnight.</span>
-              <ActionButton label="Sleep" onClick={() => actions.run((s) => s.sleep())} />
+              <ActionButton label="Sleep" onClick={() => actions.sleep()} />
             </div>
           </Section>
         )}

@@ -26,7 +26,12 @@ export interface CareerSaveState {
   workedDays: number[];
   educationProgress: number;
   orientationDaysDone: number;
+  discipline: number;
+  performance: number[];
 }
+
+export const PROMOTION_MIN_PERFORMANCE = 0.55;
+export const PERFORMANCE_HISTORY = 10;
 
 export interface TrainResult { tierUp: boolean; educationProgress: number; }
 
@@ -43,6 +48,8 @@ export class CareerService {
   private workedDays = new Set<number>();
   private eduProgress = 0;
   private orientationDaysDone = 0;
+  private discipline = 0.7; // §12.7: skipping shifts damages discipline
+  private performance: number[] = []; // last N shift scores (0..1)
 
   currentJob(): JobAssignment | null { return this.current; }
   assignJob(jobId: string, day: number): void {
@@ -73,7 +80,28 @@ export class CareerService {
   recordShift(): { experience: number; reputation: number } {
     this.skills.experience = Math.min(1, this.skills.experience + 0.012);
     this.skills.reputation = Math.min(1, this.skills.reputation + 0.006);
+    this.discipline = Math.min(1, this.discipline + 0.02);
     return { experience: this.skills.experience, reputation: this.skills.reputation };
+  }
+
+  // §12.7: performance drives feedback, retention, promotion.
+  recordPerformance(score: number): void {
+    this.performance.push(Math.max(0, Math.min(1, score)));
+    if (this.performance.length > PERFORMANCE_HISTORY) this.performance.shift();
+  }
+
+  avgPerformance(): number | null {
+    if (this.performance.length === 0) return null;
+    return this.performance.reduce((s, p) => s + p, 0) / this.performance.length;
+  }
+
+  performanceHistory(): number[] { return [...this.performance]; }
+
+  get disciplineLevel(): number { return this.discipline; }
+
+  // A day ends while employed with no shift worked.
+  daySkipped(): void {
+    this.discipline = Math.max(0, this.discipline - 0.05);
   }
   hasWorked(day: number): boolean { return this.workedDays.has(day); }
   workedDaysIn(fromDay: number, toDay: number): number {
@@ -118,5 +146,7 @@ export class CareerService {
     this.workedDays = new Set(state.workedDays);
     this.eduProgress = state.educationProgress;
     this.orientationDaysDone = state.orientationDaysDone;
+    this.discipline = state.discipline;
+    this.performance = [...state.performance];
   }
 }

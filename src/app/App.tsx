@@ -8,6 +8,7 @@ import { LifeGoalPanel } from '../ui/LifeGoalPanel';
 import { PayStubPanel } from '../ui/PayStubPanel';
 import { InteractionModal } from '../ui/InteractionModal';
 import { Toast } from '../ui/Toast';
+import { DaySummaryModal } from '../ui/DaySummaryModal';
 import { TitleScreen } from '../ui/TitleScreen';
 import { CreationScreen } from '../ui/CreationScreen';
 import { FRAME_MS, actions, useGameStore } from '../state/store';
@@ -65,6 +66,7 @@ function GameLayout(): JSX.Element {
         </aside>
       </main>
       <InteractionModal />
+      <DaySummaryModal />
       <Toast />
     </div>
   );

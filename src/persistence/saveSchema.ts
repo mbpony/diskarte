@@ -32,6 +32,8 @@ export const saveDataSchema = z.object({
     workedDays: z.array(z.number().int().positive()),
     educationProgress: z.number().int().min(0),
     orientationDaysDone: z.number().int().nonnegative().optional(),
+    discipline: z.number().min(0).max(1).optional(),
+    performance: z.array(z.number().min(0).max(1)).optional(),
   }),
   overdue: z.array(
     z.tuple([z.string(), z.object({ amount: z.number().int().positive(), dayDue: z.number().int().positive() })]),
@@ -67,6 +69,14 @@ export const saveDataSchema = z.object({
         totalEarnedCentavos: z.number().int().nonnegative(),
       }),
       celebrated: z.boolean(),
+    })
+    .optional(),
+  lastDaySummary: z
+    .object({
+      day: z.number().int().positive(),
+      earned: z.number().int().nonnegative(),
+      spent: z.number().int().nonnegative(),
+      worked: z.boolean(),
     })
     .optional(),
   lastPayStub: z

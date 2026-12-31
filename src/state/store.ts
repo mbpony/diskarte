@@ -13,7 +13,7 @@ import { Scheduler, type NpcSchedule } from '../core/npc/scheduler';
 import { EventEngine } from '../core/events/eventEngine';
 import { FavorsService } from '../core/social/favors';
 import { LifeGoalService } from '../core/goals/lifeGoals';
-import { Simulation, type JobOutcome } from '../core/simulation';
+import { Simulation, type JobOutcome, type DaySummary } from '../core/simulation';
 import type { Result } from '../types/result';
 import { loadGame, saveGame, clearSave } from '../persistence/save';
 import type { SaveDataV1 } from '../persistence/saveSchema';
@@ -94,6 +94,7 @@ export interface GameState {
   frame: number;
   activePoiId: string | null;
   pendingTeleportPoiId: string | null;
+  daySummary: DaySummary | null;
   toast: string | null;
   lastOutcome: (JobOutcome & { jobId: string }) | null;
   sim: Simulation;
@@ -128,6 +129,7 @@ export const useGameStore = create<GameState>()(() => ({
   frame: 0,
   activePoiId: null,
   pendingTeleportPoiId: null,
+  daySummary: null,
   toast: bootSave ? `Welcome back — Day ${bootSave.savedAtDay}.` : null,
   lastOutcome: null,
   ...game,
@@ -203,6 +205,21 @@ export const actions = {
     else if (typeof result.value === 'string') useGameStore.setState({ toast: result.value });
     bump();
     return result.ok;
+  },
+  // Sleep via the dedicated action so the day-summary modal can open.
+  sleep(): void {
+    const { sim } = useGameStore.getState();
+    const result = sim.sleep();
+    if (result.ok) {
+      useGameStore.setState({ toast: result.value, daySummary: sim.getLastDaySummary(), activePoiId: null });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
+    bump();
+  },
+  dismissDaySummary(): void {
+    useGameStore.setState({ daySummary: null });
+    bump();
   },
   applyToJob(jobId: string): void {
     const { sim } = useGameStore.getState();
