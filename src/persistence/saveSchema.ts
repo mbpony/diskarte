@@ -144,6 +144,20 @@ export const saveDataSchema = z.object({
       ),
     })
     .optional(),
+  challenge: z
+    .object({
+      id: z.string(),
+      startDay: z.number().int().positive(),
+      deadlineDay: z.number().int().positive(),
+    })
+    .nullable()
+    .optional(),
+  trophies: z
+    .record(
+      z.string(),
+      z.object({ stars: z.number().int().min(1).max(3), day: z.number().int().positive() }),
+    )
+    .optional(),
   ledger: z.array(
     z.object({
       id: z.string(),

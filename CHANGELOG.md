@@ -5,6 +5,18 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Hamon mode (challenge/scenario):** six self-contained scenario runs —
+  Bara-Bara Survival (₱300 → ₱5,000 in 14 days), Ipon Challenge (₱2,000 →
+  ₱20,000 in 30), Kolehiyo Speedrun (Vocational tier in 18), Corporate Dream
+  (land an ₱800/day Torre job in 25), Athlete ng Bayan (Hobby Lv 3 in 21)
+  and Bituin Bet (₱30,000 in 30). Every run forces a standard start (fair
+  comparison), may override starting cash, and shows a live HUD banner
+  (trophy, goal progress, deadline clock that turns red inside 3 days).
+  Finish fast for ⭐⭐⭐ (≤60% of the deadline), ⭐⭐ (≤85%), ⭐ any finish;
+  trophies persist in the save. Scored by a pure engine
+  (src/game/challenges.ts) from a sim snapshot (money/education/job pay/
+  best hobby level); evaluated every day you sleep. The 🏆 Hamon app in the
+  phone lists, starts and abandons runs.
 - **Bituin Commuter + the city university (metro v3):** an elevated commuter
   rail now crosses the whole barangay map — visible deck, twin ballasted
   tracks, catenary, a girder bridge over the river, and station platforms

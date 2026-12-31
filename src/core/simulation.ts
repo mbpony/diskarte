@@ -755,6 +755,28 @@ export class Simulation {
     });
   }
 
+  // Hamon runs may override the standard starting cash (fair scenarios).
+  overrideStartingCash(cashCentavos: number): void {
+    this.deps.wallet.restore({ cash: cashCentavos as Centavos, bank: 0 as Centavos }); // already centavos
+  }
+
+  // Hamon (challenge) scoring inputs — pure snapshot for the engine.
+  bestHobbyLevel(): number {
+    let best = 0;
+    for (const id of this.hobbies.keys()) best = Math.max(best, this.hobbyLevelOf(id));
+    return best;
+  }
+
+  challengeSnapshot(): { totalMoney: number; educationTier: number; jobPay: number; bestHobbyLevel: number } {
+    const job = this.currentJobData();
+    return {
+      totalMoney: this.deps.wallet.total(),
+      educationTier: this.deps.career.skills.educationTier,
+      jobPay: job?.payCentavosPerDay ?? 0,
+      bestHobbyLevel: this.bestHobbyLevel(),
+    };
+  }
+
   // Park benches: free rest, small recovery (GDD §5.3 #15).
   restAtPark(atPoiId: string): Result<string> {
     if (!['poi_park', 'poi_metro_plaza', 'poi_isla_lighthouse'].includes(atPoiId)) {

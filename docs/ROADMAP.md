@@ -46,12 +46,11 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
    Realtime), room codes, and authority or lockstep netcode for the pool engine
    (the pure engine in src/game/minigames/billiards.ts is already deterministic —
    a lockstep implementation is feasible). Until then: AI opponents (Berto).
-7. **Challenge/scenario system** (explicitly deferred by design): each task/action can
-   carry a challenge scenario (e.g. quota shifts, rush orders, court pressure) —
-   design pass before implementation.
-6. **Challenge/scenario system** (explicitly deferred by design): each task/action can
-   carry a challenge scenario (e.g. quota shifts, rush orders, court pressure) —
-   design pass before implementation.
+6. **Challenge/scenario system** — **SHIPPED (round 41, Hamon mode):** six
+   scenario runs with day deadlines, forced fair starts, live HUD progress
+   banner and star-rated trophies persisted in the save (pure scoring engine
+   in src/game/challenges.ts). Still open: per-task micro-challenges (quota
+   shifts, rush orders) as a later garnish.
 
 ## Constraints that carry forward
 - All vehicles: driver + passengers visible, reasonable motion (no sliding).

@@ -16,6 +16,7 @@ import { SettingsModal } from '../ui/SettingsModal';
 import { HelpModal } from '../ui/HelpModal';
 import { TouchControls } from '../ui/TouchControls';
 import { InteriorOverlay } from '../ui/InteriorOverlay';
+import { ChallengeBanner } from '../ui/ChallengeBanner';
 import { BilliardsGame } from '../ui/BilliardsGame';
 import { SwimGame } from '../ui/SwimGame';
 import { DartsGame } from '../ui/DartsGame';
@@ -117,6 +118,7 @@ function GameLayout(): JSX.Element {
         <TopBar />
       </header>
       <ObjectiveBanner />
+      <ChallengeBanner />
       <main className="flex flex-1 flex-col gap-4 lg:flex-row">
         <div className="min-w-0 flex-1">
           <GameCanvas />

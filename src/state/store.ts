@@ -48,6 +48,7 @@ import difficultiesJson from '../data/difficulties.json';
 import favorsJson from '../data/favors.json';
 import transportJson from '../data/transport.json';
 import lifeGoalsJson from '../data/lifeGoals.json';
+import { challengeById, challengeProgress, gradeFor } from '../game/challenges';
 import deductionsJson from '../data/deductions.json';
 import onboardingJson from '../data/onboarding.json';
 import {
@@ -121,6 +122,9 @@ export interface GameState {
   interiorPoiId: string | null;
   district: 'san_isidro' | 'metro' | 'isla';
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
+  challenge: { id: string; startDay: number; deadlineDay: number } | null;
+  pendingChallengeId: string | null;
+  trophies: Record<string, { stars: number; day: number }>;
   minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | 'bowling' | 'badminton' | 'boxing' | 'fishing' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
@@ -171,6 +175,9 @@ export const useGameStore = create<GameState>()(() => ({
   interiorPoiId: null,
   district: 'san_isidro',
   interiorPrompt: null,
+  challenge: bootSave?.challenge ?? null,
+  pendingChallengeId: null,
+  trophies: bootSave?.trophies ?? {},
   minigame: null,
   nearPoiId: null,
   activeRide: null,
@@ -762,10 +769,12 @@ export const actions = {
     } else {
       useGameStore.setState({ toast: result.error });
     }
+    actions.checkChallenge();
     bump();
   },
   dismissDaySummary(): void {
     useGameStore.setState({ daySummary: null });
+    actions.checkChallenge();
     bump();
   },
   applyToJob(jobId: string): void {
@@ -789,8 +798,8 @@ export const actions = {
     bump();
   },
   saveNow(): void {
-    const { sim } = useGameStore.getState();
-    const data = sim.exportSave();
+    const { sim, challenge, trophies } = useGameStore.getState();
+    const data = { ...sim.exportSave(), challenge, trophies };
     const saved = saveGame(data);
     useGameStore.setState({
       toast: saved ? `Saved — Day ${data.savedAtDay}.` : 'Saving unavailable in this environment.',
@@ -805,20 +814,24 @@ export const actions = {
       return;
     }
     const fresh = createGame(data);
-    useGameStore.setState({ ...fresh, toast: `Loaded Day ${data.savedAtDay}.`, activePoiId: null, lastOutcome: null });
+    useGameStore.setState({ ...fresh, toast: `Loaded Day ${data.savedAtDay}.`, activePoiId: null, lastOutcome: null, challenge: data.challenge ?? null, trophies: data.trophies ?? {} });
     bump();
   },
   // Character creation confirm (GDD §4.1–4.2).
   startNewGame(name: string, backgroundId: string, difficultyId: string, goalId: string, gender: 'f' | 'm' | null = null): void {
-    const { data } = useGameStore.getState();
-    const bg = data.backgrounds.find((b) => b.id === backgroundId);
-    const diff = data.difficulties.find((d) => d.id === difficultyId);
+    const { data, pendingChallengeId } = useGameStore.getState();
+    const hamon = pendingChallengeId ? challengeById(pendingChallengeId) : null;
+    const bg = data.backgrounds.find((b) => b.id === (hamon?.forcedBackgroundId ?? backgroundId));
+    const diff = data.difficulties.find((d) => d.id === (hamon?.forcedDifficultyId ?? difficultyId));
     if (!bg || !diff) return;
     clearSave();
     const fresh = createGame();
     fresh.sim.applyBackground(bg, diff);
     fresh.sim.selectGoal(goalId);
-    const cash = diff.startingCashCentavos ?? bg.startingCashCentavos;
+    const cash = hamon?.cashOverrideCentavos ?? (diff.startingCashCentavos ?? bg.startingCashCentavos);
+    if (hamon?.cashOverrideCentavos != null) {
+      fresh.sim.overrideStartingCash(hamon.cashOverrideCentavos);
+    }
     useGameStore.setState({
       ...fresh,
       phase: 'playing',
@@ -827,9 +840,65 @@ export const actions = {
       activePoiId: null,
       lastOutcome: null,
       lorePending: true,
-      toast: `Day 1 in San Isidro — ${diff.name}, ₱${(cash / 100).toLocaleString('en-US')} in your pocket.`,
+      challenge: hamon ? { id: hamon.id, startDay: 1, deadlineDay: hamon.days } : null,
+      pendingChallengeId: null,
+      toast: hamon
+        ? `Hamon: ${hamon.title} — ${hamon.days} araw. ${hamon.goal.label}. Kaya mo 'yan!`
+        : `Day 1 in San Isidro — ${diff.name}, ₱${(cash / 100).toLocaleString('en-US')} in your pocket.`,
     });
     bump();
+  },
+  // Hamon: open character creation primed for a challenge run.
+  openCreationForChallenge(challengeId: string): void {
+    const def = challengeById(challengeId);
+    if (!def) return;
+    useGameStore.setState({
+      pendingChallengeId: challengeId,
+      phase: 'creation',
+      activePoiId: null,
+      interiorPoiId: null,
+      daySummary: null,
+      toast: `Hamon: ${def.title} — ${def.goal.label}, ${def.days} araw.`,
+    });
+    bump();
+  },
+  abandonChallenge(): void {
+    const { challenge } = useGameStore.getState();
+    if (!challenge) return;
+    const def = challengeById(challenge.id);
+    useGameStore.setState({ challenge: null });
+    useGameStore.setState({ toast: def ? `Iniwan ang hamon: ${def.title}. Walang gantimpala.` : 'Iniwan ang hamon.' });
+    bump();
+  },
+  // Evaluated after every day advance: win → trophy + stars; deadline miss → failed.
+  checkChallenge(): void {
+    const { challenge, clock } = useGameStore.getState();
+    if (!challenge) return;
+    const def = challengeById(challenge.id);
+    if (!def) { useGameStore.setState({ challenge: null }); return; }
+    const { sim } = useGameStore.getState();
+    const day = clock.now().day;
+    const snap = sim.challengeSnapshot();
+    const prog = challengeProgress(def, snap);
+    if (prog.done) {
+      const daysUsed = day - challenge.startDay + 1;
+      const stars = gradeFor(daysUsed, def.days);
+      const { trophies } = useGameStore.getState();
+      const prev = trophies[def.id];
+      useGameStore.setState({
+        challenge: null,
+        trophies: { ...trophies, [def.id]: prev && prev.stars >= stars ? prev : { stars, day } },
+        toast: `${def.trophy} HAMON NAIPASA: ${def.title} — ${'⭐'.repeat(stars)} sa araw ${day}!`,
+      });
+      const bonus = sim.moodBonus(12, `Trophy secured: ${def.title}. Mood +12.`);
+      void bonus;
+      bump();
+      return;
+    }
+    if (day > challenge.deadlineDay) {
+      useGameStore.setState({ challenge: null, toast: `PASADO ANG ORAS sa ${def.title} — ${prog.detail}. Subukan muli!` });
+      bump();
+    }
   },
   dismissLore(): void {
     useGameStore.setState({ lorePending: false });

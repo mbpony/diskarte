@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { actions, useGameStore } from '../state/store';
+import { CHALLENGES, challengeById, challengeProgress } from '../game/challenges';
 import { formatPesoShort, toCentavos } from '../types/money';
 import { EDUCATION_LABELS } from '../core/career/career';
 
-type AppId = 'jobs' | 'bank' | 'messages' | 'calendar' | 'weather';
+type AppId = 'jobs' | 'bank' | 'messages' | 'calendar' | 'weather' | 'challenges';
 
 const KIND_STYLE: Record<string, string> = {
   pay: 'text-emerald-300',
@@ -21,6 +22,7 @@ const APPS: { id: AppId; label: string; icon: string }[] = [
   { id: 'messages', label: 'Mensahe', icon: '💬' },
   { id: 'calendar', label: 'Kalendaryo', icon: '📅' },
   { id: 'weather', label: 'Panahon', icon: '☀️' },
+  { id: 'challenges', label: 'Hamon', icon: '🏆' },
 ];
 
 // §17.3: the phone is convenience, not a replacement for walking the world.
@@ -71,8 +73,76 @@ export function PhoneModal(): JSX.Element | null {
           {app === 'messages' && <MessagesApp />}
           {app === 'weather' && <WeatherApp />}
           {app === 'calendar' && <CalendarApp />}
+          {app === 'challenges' && <ChallengesApp />}
         </div>
       </div>
+    </div>
+  );
+}
+
+// 🏆 Hamon: scenario runs with deadlines, goals and star ratings.
+function ChallengesApp(): JSX.Element {
+  useGameStore((s) => s.frame);
+  useGameStore((s) => s.challenge);
+  useGameStore((s) => s.trophies);
+  const { challenge, trophies, sim } = useGameStore.getState();
+  return (
+    <div className="space-y-2">
+      <p className="text-[11px] text-white/50">Mga hamon — bagong simula, isang layunin, may deadline. Bitawan ang laro mo ngayon kapag nag-umpisa.</p>
+      {CHALLENGES.map((def) => {
+        const active = challenge?.id === def.id;
+        const trophy = trophies[def.id];
+        const prog = active ? challengeProgress(def, sim.challengeSnapshot()) : null;
+        const otherActive = challenge && challenge.id !== def.id;
+        return (
+          <div key={def.id} className={`rounded-lg border p-2.5 ${active ? 'border-amber-400/50 bg-amber-400/10' : 'border-white/10 bg-black/20'}`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-sm font-bold">{def.trophy} {def.title}</span>
+              {trophy && <span className="text-xs text-amber-300">{'⭐'.repeat(trophy.stars)}</span>}
+            </div>
+            <p className="mt-1 text-[11px] text-white/60">{def.brief}</p>
+            <p className="mt-1 text-[11px] text-white/40">Layunin: {def.goal.label} · {def.days} araw</p>
+            {prog && (
+              <div className="mt-1.5">
+                <div className="h-1.5 rounded bg-black/40">
+                  <div className="h-1.5 rounded bg-amber-400" style={{ width: `${Math.round(prog.ratio * 100)}%` }} />
+                </div>
+                <p className="mt-0.5 text-[10px] text-amber-200">{prog.detail} · deadline Day {challenge!.deadlineDay}</p>
+              </div>
+            )}
+            {!active && (
+              <div className="mt-2 flex items-center justify-between gap-2">
+                {trophy ? (
+                  <span className="text-[11px] text-amber-300">Nakamit: Day {trophy.day}</span>
+                ) : (
+                  <span className="text-[11px] text-white/40">Hindi pa natatapos</span>
+                )}
+                <button
+                  className="rounded bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-black hover:bg-amber-300 disabled:opacity-40"
+                  disabled={!!otherActive}
+                  onClick={() => actions.openCreationForChallenge(def.id)}
+                  title={otherActive ? 'Iwan muna ang kasalukuyang hamon' : 'Simulan ang hamon — bagong simula'}
+                >
+                  Simulan
+                </button>
+              </div>
+            )}
+            {active && (
+              <button
+                className="mt-2 text-[11px] text-rose-300 underline"
+                onClick={() => actions.abandonChallenge()}
+              >
+                Iwan ang hamon (walang trophy)
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {challenge && (
+        <p className="text-[10px] text-white/40">
+          Aktibo: {challengeById(challenge.id)?.title ?? challenge.id} — mauumpisaan mo ang iba pagkatapos.
+        </p>
+      )}
     </div>
   );
 }
