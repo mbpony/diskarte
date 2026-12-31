@@ -112,6 +112,7 @@ export type Phase = 'title' | 'creation' | 'playing';
 export interface GameState {
   phase: Phase;
   playerName: string;
+  playerGender: 'f' | 'm' | null; // null = the original San Isidro boy (backward compat)
   frame: number;
   activePoiId: string | null;
   pendingTeleportPoiId: string | null;
@@ -157,6 +158,7 @@ const game = createGame(bootSave ?? undefined);
 export const useGameStore = create<GameState>()(() => ({
   phase: bootSave ? 'playing' : 'title',
   playerName: 'Newcomer',
+  playerGender: null,
   frame: 0,
   activePoiId: null,
   pendingTeleportPoiId: null,
@@ -410,7 +412,7 @@ export const actions = {
     bump();
   },
   // Character creation confirm (GDD §4.1–4.2).
-  startNewGame(name: string, backgroundId: string, difficultyId: string, goalId: string): void {
+  startNewGame(name: string, backgroundId: string, difficultyId: string, goalId: string, gender: 'f' | 'm' | null = null): void {
     const { data } = useGameStore.getState();
     const bg = data.backgrounds.find((b) => b.id === backgroundId);
     const diff = data.difficulties.find((d) => d.id === difficultyId);
@@ -424,6 +426,7 @@ export const actions = {
       ...fresh,
       phase: 'playing',
       playerName: name.trim() || 'Newcomer',
+      playerGender: gender,
       activePoiId: null,
       lastOutcome: null,
       lorePending: true,

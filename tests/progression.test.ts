@@ -63,6 +63,7 @@ describe('promotion (GDD §12.4)', () => {
   it('becomes available after 10 worked days and raises title and pay', () => {
     const { sim, career } = makeSim();
     career.assignJob('job_retail_assistant', 1);
+    career.train('communication', 0.1, false); // Senior Clerk gate: ≥ 0.7
     for (let d = 1; d <= 10; d++) {
       career.markWorked(d);
       sim.advanceMinutes(1440);
@@ -80,6 +81,7 @@ describe('promotion (GDD §12.4)', () => {
   it('pays the promoted wage on payday', () => {
     const { sim, career, wallet, ledger } = makeSim();
     career.assignJob('job_retail_assistant', 1);
+    career.train('communication', 0.1, false); // Senior Clerk gate: ≥ 0.7
     for (let d = 1; d <= 15; d++) {
       career.markWorked(d);
       sim.advanceMinutes(1440);

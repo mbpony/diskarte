@@ -20,6 +20,8 @@ export const jobSchema = z.object({
     title: z.string(),
     payCentavosPerDay: z.number().int().nonnegative().optional(),
     payCentavosPerMonth: z.number().int().nonnegative().optional(),
+    // §12.7 v2: ladders gate on skills, not just days — trainings finally bite
+    skills: z.record(z.string(), z.number().min(0).max(1)).optional(),
   }),
 });
 export const documentSchema = z.object({

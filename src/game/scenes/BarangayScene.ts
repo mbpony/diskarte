@@ -10,6 +10,7 @@ import type { PoiData } from '../../data/types';
 import { actions, useGameStore } from '../../state/store';
 import { touchVector } from '../touchInput';
 import { WEARABLES, SNEAKERS } from '../../core/wardrobe';
+import { characterTextureFor } from '../character';
 
 const POIS: PoiData[] = poiSchema.array().parse(poisJson);
 
@@ -178,7 +179,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe']);
+    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -198,9 +199,9 @@ export class BarangayScene extends Phaser.Scene {
     this.highlight = this.add.graphics().setDepth(8);
     this.npcLayer = this.add.container(0, 0).setDepth(7);
 
-    // Chibi player sprite with a small feet-box collider.
+    // Chibi player sprite with a small feet-box collider. Creation picks the body.
     this.player = this.physics.add
-      .sprite(PLAYER_SPAWN_X, PLAYER_SPAWN_Y, 'character')
+      .sprite(PLAYER_SPAWN_X, PLAYER_SPAWN_Y, characterTextureFor(useGameStore.getState().playerGender))
       .setDepth(6)
       .setScale(PLAYER_SCALE);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -288,7 +289,7 @@ export class BarangayScene extends Phaser.Scene {
     g.generateTexture('wear_hand', 16, 17);
     g.clear();
     g.destroy();
-    const src = this.textures.get('character').getSourceImage();
+    const src = this.player.texture.getSourceImage(); // overlays fit the chosen body
     this.wearBase = { w: src.width, h: src.height };
     for (const slot of this.wearSlots) {
       this.wearOverlays.push(

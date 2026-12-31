@@ -48,6 +48,7 @@ describe('Life Goals (GDD §4.4, §25.1)', () => {
     const { sim, goals, career } = makeGame();
     sim.selectGoal('goal_professional');
     career.assignJob('job_retail_assistant', 1);
+    career.train('communication', 0.1, false); // Senior Clerk gate: ≥ 0.7
     for (let d = 1; d <= 10; d++) {
       career.markWorked(d);
       sim.advanceMinutes(1440);

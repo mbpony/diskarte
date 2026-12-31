@@ -7,6 +7,7 @@ import type { TransactionService } from './finance/transaction';
 import type { Needs } from './needs/needs';
 import type { Inventory } from './inventory/inventory';
 import { WEARABLES, type WearSlot } from './wardrobe';
+import { SKILL_LABELS } from './career/career';
 import type { CareerService } from './career/career';
 import { PROMOTION_AFTER_DAYS, PROMOTION_MIN_PERFORMANCE } from './career/career';
 import { evaluateHiring } from './career/hiring';
@@ -492,6 +493,22 @@ export class Simulation {
     return ok(`Shift complete — performance ${Math.round(score * 100)}% (${label}).`);
   }
 
+  // §12.7 v2: skill gaps between the player and the next rung of the ladder.
+  promotionSkillGaps(): { skill: string; label: string; have: number; need: number }[] {
+    const assignment = this.deps.career.currentJob();
+    const job = assignment && this.deps.jobs.find((j) => j.id === assignment.jobId);
+    const reqs = job?.promotion?.skills ?? {};
+    const skills = this.deps.career.skills;
+    return Object.entries(reqs)
+      .filter(([k, need]) => (skills[k as keyof typeof skills] ?? 0) < need)
+      .map(([k, need]) => ({
+        skill: k,
+        label: SKILL_LABELS[k] ?? k,
+        have: Math.round((skills[k as keyof typeof skills] ?? 0) * 100),
+        need: Math.round(need * 100),
+      }));
+  }
+
   promotionEligible(): boolean {
     const assignment = this.deps.career.currentJob();
     if (!assignment || assignment.promoted) return false;
@@ -501,11 +518,21 @@ export class Simulation {
     if (this.deps.career.workedDaysIn(assignment.startedDay, today) < PROMOTION_AFTER_DAYS) return false;
     // §12.7: performance drives promotion — no history counts as passable.
     const avg = this.deps.career.avgPerformance();
-    return avg === null || avg >= PROMOTION_MIN_PERFORMANCE;
+    if (avg !== null && avg < PROMOTION_MIN_PERFORMANCE) return false;
+    return this.promotionSkillGaps().length === 0;
   }
 
   acceptPromotion(): Result<string> {
-    if (!this.promotionEligible()) return err('Promotion not available yet');
+    if (!this.promotionEligible()) {
+      const gaps = this.promotionSkillGaps();
+      if (gaps.length > 0) {
+        const assignment = this.deps.career.currentJob();
+        const job = assignment && this.deps.jobs.find((j) => j.id === assignment.jobId);
+        const detail = gaps.map((g) => `${g.label} ${g.have}% → ${g.need}%`).join(', ');
+        return err(`Hindi pa ngayon — ${job?.promotion.title ?? 'The next rank'} needs ${detail}. Train up.`);
+      }
+      return err('Promotion not available yet');
+    }
     const assignment = this.deps.career.currentJob();
     if (!assignment) return err('You are not employed');
     const job = this.deps.jobs.find((j) => j.id === assignment.jobId);

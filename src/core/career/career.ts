@@ -37,6 +37,14 @@ export const PERFORMANCE_HISTORY = 10;
 
 export interface TrainResult { tierUp: boolean; educationProgress: number; }
 
+export const SKILL_LABELS: Record<string, string> = {
+  communication: 'Communication',
+  technical: 'Technical',
+  intelligence: 'Intelligence',
+  experience: 'Experience',
+  reputation: 'Reputation',
+};
+
 export class CareerService {
   readonly skills: PlayerSkills = {
     educationTier: 1,

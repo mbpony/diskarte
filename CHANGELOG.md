@@ -42,6 +42,15 @@ All notable changes to **DISKARTE** are documented here.
   slot, canopy renders over the chibi), and tricycles charge a ₱10 tag-ulan
   surcharge while jeepney fares stay fixed. Payong ₱120 at every sari-sari +
   convenience store. Bringing the umbrella is now a daily diskarte check.
+- **Gender selection (§4.2):** 'Sino ikaw?' — babae or lalake, both as matching
+  chibi sprites rendered in-world (wardrobe overlays auto-fit the chosen body);
+  legacy saves keep the original boy. characterTextureFor() is a pure, tested
+  mapping.
+- **Career ladders v2 (§12.7):** promotions gate on SKILLS now — Senior Clerk
+  ≥70% Communication, Stall Lead ≥60% Communication, Junior Officer ≥70%
+  Intelligence, Lead Porter ≥65% Technical. acceptPromotion errors carry the
+  exact gap ('Communication 65% → 70%. Train up.'), the job panel shows the
+  ladder hint, and seminars + barangay-school study groups are the way up.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

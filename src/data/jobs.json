@@ -19,7 +19,10 @@
     "trainingDays": 1,
     "promotion": {
       "title": "Senior Clerk",
-      "payCentavosPerDay": 63000
+      "payCentavosPerDay": 63000,
+      "skills": {
+        "communication": 0.7
+      }
     },
     "orientationDays": 1
   },
@@ -43,7 +46,10 @@
     "trainingDays": 1,
     "promotion": {
       "title": "Stall Lead",
-      "payCentavosPerDay": 55000
+      "payCentavosPerDay": 55000,
+      "skills": {
+        "communication": 0.6
+      }
     },
     "orientationDays": 1
   },
@@ -67,7 +73,10 @@
     "trainingDays": 3,
     "promotion": {
       "title": "Junior Officer",
-      "payCentavosPerMonth": 2100000
+      "payCentavosPerMonth": 2100000,
+      "skills": {
+        "intelligence": 0.7
+      }
     },
     "orientationDays": 3,
     "applicationFeeCentavos": 5000
@@ -93,7 +102,10 @@
     "applicationFeeCentavos": 0,
     "promotion": {
       "title": "Lead Porter",
-      "payCentavosPerDay": 65000
+      "payCentavosPerDay": 65000,
+      "skills": {
+        "technical": 0.65
+      }
     }
   }
 ]

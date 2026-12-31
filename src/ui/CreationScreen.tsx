@@ -9,6 +9,7 @@ const SURNAMES = ['dela Cruz', 'Santos', 'Reyes', 'Bautista', 'Garcia', 'Mendoza
 export function CreationScreen(): JSX.Element {
   const { backgrounds, difficulties, lifeGoals } = useGameStore((s) => s.data);
   const [name, setName] = useState(() => randomName());
+  const [gender, setGender] = useState<'f' | 'm'>('m');
   const [bgId, setBgId] = useState('bg_senior_high');
   const [diffId, setDiffId] = useState('diff_normal');
   const [goalId, setGoalId] = useState('goal_stable_life');
@@ -50,6 +51,27 @@ export function CreationScreen(): JSX.Element {
             >
               🎲 Randomize
             </button>
+          </div>
+        </section>
+
+        <section className="mb-5">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Sino ikaw?</h2>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              { id: 'f', label: 'Babae', sprite: 'game/character_f.png' },
+              { id: 'm', label: 'Lalake', sprite: 'game/character_m.png' },
+            ] as const).map((g) => (
+              <button
+                key={g.id}
+                className={`flex items-center gap-3 rounded-lg border p-3 text-left ${
+                  gender === g.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                }`}
+                onClick={() => setGender(g.id)}
+              >
+                <img src={g.sprite} alt={g.label} className="h-20 w-auto" />
+                <span className="text-sm font-bold">{g.label}</span>
+              </button>
+            ))}
           </div>
         </section>
 
@@ -130,7 +152,7 @@ export function CreationScreen(): JSX.Element {
             </p>
             <button
               className="mt-1 rounded-lg bg-amber-400 px-8 py-3 font-bold text-black hover:bg-amber-300"
-              onClick={() => actions.startNewGame(name, bgId, diffId, goalId)}
+              onClick={() => actions.startNewGame(name, bgId, diffId, goalId, gender)}
             >
               Simulan ang buhay
             </button>

@@ -39,6 +39,7 @@ export function InteractionModal(): JSX.Element | null {
   const currentJob = sim.currentJobData();
   const canWorkHere = currentJob !== null && currentJob.locationId === poi.id;
   const promotionEligible = sim.promotionEligible();
+  const promotionGaps = sim.promotionSkillGaps();
 
   // Who's on shift here right now, and what do they say?
   const now = clock.now();
@@ -107,6 +108,13 @@ export function InteractionModal(): JSX.Element | null {
             {!sim.orientationComplete() && (
               <p className="mt-1.5 text-[11px] text-amber-200">
                 Attend {currentJob.orientationDays} day{currentJob.orientationDays > 1 ? 's' : ''} of orientation before your first shift.
+              </p>
+            )}
+            {!useGameStore.getState().career.currentJob()?.promoted && promotionGaps.length > 0 && currentJob.promotion && (
+              <p className="mt-1.5 text-[11px] text-white/50">
+                Ladder to <strong>{currentJob.promotion.title}</strong>: needs{' '}
+                {promotionGaps.map((g) => `${g.label} ${g.have}% → ${g.need}%`).join(', ')} — train at the
+                center, or study at the barangay school.
               </p>
             )}
             {promotionEligible && currentJob.promotion && (

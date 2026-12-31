@@ -82,6 +82,12 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **Bagyo has teeth:** storm days slow soaked walkers −30% and tricycles add a
   ₱10 tag-ulan surcharge (jeepney fares stay fixed); ₱120 payong from any
   sari-sari store — worn on the hand slot, it keeps you dry and fast
+- **Sino ka?** pick babae or lalake at creation — both chibis render in-world,
+  and legacy saves keep the classic boy
+- **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
+  Communication 70%, Junior Officer Intelligence 70%, Lead Porter Technical
+  65%) — seminars and barangay-school study groups are the ladder, and the job
+  panel shows your exact gap (65% → 70%)
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 

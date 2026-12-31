@@ -48,6 +48,7 @@ describe('work performance (GDD §12.7)', () => {
   it('promotion requires decent performance (poor history blocks it)', () => {
     const { sim, career } = makeGame();
     career.assignJob(RETAIL.id, 1);
+    career.train('communication', 0.1, false); // Senior Clerk gate: ≥ 0.7
     for (let d = 1; d <= 12; d++) {
       career.markWorked(d);
       sim.advanceMinutes(1440);

@@ -43,6 +43,7 @@ describe('notice queue → phone messages (GDD §17.3)', () => {
   it('promotion availability notifies once per job', () => {
     const { sim, career } = makeGame();
     career.assignJob(data.jobs.find((j) => j.id === 'job_retail_assistant')!.id, 1);
+    career.train('communication', 0.1, false); // Senior Clerk gate: ≥ 0.7
     for (let d = 1; d <= 12; d++) {
       career.markWorked(d);
       sim.advanceMinutes(1440);
