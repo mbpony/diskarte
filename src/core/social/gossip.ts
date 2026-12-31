@@ -17,6 +17,8 @@ const RAIN: Record<string, string> = {
   npc_dr_cruz: 'Umuulan. Payong, tuyong damit, mainit na sabaw — tatlo laban sa sipon.',
   npc_kuya_ben: 'Umuulan? Pasok na — mainit pa ang lugaw, libre ang sabaw.',
   npc_mang_berto: 'Umuulan — walang linya ng bangka ngayon. Balik ka kapag sumikat ang araw.',
+  npc_torre_hr: 'Umuulan. Ang interview ay hindi nauuposong sa ulan — dumating ka pa rin.',
+  npc_tala_cto: 'Umuulan? Yun ang oras ng servers na mag-overheat. Pasok ka pa rin. 🌧️',
 };
 const RAIN_ANY = 'Umuulan — kumuha ka ng payong sa tindahan, ₱120 lang.';
 
@@ -29,6 +31,7 @@ const LOAN_ANY = 'May due ka yata sa Linggo — huwag nang hintayin ang notice.'
 const LUXURY: Record<string, string> = {
   npc_aling_rosa: 'Ay! Bagong alahas? Umangat ang buhay mo ah — ikukuwento ko ito sa mga kumare ko, ha!',
   npc_ate_liza: 'Ang ganda ng suot mo — bagong yaman? Pang-promotion ang dating.',
+  npc_torre_hr: 'Corporate poise. Pair it with punctuality and you will go far.',
 };
 const LUXURY_ANY = 'Bagong alahas ha. Ingatan mo baka mabitawan sa sakay.';
 

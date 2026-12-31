@@ -83,5 +83,33 @@
       "Fresh na fresh ang tuyo kapag umaga — tiyempo ang buhay ng mangingisda.",
       "Kapag natuto kang mag-intindi ng linyahan, ikaw ang susunod na Lead Porter."
     ]
+  },
+  {
+    "id": "npc_torre_hr",
+    "name": "Ms. Apostol",
+    "role": "HR Manager, Torre Apostol",
+    "poiId": "poi_metro_office",
+    "startHour": 8,
+    "endHour": 18,
+    "dialogue": [
+      "Applications go through me. Bring an NBI clearance and a printed resume.",
+      "Vocational grads get interviews — what you do after that is up to you.",
+      "The MRT makes commuting bearable. Live in San Isidro, work here, save the rent.",
+      "Punctuality is the first skill. The elevator is not an excuse."
+    ]
+  },
+  {
+    "id": "npc_tala_cto",
+    "name": "Engr. Liwayway",
+    "role": "CTO, Tala Tech Park",
+    "poiId": "poi_metro_tech",
+    "startHour": 7,
+    "endHour": 19,
+    "dialogue": [
+      "Can you troubleshoot under pressure? Then we can talk.",
+      "High school plus technical skill beats a diploma you can't use.",
+      "The servers never sleep, but you should. Fix it and go home.",
+      "Every ticket you close is a lesson. That's the ladder here."
+    ]
   }
 ]

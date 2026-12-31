@@ -101,8 +101,11 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   Complex, Rec Hall, barangay courts, the bowling center, the boxing gym and
   the Sta. Elena fish port — hobby levels grow with every session,
   and Lv 3+ players can join Sunday barangay leagues (Day 7, 14, 21…) for real
-  prize pots. The full metropolis/bangka/eroplano vision lives in
-  docs/ROADMAP.md.
+  prize pots. **The Metropolis** is now on the map: ride the elevated MRT
+  (₱35 from San Isidro terminal) into a district of towers — corporate and
+  tech careers that pay double, an elevated rail with real boarding
+  animation, the city market and plaza. The rest of the metropolis/bangka/
+  eroplano vision lives in docs/ROADMAP.md.
 - **Building interiors (§17.2):** chapels and the Rec Hall are real instances —
   press Pumasok at the door to swap into a zoomed top-down room (pews, flickering
   candles, billiard tables, a dartboard), walk to a prop and press [E] to act,

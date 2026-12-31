@@ -17,8 +17,14 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
 3. **Animation bar (standing quality bar)** — every vehicle keeps a driver AND visible
    passengers; walkers bob while moving (done for strollers); ride cinematics stay
    "inside the vehicle".
-4. **Metropolis — "Maynila-like" capital district** (big map expansion):
-   - MRT/LRT/commuter train with stations, elevated rails, multi-stop rides
+4. **Metropolis — "Maynila-like" capital district** (big map expansion) —
+   **STEP 1 SHIPPED (round 37):** MetroScene district + elevated MRT with two
+   animated trains (dwell/run cycles, boarding passengers, driver), San
+   Isidro terminal + MRT Central + Tala East stations, ₱35 fare inter-district
+   rides, Torre Apostol + Tala Tech Park careers (₱900/₱750, skill-gated),
+   Pamilihang Metro, Plaza ng Metropolis. Still open:
+   - LRT loop line + more stations, commuter rail through Sta. Elena
+   - inter-island barko routes + eroplano
    - denser city content: corporate offices (M3 careers), universities, big malls
 5. **Recreation v2** — more playable minigames on the established pattern
    (darts aim game, basketball shoot-out, volleyball rally); badminton/chess/boxing

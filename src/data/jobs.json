@@ -107,5 +107,59 @@
         "technical": 0.65
       }
     }
+  },
+  {
+    "id": "job_corporate_staff",
+    "title": "Corporate Staff",
+    "employerId": "npc_torre_hr",
+    "industry": "office",
+    "locationId": "poi_metro_office",
+    "payCentavosPerDay": 90000,
+    "payFrequency": "semi_monthly",
+    "hoursPerDay": 8,
+    "requires": {
+      "educationTier": 2,
+      "documents": [
+        "doc_nbi",
+        "doc_resume"
+      ]
+    },
+    "skillMatch": "intelligence",
+    "trainingDays": 2,
+    "orientationDays": 1,
+    "promotion": {
+      "title": "Team Lead",
+      "payCentavosPerDay": 112000,
+      "skills": {
+        "intelligence": 0.8
+      }
+    }
+  },
+  {
+    "id": "job_tech_support",
+    "title": "Tech Support Engineer",
+    "employerId": "npc_tala_cto",
+    "industry": "technology",
+    "locationId": "poi_metro_tech",
+    "payCentavosPerDay": 75000,
+    "payFrequency": "semi_monthly",
+    "hoursPerDay": 8,
+    "requires": {
+      "educationTier": 1,
+      "documents": [
+        "doc_resume",
+        "doc_valid_id"
+      ]
+    },
+    "skillMatch": "technical",
+    "trainingDays": 3,
+    "orientationDays": 1,
+    "promotion": {
+      "title": "Systems Admin",
+      "payCentavosPerDay": 95000,
+      "skills": {
+        "technical": 0.8
+      }
+    }
   }
 ]

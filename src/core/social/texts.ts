@@ -8,6 +8,14 @@ export interface TextMessage {
 }
 
 export const npcTexts: Record<string, string[]> = {
+  npc_torre_hr: [
+    'Applied sa Torre? Dalhan mo ng NBI clearance at resume, tapos usap tayo. 💼',
+    'Early ka ngayon ah. Ganyan ang hinahanap ko sa Team Lead position.',
+  ],
+  npc_tala_cto: [
+    'Server red ba? Ticket muna bago panic. 🖥️',
+    'Natapos mo ba ang training module? Ang technical skill ang currency dito.',
+  ],
   npc_aling_rosa: [
     'Anak, may bagong dating na tuyo. Sabihin mo lang kung gusto mo. 🐟',
     'Ipon muna bago luho, ha. Ganda ng standing mo sa bank, keep it up.',

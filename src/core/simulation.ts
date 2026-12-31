@@ -655,6 +655,30 @@ export class Simulation {
     return ok(`Sakay na! Crossing to ${target.name} — hangin ng ilog, ₱${svc.fareCentavos / 100}.`);
   }
 
+  rideMrt(atPoiId: string): Result<{ message: string; toPoiId: string; district: 'san_isidro' | 'metro' }> {
+    const svc = this.deps.transport.mrt;
+    const home = this.deps.pois.find((p) => p.id === 'poi_mrt_san_isidro');
+    const city = this.deps.pois.find((p) => p.id === 'poi_metro_central');
+    if (!home || !city) return err('The MRT stations are missing');
+    const toMetro = atPoiId === home.id;
+    if (atPoiId !== home.id && atPoiId !== city.id) {
+      return err('Sumakay sa MRT station — hindi sa kahit saan.');
+    }
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (hour < svc.startHour || hour >= svc.endHour) {
+      return err(`Sarado ang MRT (5:00 AM – 10:00 PM) — mag-jeep muna o matulog ka na.`);
+    }
+    const paid = this.deps.tx.purchase(toCentavos(svc.fareCentavos), 'MRT fare');
+    if (!paid.ok) return paid;
+    this.advanceMinutes(svc.minutes);
+    const target = toMetro ? city : home;
+    return ok({
+      message: `Sakay na! Papunta kang ${toMetro ? 'Metropolis' : 'San Isidro'} — ₱${svc.fareCentavos / 100}, ${svc.minutes} min.`,
+      toPoiId: target.id,
+      district: toMetro ? 'metro' : 'san_isidro',
+    });
+  }
+
   // Park benches: free rest, small recovery (GDD §5.3 #15).
   restAtPark(atPoiId: string): Result<string> {
     if (atPoiId !== 'poi_park') return err('Find a bench at the park');

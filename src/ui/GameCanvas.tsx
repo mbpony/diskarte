@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../game/config';
 import { BarangayScene } from '../game/scenes/BarangayScene';
 import { InteriorScene } from '../game/scenes/InteriorScene';
+import { MetroScene } from '../game/scenes/MetroScene';
 
 export function GameCanvas(): JSX.Element {
   const host = useRef<HTMLDivElement>(null);
@@ -19,7 +20,7 @@ export function GameCanvas(): JSX.Element {
       // §25.14: playable down to a 360px viewport — FIT scales the canvas.
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       physics: { default: 'arcade', arcade: { debug: false } },
-      scene: [BarangayScene, InteriorScene],
+      scene: [BarangayScene, InteriorScene, MetroScene],
     });
     return () => {
       game.current?.destroy(true);

@@ -5,6 +5,16 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **The Metropolis + MRT (rail v1):** a third district — MetroScene with a
+  grid of towers and an elevated rail line. Two trains shuttle endlessly
+  between MRT Central and Tala East (dwell with open doors + swapping
+  passengers → smoothstep run → reverse), driver and passenger heads
+  visible per car. Ride the MRT from the new San Isidro terminal (₱35,
+  14 min, 5AM–10PM) into the city: Torre Apostol (Corporate Staff ₱900/day,
+  Vocational + NBI gate, intelligence ladder to Team Lead), Tala Tech Park
+  (Tech Support Engineer ₱750/day, technical ladder to Systems Admin),
+  Pamilihang Metro (lugawan vendor) and Plaza ng Metropolis. Metro
+  employers text and gossip like everyone else. 47→54 POIs, 6 jobs.
 - **Bowling center (🎳):** a real 2D pin deck — 10 pins in a triangle, a
   hooking pocket line you can learn (aim off-center with spin → STRIKE),
   pin-on-pin hops, gutters, 3 frames × 2 rolls with strike/spare bonuses

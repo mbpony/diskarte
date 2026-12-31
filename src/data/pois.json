@@ -548,5 +548,84 @@
     "kind": "recreation",
     "vendorIds": [],
     "description": "Sulat ni Manny sa dingding. ₱50 pad session — timing ang lahat-lahat."
+  },
+  {
+    "id": "poi_mrt_san_isidro",
+    "name": "San Isidro MRT Station",
+    "x": 660,
+    "y": 1560,
+    "w": 200,
+    "h": 120,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "The elevated MRT — ₱35, 14 minutes to the Metropolis. 5AM–10PM."
+  },
+  {
+    "id": "poi_metro_central",
+    "name": "MRT Central (Metropolis)",
+    "x": 520,
+    "y": 980,
+    "w": 240,
+    "h": 150,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "The city hub. Every line converges here — including the one home."
+  },
+  {
+    "id": "poi_metro_east",
+    "name": "Tala East Station",
+    "x": 1880,
+    "y": 980,
+    "w": 240,
+    "h": 150,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "The east terminus. Tech workers flood this platform at 7AM sharp."
+  },
+  {
+    "id": "poi_metro_office",
+    "name": "Torre Apostol",
+    "x": 960,
+    "y": 900,
+    "w": 260,
+    "h": 220,
+    "kind": "job_board",
+    "vendorIds": [],
+    "description": "Glass 34 floors up. The corporate ladder starts at the lobby."
+  },
+  {
+    "id": "poi_metro_tech",
+    "name": "Tala Tech Park",
+    "x": 1560,
+    "y": 760,
+    "w": 260,
+    "h": 200,
+    "kind": "job_board",
+    "vendorIds": [],
+    "description": "Servers hum day and night. They need people who can fix them."
+  },
+  {
+    "id": "poi_metro_market",
+    "name": "Pamilihang Metro",
+    "x": 300,
+    "y": 700,
+    "w": 240,
+    "h": 180,
+    "kind": "market",
+    "vendorIds": [
+      "shop_metro_lugawan"
+    ],
+    "description": "Office lunches and market rows — the city eats here."
+  },
+  {
+    "id": "poi_metro_plaza",
+    "name": "Plaza ng Metropolis",
+    "x": 1240,
+    "y": 1240,
+    "w": 220,
+    "h": 160,
+    "kind": "park",
+    "vendorIds": [],
+    "description": "Benches under palm trees, train hum overhead. The city breathes here."
   }
 ]

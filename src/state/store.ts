@@ -119,6 +119,7 @@ export interface GameState {
   activePoiId: string | null;
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
+  district: 'san_isidro' | 'metro';
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
   minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | 'bowling' | 'badminton' | 'boxing' | 'fishing' | null;
   daySummary: DaySummary | null;
@@ -168,6 +169,7 @@ export const useGameStore = create<GameState>()(() => ({
   activePoiId: null,
   pendingTeleportPoiId: null,
   interiorPoiId: null,
+  district: 'san_isidro',
   interiorPrompt: null,
   minigame: null,
   nearPoiId: null,
@@ -340,6 +342,24 @@ export const actions = {
     const { sim } = useGameStore.getState();
     const result = sim.playTournament(activityId, atPoiId);
     useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
+  },
+  rideMrt(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.rideMrt(atPoiId);
+    if (result.ok) {
+      useGameStore.setState({
+        activePoiId: null,
+        activeRide: null,
+        district: result.value.district,
+        pendingTeleportPoiId: result.value.toPoiId,
+        toast: result.value.message,
+      });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
     bump();
   },
   rideBangka(): void {

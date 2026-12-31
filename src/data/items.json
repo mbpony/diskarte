@@ -588,5 +588,32 @@
       "shop_convenience",
       "shop_se_sari"
     ]
+  },
+  {
+    "id": "item_lugaw_special",
+    "name": "Lugaw Special",
+    "category": "food",
+    "basePriceCentavos": 7000,
+    "effects": {
+      "hunger": 30,
+      "mood": 3
+    },
+    "durationMinutes": 25,
+    "vendors": [
+      "shop_metro_lugawan"
+    ]
+  },
+  {
+    "id": "item_tokwa_baboy",
+    "name": "Tokwa't Baboy",
+    "category": "food",
+    "basePriceCentavos": 9000,
+    "effects": {
+      "hunger": 38
+    },
+    "durationMinutes": 30,
+    "vendors": [
+      "shop_metro_lugawan"
+    ]
   }
 ]

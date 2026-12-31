@@ -38,5 +38,11 @@
     "minutes": 8,
     "startHour": 5,
     "endHour": 19
+  },
+  "mrt": {
+    "fareCentavos": 3500,
+    "minutes": 14,
+    "startHour": 5,
+    "endHour": 22
   }
 }

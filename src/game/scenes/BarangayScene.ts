@@ -11,8 +11,10 @@ import { actions, useGameStore } from '../../state/store';
 import { touchVector } from '../touchInput';
 import { WEARABLES, SNEAKERS } from '../../core/wardrobe';
 import { characterTextureFor } from '../character';
+import { isMetroPoi } from '../metro';
 
-const POIS: PoiData[] = poiSchema.array().parse(poisJson);
+// Metro-district POIs live in their own scene — the barangay never draws them.
+const POIS: PoiData[] = poiSchema.array().parse(poisJson).filter((p) => !isMetroPoi(p.id));
 
 // §16 art direction: chibi sprite pass — generated art with magenta-keyed
 // transparency in public/game/. Establishments map to their storefront sprite.
@@ -49,6 +51,7 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_sports_complex: 'sports_complex',
   poi_rec_hall: 'rec_hall',
   poi_bowling: 'bowling',
+  poi_mrt_san_isidro: 'mrt_station',
   poi_badminton: 'badminton',
   poi_boxing: 'boxing_gym',
 };
@@ -184,7 +187,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka', 'bowling', 'badminton', 'boxing_gym']);
+    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka', 'bowling', 'badminton', 'boxing_gym', 'mrt_station', 'office_tower', 'tech_park']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -379,12 +382,23 @@ export class BarangayScene extends Phaser.Scene {
   }
 
   private interiorLaunched = false;
+  private metroLaunched = false;
 
   update(_time: number, delta: number): void {
     const state = useGameStore.getState();
     const { activePoiId, clock, scheduler, data } = state;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
 
+    // Metropolis: the MRT ride swaps the world for the city district.
+    if (state.district === 'metro') {
+      if (!this.metroLaunched && !this.scene.isActive('Metro')) {
+        this.metroLaunched = true;
+        this.scene.launch('Metro');
+        this.scene.pause();
+      }
+      return;
+    }
+    this.metroLaunched = false;
     // §17.2: an interior request pauses the world and launches the room instance.
     if (state.interiorPoiId) {
       if (!this.interiorLaunched && !this.scene.isActive('Interior')) {

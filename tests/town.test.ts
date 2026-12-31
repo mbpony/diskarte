@@ -101,7 +101,7 @@ describe('town content invariants', () => {
     }
   });
 
-  it('the gossip table knows all six kapitbahay', async () => {
+  it('the gossip table knows every kapitbahay (barangay at metro)', async () => {
     const src = await import('node:fs/promises').then((fs) => fs.readFile('src/core/social/gossip.ts', 'utf-8'));
     for (const npc of data.npcs) expect(src, npc.id).toContain(npc.id);
   });
