@@ -1,15 +1,18 @@
 # Performance & Accessibility Baseline (GDD §27)
 
-Measured on the v0.1.0 codebase + QA hardening pass. Re-measure at M4 and at the
-M9 gate; record deltas here.
+Measured on the v0.1.0 codebase + QA hardening pass; re-measured at v0.3.0.
+Re-measure at M4 and at the M9 gate; record deltas here.
 
 ## Bundle (budget: under 1.5 MB gzipped)
 
 | Asset | Raw | Gzipped | Budget |
 | --- | --- | --- | --- |
-| JS (`index-*.js`) | 1,755 kB | **422 kB** | ≤ 1,500 kB ✅ |
-| CSS (`index-*.css`) | 14 kB | 3.6 kB | — |
-| **Total transfer** | — | **≈ 426 kB** | ✅ 28% of budget |
+| JS (`index-*.js`) | 1,755 kB → **1,803 kB** | 422 kB → **435 kB** | ≤ 1,500 kB ✅ |
+| CSS (`index-*.css`) | 14 kB → 17 kB | 3.6 → 4.2 kB | — |
+| **Total transfer** | — | **≈ 439 kB** | ✅ 29% of budget |
+
+v0.1.0 → v0.3.0 delta: +13 kB gzip (audio engine, phone, touch, poaching, market
+intel, loans stub) — audio is runtime-synthesized, so it costs code, not assets.
 
 Note: the JS chunk exceeds Vite's default 500 kB warning — Phaser dominates the
 bundle. Code-splitting Phaser out of the initial chunk is a known optimization
@@ -34,7 +37,7 @@ opportunity, not a budget risk.
 
 | Layer | Count |
 | --- | --- |
-| Unit (domain services) | ~80 tests across 10 suites |
+| Unit (domain services) | 198 tests across 23 suites (v0.3.0) |
 | Property (money conservation) | 300 seeded sequences × 40 steps ≈ 12,000 invariant assertions |
 | Migration (save fixtures) | v1_full + v1_minimal committed under `tests/fixtures/saves/` |
 | Integration (Appendix D walkthrough) | 7 automated tasks |

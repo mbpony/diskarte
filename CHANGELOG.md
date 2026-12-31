@@ -2,6 +2,27 @@
 
 All notable changes to **DISKARTE** are documented here.
 
+## v0.3.0 — Windows open (2026-12-31)
+
+### Added
+- **Audio (§16.3 placeholder):** runtime-synthesized WebAudio — 5 ambience layers
+  (rooster mornings, birds + market chatter, rain during bagyo, night crickets),
+  12 UI sounds, day/night music pads; Sound toggle in Settings; zero asset files
+  (license: `docs/audio-licenses.md`).
+- **Loans interface (§9.9, §9.10 stub):** LoanService with credit standing → rates,
+  annuity installments, due-date sweeps, missed-payment consequences — implemented
+  and tested, not yet offered in-game, save schema untouched (stub honored).
+- **Market intel (§9.7):** weekly drift wired (was dead code — fixed) with a
+  persisted cause log; Public Market panel shows movements + live event multipliers.
+- **Poaching (§12.2 step 11):** 15+ days held + reputation ≥ 45% → a competitor may
+  offer your role at +15%; 3-day decision window, orientation waived on accept;
+  raises stack with promotions for daily and monthly salaries.
+- **Touch input (§17.4):** virtual stick + tap-to-interact + named companion button
+  on coarse-pointer devices.
+
+### Fixed
+- README bullets that a patch batch silently dropped (touch, audio, goals round).
+
 ## v0.2.0 — San Isidro, whole (2026-12-31)
 
 Everything since v0.1.0, keeping the §25–§27 gates green throughout (162 tests at release).
