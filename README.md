@@ -113,6 +113,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   track the wandering reticle, 3 darts, ring scoring (T20=60, bull=50, 140+
   beats Berto's ₱30). Basketball is a shoot-out — drag to arc real projectiles
   off the rim and backboard, 5 attempts from 3 distances, perfect 5/5 pays ₱50.
+  Volleyball is a REAL RALLY vs Berto — move your bumper, time your bump, first
+  to 5 (pro-Berto sweeps; shaky-Berto folds). Baseball is batting practice —
+  time your swing on 5 pitches, 4+ hits (with homers) wins ₱40.
   Online multiplayer is roadmap item #6 (needs a backend; engines are
   deterministic).
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants

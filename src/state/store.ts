@@ -120,7 +120,7 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
-  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | null;
+  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
   activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka'; toPoiId: string } | null;
@@ -436,6 +436,44 @@ export const actions = {
   },
   closeMinigame(): void {
     useGameStore.setState({ minigame: null });
+    bump();
+  },
+  startVolley(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_volleyball', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'volley', toast: r.value });
+    bump();
+  },
+  finishVolley(you: number, them: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (you >= 5) {
+      result = sim.sideBetWin(4000, `Volleyball rally ${you}–${them} vs Berto`);
+    } else {
+      result = sim.moodBonus(4, `Natalo sa rally (${you}–${them}) — next time, isulat ang laro. Mood +4.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
+    bump();
+  },
+  startBaseball(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_baseball', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'baseball', toast: r.value });
+    bump();
+  },
+  finishBaseball(hits: number, hrs: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (hits >= 4) {
+      result = sim.sideBetWin(4000, `Batting ${hits}/5${hrs > 0 ? ` with ${hrs} HR` : ''} — panalo sa tambayan`);
+    } else if (hits >= 3) {
+      result = sim.moodBonus(6, `${hits}/5 hits — malapit na. Mood +6.`);
+    } else {
+      result = sim.moodBonus(2, `${hits}/5 hits — ang mahalaga, naglaro. Mood +2.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
     bump();
   },
   startDarts(atPoiId: string): void {

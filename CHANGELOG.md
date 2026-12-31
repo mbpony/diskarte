@@ -112,6 +112,15 @@ All notable changes to **DISKARTE** are documented here.
   a bankable backboard, swish detection; 5 attempts cycling Close/Mid/3pt;
   perfect 5/5 wins ₱50 from the tambayan, 3+ = mood. Geometry proven in tests:
   scoring windows exist for close, 3pt (steeper lobs), and swish corridors.
+- **THE ARCADE IS COMPLETE (§16):** Volleyball — a real RALLY engine: side-view
+  court with net-kill physics (steep shots into the fabric die on your side),
+  pointer-driven bumper with human-like chase speed, Berto as receiver with
+  error-scattered in-bounds aim; first to 5, ₱40 pot; difficulty curve PROVEN
+  in tests (pro-Berto 0.05 sweeps 5–0, mid-Berto goes 4–5, shaky 0.95 folds
+  5–0). Baseball — batting engine with deterministic pitches (speed/height/
+  curve vary per roll), timing-based contact on the golden band, distance
+  tiers → homerun/hit/flyout/groundout with a fielding roll; 5 pitches,
+  4+ hits = ₱40 pot. Both consume their activity session on entry.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +
