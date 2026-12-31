@@ -161,5 +161,32 @@
         "technical": 0.8
       }
     }
+  },
+  {
+    "id": "job_resort_guide",
+    "title": "Beach Guide",
+    "employerId": "npc_dalena",
+    "industry": "tourism",
+    "locationId": "poi_isla_resort",
+    "payCentavosPerDay": 70000,
+    "payFrequency": "semi_monthly",
+    "hoursPerDay": 8,
+    "requires": {
+      "educationTier": 1,
+      "documents": [
+        "doc_resume",
+        "doc_valid_id"
+      ]
+    },
+    "skillMatch": "communication",
+    "trainingDays": 1,
+    "orientationDays": 1,
+    "promotion": {
+      "title": "Guest Services Lead",
+      "payCentavosPerDay": 88000,
+      "skills": {
+        "communication": 0.75
+      }
+    }
   }
 ]

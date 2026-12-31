@@ -54,5 +54,17 @@
     "minutes": 10,
     "startHour": 5,
     "endHour": 23
+  },
+  "barko": {
+    "fareCentavos": 15000,
+    "minutes": 45,
+    "startHour": 5,
+    "endHour": 21
+  },
+  "eroplano": {
+    "fareCentavos": 80000,
+    "minutes": 25,
+    "startHour": 6,
+    "endHour": 20
   }
 }

@@ -708,9 +708,35 @@ export class Simulation {
     return ok({ message: `Subway express — papuntang ${target?.name ?? next}. ₱${svc.fareCentavos / 100}, ${svc.minutes} min.`, toPoiId: next });
   }
 
+  rideInterIsland(vehicle: 'barko' | 'eroplano', atPoiId: string): Result<{ message: string; toPoiId: string; district: 'san_isidro' | 'metro' | 'isla' }> {
+    const svc = vehicle === 'barko' ? this.deps.transport.barko : this.deps.transport.eroplano;
+    const metroPort = vehicle === 'barko' ? 'poi_metro_seaport' : 'poi_metro_airport';
+    const islaPort = vehicle === 'barko' ? 'poi_isla_ferry' : 'poi_isla_airstrip';
+    const toIsla = atPoiId === metroPort;
+    if (atPoiId !== metroPort && atPoiId !== islaPort) {
+      return err(vehicle === 'barko' ? 'Sumakay sa ferry terminal — hindi sa kahit saan.' : 'Ang eroplano ay sa airport sakay, hindi sa kalsada.');
+    }
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (hour < svc.startHour || hour >= svc.endHour) {
+      return err(`${vehicle === 'barko' ? 'Ang barko' : 'Ang eroplano'} ay ${svc.startHour}:00 AM – ${svc.endHour}:00 PM lang.`);
+    }
+    const label = vehicle === 'barko' ? 'Ferry fare' : 'Plane fare';
+    const paid = this.deps.tx.purchase(toCentavos(svc.fareCentavos), label);
+    if (!paid.ok) return paid;
+    this.advanceMinutes(svc.minutes);
+    const target = this.deps.pois.find((p) => p.id === (toIsla ? islaPort : metroPort));
+    return ok({
+      message: `${vehicle === 'barko' ? 'Pakisakay sa barko' : 'Fasten your seatbelt'} — papunta sa ${target?.name ?? ''} (${svc.fareCentavos / 100}₱, ${svc.minutes} min).`,
+      toPoiId: toIsla ? islaPort : metroPort,
+      district: toIsla ? 'isla' : 'metro',
+    });
+  }
+
   // Park benches: free rest, small recovery (GDD §5.3 #15).
   restAtPark(atPoiId: string): Result<string> {
-    if (atPoiId !== 'poi_park') return err('Find a bench at the park');
+    if (!['poi_park', 'poi_metro_plaza', 'poi_isla_lighthouse'].includes(atPoiId)) {
+      return err('Find a bench at the park');
+    }
     this.advanceMinutes(15);
     this.deps.needs.apply({ mood: 8, energy: 5 });
     return ok('Rested on a bench. Mahangin pa, sarap.');

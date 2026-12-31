@@ -123,10 +123,11 @@ describe('the Metropolis — real places, real jobs', () => {
     expect(isMetroPoi('poi_metro_office')).toBe(true);
     expect(isMetroPoi('poi_mrt_san_isidro')).toBe(false);
     const barangayCount = data.pois.filter((p) => !isMetroPoi(p.id)).length;
-    expect(barangayCount).toBe(data.pois.length - 11); // 6 metro POIs + 3 LRT stops + 2 subway entrances
+    expect(barangayCount).toBe(data.pois.length - 13); // 6 metro POIs + 3 LRT stops + 2 subway entrances
     expect(data.pois.filter((p) => isMetroPoi(p.id)).map((p) => p.id)).toEqual([
       'poi_metro_central', 'poi_metro_east', 'poi_metro_office', 'poi_metro_tech', 'poi_metro_market', 'poi_metro_plaza',
       'poi_metro_lrt_market', 'poi_metro_lrt_tech', 'poi_metro_lrt_office', 'poi_metro_subway_central', 'poi_metro_subway_east',
+      'poi_metro_seaport', 'poi_metro_airport',
     ]);
   });
 

@@ -12,9 +12,10 @@ import { touchVector } from '../touchInput';
 import { WEARABLES, SNEAKERS } from '../../core/wardrobe';
 import { characterTextureFor } from '../character';
 import { isMetroPoi } from '../metro';
+import { isIslaPoi } from '../travel';
 
 // Metro-district POIs live in their own scene — the barangay never draws them.
-const POIS: PoiData[] = poiSchema.array().parse(poisJson).filter((p) => !isMetroPoi(p.id));
+const POIS: PoiData[] = poiSchema.array().parse(poisJson).filter((p) => !isMetroPoi(p.id) && !isIslaPoi(p.id));
 
 // §16 art direction: chibi sprite pass — generated art with magenta-keyed
 // transparency in public/game/. Establishments map to their storefront sprite.
@@ -539,8 +540,8 @@ export class BarangayScene extends Phaser.Scene {
 
   // --- travel cinematics -------------------------------------------------
 
-  private beginRide(vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway', toPoiId: string): void {
-    if (vehicle === 'lrt' || vehicle === 'subway') {
+  private beginRide(vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway' | 'barko' | 'eroplano', toPoiId: string): void {
+    if (vehicle === 'lrt' || vehicle === 'subway' || vehicle === 'barko' || vehicle === 'eroplano') {
       useGameStore.setState({ activeRide: null }); // metro-only lines — defensive
       return;
     }

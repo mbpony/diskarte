@@ -27,9 +27,12 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
    catenary, deck shadows), the LRT circulator ring (3 stops, ₱15 hops), the
    subway express in a tunnel cutaway (₱20, Central↔Tala East), and real
    boarding cinematics on every ride (walk → stairs → doors → inside the
-   train → step out). Still open:
+   train → step out).
+   **STEP 3 SHIPPED (round 39):** inter-island travel — Isla Bituin district
+   reachable by barko (₱150, scheduled ferry, visible bay/pier departures)
+   and eroplano (₱800, runway takeoffs/landings), resort job + vendors,
+   lighthouse rest spot. Still open:
    - commuter rail through Sta. Elena
-   - inter-island barko routes + eroplano
    - denser city content: corporate offices (M3 careers), universities, big malls
 5. **Recreation v2** — more playable minigames on the established pattern
    (darts aim game, basketball shoot-out, volleyball rally); badminton/chess/boxing

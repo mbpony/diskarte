@@ -5,6 +5,20 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Isla Bituin + inter-island travel (barko at eroplano):** the fourth
+  district — a fishing-and-tourism island reached only through the
+  Metropolis. The **barko** (₱150, 45 min, 5AM–9PM) and the **eroplano**
+  (₱800, 25 min, 6AM–20h) run on scheduled departures (pure terminal clock:
+  "next departure 9:30 AM") from the new Dakit ng Metropolis ferry terminal
+  (with a real bay + pier on the map) and the Paliparan ng Metropolis (with
+  a runway). Every crossing is a full cinematic: walk to the terminal →
+  board → the vehicle visibly departs (ferry pulls out with wake / plane
+  rolls and lifts) → district fade → the vehicle visibly ARRIVES at the
+  island (docks at the pier / lands on the airstrip) → step out. The island:
+  Bituin Cove Resort (Beach Guide ₱700/day, communication ladder to Guest
+  Services Lead, Ms. Dalena), Beach Canteen (halo-halo, inihaw na isda),
+  Purok ng Mangingisda (dried mangoes, capiz souvenirs) and the Parola
+  (rest spot — the whole strait glitters). 59→67 POIs, 7 jobs, 9 NPCs.
 - **Rail quality pass — visible tracks + the LRT + the subway (metro v2):**
   every line now shows its track: ballast bed, wooden sleepers, twin rails,
   catenary poles with cross beams and wire, deck shadows on the city. The

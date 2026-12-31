@@ -251,6 +251,56 @@ export function InteractionModal(): JSX.Element | null {
         )}
 
         {poi.kind === 'travel' && <TransportSection poiId={poi.id} />}
+        {['poi_metro_seaport', 'poi_isla_ferry'].includes(poi.id) && (
+          <section className="mt-3 rounded-lg bg-cyan-500/10 p-3 ring-1 ring-cyan-400/30">
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-cyan-200">Barko — dagat-agos papuntang isla</h3>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">
+                {poi.id === 'poi_metro_seaport'
+                  ? '₱150, 45 minuto sa dagat patungong Isla Bituin. 5AM–9PM.'
+                  : '₱150 pabalik ng Metropolis. May uumpog na bunton sa daungan.'}
+              </span>
+              <button
+                className="shrink-0 rounded bg-cyan-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-cyan-400"
+                onClick={() => actions.rideFerry()}
+              >
+                🚢 Sakay
+              </button>
+            </div>
+          </section>
+        )}
+        {['poi_metro_airport', 'poi_isla_airstrip'].includes(poi.id) && (
+          <section className="mt-3 rounded-lg bg-orange-500/10 p-3 ring-1 ring-orange-400/30">
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-orange-200">Eroplano — 25 minuto sa himpapawid</h3>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">
+                {poi.id === 'poi_metro_airport'
+                  ? '₱800 — tumakbo sa runway, umangat, Isla Bituin. 6AM–8PM.'
+                  : '₱800 pabalik ng Paliparan ng Metropolis. Bitawan ang seatbelt.'}
+              </span>
+              <button
+                className="shrink-0 rounded bg-orange-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-400"
+                onClick={() => actions.ridePlane()}
+              >
+                ✈️ Lipad
+              </button>
+            </div>
+          </section>
+        )}
+        {poi.id === 'poi_isla_lighthouse' && (
+          <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">Parola — bubong ng isla</h3>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-white/70">Magpahinga 15 minuto — kumikinang ang buong kipot mula rito.</span>
+              <button
+                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-400"
+                onClick={() => actions.run((s) => s.restAtPark('poi_isla_lighthouse'))}
+              >
+                🌤️ Pahinga
+              </button>
+            </div>
+          </section>
+        )}
         {['poi_metro_lrt_market', 'poi_metro_lrt_tech', 'poi_metro_lrt_office'].includes(poi.id) && (
           <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">LRT circulator — banoy na paikot ng distrito</h3>

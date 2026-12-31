@@ -27,6 +27,8 @@ const SPRITE_BY_POI: Record<string, string> = {
   poi_metro_office: 'office_tower',
   poi_metro_tech: 'tech_park',
   poi_metro_market: 'market',
+  poi_metro_seaport: 'seaport_terminal',
+  poi_metro_airport: 'airport_terminal',
 };
 
 function lightAt(hour: number): { color: number; alpha: number } {
@@ -73,6 +75,7 @@ export class MetroScene extends Phaser.Scene {
   private drawnHour = -1;
   private elapsed = 0;
   private cine: RailCine | null = null;
+  private arrivalCine: { vehicle: 'barko' | 'eroplano'; toPoiId: string } | null = null;
 
   constructor() {
     super('Metro');
@@ -80,7 +83,7 @@ export class MetroScene extends Phaser.Scene {
 
   preload(): void {
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'character_f', 'character_m']);
+    const textures = new Set<string>(['character', 'character_f', 'character_m', 'seaport_terminal', 'airport_terminal', 'barko', 'eroplano']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -101,9 +104,11 @@ export class MetroScene extends Phaser.Scene {
       this.solids.add(this.add.rectangle(poi.x + poi.w / 2, poi.y + poi.h / 2, poi.w, poi.h));
     }
     // Street-level pylon bases (the columns holding both elevated lines).
-    for (let x = 120; x < METRO.width; x += 180) {
+    for (let x = 120; x < 2080; x += 180) {
       this.solids.add(this.add.rectangle(x, 1044, 18, 60));
     }
+    // The bay is water — the pier is the only way to the ferry.
+    this.solids.add(this.add.rectangle(2270, 1170, 260, 380));
 
     const state = useGameStore.getState();
     const spawnPoi = state.pendingTeleportPoiId
@@ -212,7 +217,7 @@ export class MetroScene extends Phaser.Scene {
     const blocks: [number, number, number, number, number][] = [
       [60, 380, 560, 260, 0x43506a], [850, 380, 500, 220, 0x3d5a52], [1840, 380, 460, 240, 0x4a4360],
       [60, 700, 560, 300, 0x3a4558], [860, 660, 700, 200, 0x44506a], [1840, 680, 460, 320, 0x3d4858],
-      [60, 1250, 560, 100, 0x333e4e], [850, 1250, 560, 100, 0x374250], [1420, 1250, 880, 100, 0x333e4e],
+      [60, 1250, 560, 100, 0x333e4e], [850, 1250, 560, 100, 0x374250], [1420, 1250, 660, 100, 0x333e4e],
     ];
     for (const [x, y, w, h, c] of blocks) {
       g.fillStyle(c);
@@ -236,6 +241,20 @@ export class MetroScene extends Phaser.Scene {
     g.fillRect(0, CUTAWAY_TOP, METRO.width, 6);
     g.fillStyle(0x0c0f13);
     g.fillRect(0, SUBWAY.railY - 6, METRO.width, 26); // tunnel bore
+    // Airport runway (west edge, under the deck) — planes roll here for real.
+    g.fillStyle(0x4b5158);
+    g.fillRect(80, 330, 1420, 50);
+    g.fillStyle(0xf2c14e);
+    for (let x = 120; x < 1460; x += 80) g.fillRect(x, 353, 40, 4);
+    // The bay (southeast corner): open water for the ferry pier.
+    g.fillStyle(0x1c6ba0);
+    g.fillRect(2140, 980, 260, 380);
+    g.fillStyle(0x2e86c3);
+    for (let i = 0; i < 5; i++) g.fillRect(2160 + (i % 2) * 30, 1030 + i * 60, 120, 4);
+    g.fillStyle(0x8a5a2b); // pier from the terminal into the bay
+    g.fillRect(2060, 1120, 220, 18);
+    g.fillStyle(0x6e451f);
+    for (let x = 2080; x < 2270; x += 40) g.fillRect(x, 1138, 10, 24);
   }
 
   private drawPoiSprites(): void {
@@ -280,6 +299,13 @@ export class MetroScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const state = useGameStore.getState();
     if (state.district !== 'metro') {
+      if (state.district === 'isla') {
+        if (!this.scene.isActive('Isla')) {
+          this.scene.launch('Isla');
+          this.scene.pause();
+        }
+        return;
+      }
       this.scene.resume('Barangay');
       this.scene.stop('Metro');
       return;
@@ -347,6 +373,102 @@ export class MetroScene extends Phaser.Scene {
     this.walkToBoardSpot();
   }
 
+  // Inter-island terminal: walk to the terminal, board, then the vehicle
+  // DEPARTS visibly (ferry pulls out of the bay / plane rolls and lifts),
+  // followed by the district fade hand-off.
+  private startTerminalCine(vehicle: 'barko' | 'eroplano', fromPoiId: string, toPoiId: string): void {
+    (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+    const terminal = POIS.find((q) => q.id === fromPoiId);
+    if (!terminal) { actions.finishRailCine(); return; }
+    const doorX = terminal.x + terminal.w / 2;
+    const doorY = terminal.y + terminal.h + 22;
+    this.tweens.add({
+      targets: this.player,
+      x: doorX, y: doorY,
+      duration: 850, ease: 'Sine.easeInOut',
+      onComplete: () => {
+        this.tweens.add({
+          targets: this.player,
+          alpha: 0, duration: 500,
+          onComplete: () => this.runDepartureVehicle(vehicle, toPoiId),
+        });
+      },
+    });
+  }
+
+  private runDepartureVehicle(vehicle: 'barko' | 'eroplano', toPoiId: string): void {
+    const img = this.add.image(0, 0, vehicle).setDepth(9).setScale(0.45);
+    if (vehicle === 'barko') {
+      img.setPosition(2260, 1128).setFlipX(true); // moored at the pier
+      this.tweens.add({
+        targets: img,
+        x: 2620, duration: 2000, ease: 'Sine.easeIn',
+        onUpdate: () => {
+          const wake = this.add.ellipse(img.x - 40, img.y + 14, 60, 10, 0xffffff, 0.25).setDepth(8);
+          this.tweens.add({ targets: wake, alpha: 0, duration: 700, onComplete: () => wake.destroy() });
+        },
+        onComplete: () => img.destroy(),
+      });
+    } else {
+      img.setPosition(140, 348);
+      this.tweens.add({
+        targets: img,
+        x: 1660, y: 210, angle: -6, duration: 2600, ease: 'Sine.easeIn',
+        onComplete: () => img.destroy(),
+      });
+    }
+    this.time.delayedCall(1400, () => {
+      this.cameras.main.fadeOut(650, 10, 14, 20);
+      this.time.delayedCall(720, () => {
+        const ride = useGameStore.getState().activeRide;
+        if (ride) {
+          useGameStore.setState({ district: ride.targetDistrict ?? 'isla', pendingTeleportPoiId: toPoiId });
+        }
+      });
+    });
+  }
+
+  private startArrivalCine(vehicle: 'barko' | 'eroplano', toPoiId: string): void {
+    this.arrivalCine = { vehicle, toPoiId };
+    useGameStore.setState({ pendingTeleportPoiId: null }); // the cine places the player
+    const dest = POIS.find((q) => q.id === toPoiId);
+    const img = this.add.image(0, 0, vehicle).setDepth(9).setScale(0.45);
+    this.player.setVisible(false);
+    this.player.setAlpha(1);
+    const cx = dest ? dest.x + dest.w / 2 : 2000;
+    const cy = dest ? dest.y + dest.h + 26 : 1200;
+    if (vehicle === 'barko') {
+      img.setPosition(2500, 1128).setFlipX(true);
+      this.tweens.add({
+        targets: img,
+        x: 2260, duration: 1900, ease: 'Sine.easeOut',
+        onComplete: () => {
+          img.destroy();
+          this.stepOut(cx, cy);
+        },
+      });
+    } else {
+      img.setPosition(-320, 300).setAngle(4);
+      this.tweens.add({
+        targets: img,
+        x: 420, y: 348, angle: 0, duration: 2300, ease: 'Sine.easeOut',
+        onComplete: () => {
+          img.destroy();
+          this.stepOut(cx, cy);
+        },
+      });
+    }
+  }
+
+  private stepOut(x: number, y: number): void {
+    this.player.setVisible(true);
+    this.player.setPosition(x, y);
+    (this.player.body as Phaser.Physics.Arcade.Body).reset(x, y);
+    this.player.setAlpha(1);
+    useGameStore.setState({ activeRide: null });
+    this.arrivalCine = null;
+  }
+
   private walkToBoardSpot(): void {
     const cine = this.cine!;
     const spot = cine.vehicle === 'lrt' ? lrtPointAt(cine.from) : null;
@@ -381,9 +503,17 @@ export class MetroScene extends Phaser.Scene {
   private updateRailCine(delta: number): void {
     const state = useGameStore.getState();
     // A ride was booked (store action) — start the cinematic once.
-    if (!this.cine && state.activeRide && ['mrt', 'lrt', 'subway'].includes(state.activeRide.vehicle)) {
-      const ride = state.activeRide as { vehicle: 'mrt' | 'lrt' | 'subway'; fromPoiId: string; toPoiId: string };
-      this.startRideCine(ride.vehicle, ride.fromPoiId, ride.toPoiId);
+    if (!this.cine && !this.arrivalCine && state.activeRide && ['mrt', 'lrt', 'subway', 'barko', 'eroplano'].includes(state.activeRide.vehicle)) {
+      const ride = state.activeRide;
+      if (ride.vehicle === 'barko' || ride.vehicle === 'eroplano') {
+        this.startTerminalCine(ride.vehicle, ride.fromPoiId ?? '', ride.toPoiId);
+      } else {
+        this.startRideCine(ride.vehicle as 'mrt' | 'lrt' | 'subway', ride.fromPoiId ?? '', ride.toPoiId);
+      }
+    }
+    // Arriving from Isla Bituin: the vehicle slides in before you step out.
+    if (!this.cine && !this.arrivalCine && !state.activeRide?.vehicle?.match('^(mrt|lrt|subway)$') && state.pendingTeleportPoiId && (state.activeRide?.vehicle === 'barko' || state.activeRide?.vehicle === 'eroplano')) {
+      this.startArrivalCine(state.activeRide.vehicle, state.pendingTeleportPoiId);
     }
     const cine = this.cine;
     if (!cine) return;
@@ -554,7 +684,7 @@ export class MetroScene extends Phaser.Scene {
     }
     // pylons down to the street (below the MRT deck)
     g.fillStyle(0x3c4650);
-    for (let x = 120; x < METRO.width; x += 180) {
+    for (let x = 120; x < 2080; x += 180) {
       g.fillRect(x - 8, METRO.deckBottom, 16, 740);
       g.fillStyle(0x2f3841);
       g.fillRect(x - 14, 1074, 28, 12);

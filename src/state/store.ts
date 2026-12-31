@@ -119,12 +119,12 @@ export interface GameState {
   activePoiId: string | null;
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
-  district: 'san_isidro' | 'metro';
+  district: 'san_isidro' | 'metro' | 'isla';
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
   minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | 'bowling' | 'badminton' | 'boxing' | 'fishing' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
-  activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway'; fromPoiId?: string; toPoiId: string; targetDistrict?: 'san_isidro' | 'metro' } | null;
+  activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka' | 'mrt' | 'lrt' | 'subway' | 'barko' | 'eroplano'; fromPoiId?: string; toPoiId: string; targetDistrict?: 'san_isidro' | 'metro' | 'isla' } | null;
   phoneOpen: boolean;
   settingsOpen: boolean;
   helpOpen: boolean;
@@ -392,12 +392,44 @@ export const actions = {
     }
     bump();
   },
+  rideFerry(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.rideInterIsland('barko', atPoiId);
+    if (result.ok) {
+      useGameStore.setState({
+        activePoiId: null,
+        activeRide: { vehicle: 'barko', fromPoiId: atPoiId, toPoiId: result.value.toPoiId, targetDistrict: result.value.district },
+        toast: result.value.message,
+      });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
+    bump();
+  },
+  ridePlane(): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.rideInterIsland('eroplano', atPoiId);
+    if (result.ok) {
+      useGameStore.setState({
+        activePoiId: null,
+        activeRide: { vehicle: 'eroplano', fromPoiId: atPoiId, toPoiId: result.value.toPoiId, targetDistrict: result.value.district },
+        toast: result.value.message,
+      });
+    } else {
+      useGameStore.setState({ toast: result.error });
+    }
+    bump();
+  },
   // Scenes call this at the end of a rail cinematic: flips the district for
   // MRT rides (when it hasn't flipped yet), clears the booked ride.
   finishRailCine(): void {
     const { activeRide, district } = useGameStore.getState();
     if (!activeRide) return;
-    if (activeRide.vehicle === 'mrt' && activeRide.targetDistrict && district !== activeRide.targetDistrict) {
+    if (['mrt', 'barko', 'eroplano'].includes(activeRide.vehicle) && activeRide.targetDistrict && district !== activeRide.targetDistrict) {
       useGameStore.setState({ district: activeRide.targetDistrict, pendingTeleportPoiId: activeRide.toPoiId, activeRide: null });
     } else {
       useGameStore.setState({ activeRide: null });

@@ -111,5 +111,19 @@
       "The servers never sleep, but you should. Fix it and go home.",
       "Every ticket you close is a lesson. That's the ladder here."
     ]
+  },
+  {
+    "id": "npc_dalena",
+    "name": "Ms. Dalena",
+    "role": "Resort Manager, Bituin Cove",
+    "poiId": "poi_isla_resort",
+    "startHour": 6,
+    "endHour": 19,
+    "dialogue": [
+      "Welcome to Bituin Cove! The sunset tour starts at five, ha.",
+      "Smile first, answers second — that's the whole job, hijo.",
+      "The ferry brings the guests; the weather decides everything else.",
+      "My best guide started as a walk-in from the city. Maybe that's you."
+    ]
   }
 ]

@@ -216,7 +216,7 @@ function MessagesApp(): JSX.Element {
   const SENDER_ICON: Record<string, string> = {
     npc_aling_rosa: '🏪', npc_mang_domeng: '🛺', npc_ate_liza: '💼',
     npc_dr_cruz: '🩺', npc_kuya_ben: '🍲', npc_mang_berto: '🐟',
-    npc_torre_hr: '🏢', npc_tala_cto: '🖥️', bank: '🏦',
+    npc_torre_hr: '🏢', npc_tala_cto: '🖥️', npc_dalena: '🏝️', bank: '🏦',
   };
   if (messages.length === 0 && texts.length === 0) {
     return <p className="p-4 text-center text-xs text-white/40">Wala pang mensahe. Go do something worth texting about.</p>;

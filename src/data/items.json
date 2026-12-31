@@ -615,5 +615,59 @@
     "vendors": [
       "shop_metro_lugawan"
     ]
+  },
+  {
+    "id": "item_halo_halo",
+    "name": "Halo-Halo",
+    "category": "food",
+    "basePriceCentavos": 6000,
+    "effects": {
+      "hunger": 25,
+      "mood": 8
+    },
+    "durationMinutes": 20,
+    "vendors": [
+      "shop_canteen_isla"
+    ]
+  },
+  {
+    "id": "item_inihaw_isda",
+    "name": "Inihaw na Isda",
+    "category": "food",
+    "basePriceCentavos": 4500,
+    "effects": {
+      "hunger": 32
+    },
+    "durationMinutes": 25,
+    "vendors": [
+      "shop_canteen_isla"
+    ]
+  },
+  {
+    "id": "item_dried_mangoes",
+    "name": "Dried Mangoes",
+    "category": "food",
+    "basePriceCentavos": 8000,
+    "effects": {
+      "mood": 5,
+      "hunger": 10
+    },
+    "durationMinutes": 15,
+    "vendors": [
+      "shop_village_isla"
+    ]
+  },
+  {
+    "id": "item_capiz_shell",
+    "name": "Capiz Shell Souvenir",
+    "category": "misc",
+    "basePriceCentavos": 11000,
+    "effects": {
+      "mood": 6
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_village_isla"
+    ]
   }
 ]

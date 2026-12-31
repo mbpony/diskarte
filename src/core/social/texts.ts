@@ -8,6 +8,10 @@ export interface TextMessage {
 }
 
 export const npcTexts: Record<string, string[]> = {
+  npc_dalena: [
+    'Sunset tour at five! Isuot mo ang smile, hindi ang flip-flops lang. 🌅',
+    'May umabsent na guest sa cabana — kaya mo bang pasukin ang guide duty?',
+  ],
   npc_torre_hr: [
     'Applied sa Torre? Dalhan mo ng NBI clearance at resume, tapos usap tayo. 💼',
     'Early ka ngayon ah. Ganyan ang hinahanap ko sa Team Lead position.',

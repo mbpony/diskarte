@@ -107,7 +107,10 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   systems run through it with visible track (ballast, sleepers, catenary):
   the MRT express, the LRT circulator ring (₱15 hops) and a subway express
   in a tunnel cutaway (₱20) — and every ride is a real cinematic: walk to
-  the platform, board through open doors, ride inside the train. The rest of the metropolis/bangka/
+  the platform, board through open doors, ride inside the train. From the
+  city, **the barko and the eroplano cross to Isla Bituin** — a resort
+  island with a real ferry bay, an airstrip, visible departures and
+  arrivals, a beach guide job and halo-halo at the canteen. The rest of the metropolis/bangka/
   eroplano vision lives in docs/ROADMAP.md.
 - **Building interiors (§17.2):** chapels and the Rec Hall are real instances —
   press Pumasok at the door to swap into a zoomed top-down room (pews, flickering
