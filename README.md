@@ -58,15 +58,18 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   multipliers (bagyo: food ×1.4)
 - **Public market rules (GDD §10.1):** morning-only stock (stalls close at noon),
   and "cheaper in bulk" — ×5 buys at −10% in one transaction/ledger row
-- **Poaching (GDD §12.2 step 11):** hold a job 15+ days with reputation ≥ 45% and a
-  competitor may offer your work at +15% — decide within 3 days; orientation waived
+- **Application costs (GDD §12.2 step 4):** submitting an application takes 30
+  minutes and sometimes a fee (Office Clerk: ₱50) — shown on the job board;
+  unqualified applications cost nothing
 - **PWA polish:** jeepney app icon + favicon, installable web manifest, OG share
   banner, money-change animations (§17.5), title-screen version, and a service
   worker — fully playable offline after first load (§1 offline rule)
+- **Poaching (GDD §12.2 step 11):** hold a job 15+ days with reputation ≥ 45% and a
+  competitor may offer your work at +15% — decide within 3 days; orientation waived
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates (GDD §25–§27): 206 automated tests including **property tests** (300
+Quality gates (GDD §25–§27): 213 automated tests including **property tests** (300
 seeded random sequences, money-conservation invariants), **save-migration fixtures**
 (`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
 (create → breakfast → documents → apply → hired → shift → payday → save/reload).

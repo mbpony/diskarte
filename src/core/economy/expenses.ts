@@ -12,8 +12,19 @@ export class ExpenseService {
   private name(id: string): string { return this.defs.find((d) => d.id === id)?.name ?? id; }
 
   // Backgrounds can add obligations (e.g. family support) at character creation.
+  private extras: ExpenseData[] = [];
   addExpense(def: ExpenseData): void {
-    if (!this.defs.some((d) => d.id === def.id)) this.defs.push(def);
+    if (!this.defs.some((d) => d.id === def.id)) {
+      this.defs.push(def);
+      this.extras.push(def);
+    }
+  }
+
+  // Definitions beyond the global catalog (§9.6 background obligations) —
+  // persisted so they survive save/load.
+  extrasSnapshot(): ExpenseData[] { return this.extras.map((d) => ({ ...d })); }
+  restoreExtras(defs: ExpenseData[]): void {
+    for (const def of defs) this.addExpense(def);
   }
 
   dueOn(day: number): ExpenseCharge[] {

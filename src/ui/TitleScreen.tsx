@@ -6,8 +6,15 @@ const APP_VERSION = __APP_VERSION__;
 export function TitleScreen(): JSX.Element {
   const hasSave = loadGame() !== null;
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0c1a14] p-6 text-white">
-      <div className="max-w-md text-center">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#0c1a14] p-6 text-white">
+      <img
+        src="./og.png"
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0c1a14]/60 via-transparent to-[#0c1a14]/80" />
+      <div className="relative z-10 max-w-md text-center">
         <p className="mb-2 text-xs uppercase tracking-[0.3em] text-amber-300/80">Isang barangay. Isang buhay.</p>
         <h1 className="text-6xl font-black tracking-tight text-amber-300">DISKARTE</h1>
         <p className="mt-2 text-lg font-semibold text-white/80">Buhay at Hanapbuhay</p>

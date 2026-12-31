@@ -412,7 +412,18 @@ function JobBoard(): JSX.Element {
                 {isCurrentJob ? (
                   <span className="text-xs font-semibold text-emerald-300">You work here</span>
                 ) : (
-                  <ActionButton label="Apply" onClick={() => actions.applyToJob(job.id)} />
+                  <span className="flex items-center gap-2">
+                    {job.applicationFeeCentavos ? (
+                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-amber-200">
+                        fee {formatPesoShort(toCentavos(job.applicationFeeCentavos))} · 30 min
+                      </span>
+                    ) : (
+                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-white/50">
+                        free · 30 min
+                      </span>
+                    )}
+                    <ActionButton label="Apply" onClick={() => actions.applyToJob(job.id)} />
+                  </span>
                 )}
               </div>
             </li>

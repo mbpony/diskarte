@@ -23,7 +23,11 @@ All notable changes to **DISKARTE** are documented here.
   bulk pricing — ×5 buys at −10% in a single transaction/ledger row.
 - **PWA & share polish:** generated jeepney icon/favicon + installable manifest +
   OG banner, offline service worker (§1 offline rule), §17.5 money-change
-  animations, title-screen version stamp.
+  animations, title-screen version stamp, key-art title backdrop.
+- **Application costs (§12.2 step 4):** applications take 30 minutes and sometimes
+  a fee (clerk ₱50, data-driven); unqualified applications cost nothing; fees are
+  lost on odds-rejections (pressure to train first). RELEASE-CHECKLIST.md added,
+  including the rent-cadence decision log.
 
 ### Fixed
 - README bullets that a patch batch silently dropped (touch, audio, goals round).

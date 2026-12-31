@@ -342,6 +342,15 @@ export class Simulation {
       });
     }
     const skills = this.deps.career.skills;
+    // §12.2 step 4: the application is actually submitted now — costs time,
+    // and sometimes a fee. Qualification/document failures above cost nothing.
+    const fee = toCentavos(job.applicationFeeCentavos ?? 0);
+    if (fee > 0) {
+      const charged = this.deps.tx.purchase(fee, `${job.title} application fee`);
+      if (!charged.ok) return err(charged.error);
+    }
+    this.advanceMinutes(30);
+
     const outcome = evaluateHiring({
       skillMatch: this.deps.career.skillByName(job.skillMatch),
       communication: skills.communication,
@@ -614,6 +623,7 @@ export class Simulation {
         performance: d.career.performanceHistory(),
       },
       overdue: d.expenses.overdueSnapshot(),
+      ...(d.expenses.extrasSnapshot().length > 0 ? { extraExpenses: d.expenses.extrasSnapshot() } : {}),
       prices: d.priceEngine.snapshot(),
       ...(d.priceEngine.changesSnapshot().length > 0 ? { priceChanges: d.priceEngine.changesSnapshot() } : {}),
       ...(this.pendingPoach ? { poachOffer: this.pendingPoach } : {}),
@@ -655,6 +665,7 @@ export class Simulation {
         : null,
     });
     this.lastSummary = save.lastDaySummary ?? null;
+    for (const def of save.extraExpenses ?? []) d.expenses.addExpense(def);
     d.expenses.restoreOverdue(
       save.overdue.map(([id, o]) => [id, { amount: toCentavos(o.amount), dayDue: o.dayDue }]),
     );

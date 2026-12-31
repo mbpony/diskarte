@@ -69,6 +69,7 @@
       "title": "Junior Officer",
       "payCentavosPerMonth": 2100000
     },
-    "orientationDays": 3
+    "orientationDays": 3,
+    "applicationFeeCentavos": 5000
   }
 ]

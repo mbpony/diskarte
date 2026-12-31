@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { expenseSchema } from '../data/schemas';
 
 // Save file contract, version 1 (GDD §18: versioned saves, forward migration on load).
 export const saveDataSchema = z.object({
@@ -43,6 +44,7 @@ export const saveDataSchema = z.object({
   overdue: z.array(
     z.tuple([z.string(), z.object({ amount: z.number().int().positive(), dayDue: z.number().int().positive() })]),
   ),
+  extraExpenses: z.array(expenseSchema).optional(),
   prices: z.array(z.tuple([z.string(), z.number().int().positive()])),
   priceChanges: z
     .array(

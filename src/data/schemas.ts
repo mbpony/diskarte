@@ -15,6 +15,7 @@ export const jobSchema = z.object({
   requires: z.object({ educationTier: z.number().int(), documents: z.array(z.string()) }),
   skillMatch: z.string(), trainingDays: z.number().int().nonnegative(),
   orientationDays: z.number().int().positive(),
+  applicationFeeCentavos: z.number().int().nonnegative().optional(),
   promotion: z.object({
     title: z.string(),
     payCentavosPerDay: z.number().int().nonnegative().optional(),
