@@ -9,6 +9,7 @@ import { poiSchema } from '../../data/schemas';
 import type { PoiData } from '../../data/types';
 import { actions, useGameStore } from '../../state/store';
 import { touchVector } from '../touchInput';
+import { WEARABLES, SNEAKERS } from '../../core/wardrobe';
 
 const POIS: PoiData[] = poiSchema.array().parse(poisJson);
 
@@ -177,7 +178,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao']);
+    const textures = new Set<string>(['character', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -189,6 +190,10 @@ export class BarangayScene extends Phaser.Scene {
     this.buildCarTextures();
     this.drawWorld();
     this.spawnVehicles();
+
+    // Aparador (wardrobe) beside both boarding houses — where you change clothes.
+    this.add.image(345, 262, 'wardrobe').setOrigin(0.5, 1).setScale(0.35).setDepth(2);
+    this.add.image(5005, 682, 'wardrobe').setOrigin(0.5, 1).setScale(0.35).setDepth(2);
 
     this.highlight = this.add.graphics().setDepth(8);
     this.npcLayer = this.add.container(0, 0).setDepth(7);
@@ -202,6 +207,7 @@ export class BarangayScene extends Phaser.Scene {
     body.setSize(120, 64, true); // texture px × scale 0.3 ≈ 36×19 world px
     body.setCollideWorldBounds(true);
     this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
+    this.initWardrobe();
 
     // Buildings, palm trunks and fixtures are solid — no more ghost-walking.
     const solids = this.physics.add.staticGroup();
@@ -247,6 +253,79 @@ export class BarangayScene extends Phaser.Scene {
       .setScrollFactor(0);
   }
 
+  // --- wardrobe: paint the worn items onto the chibi -------------------------
+
+  private wearSlots = ['torso', 'feet', 'bag', 'wrist', 'neck', 'ears'] as const;
+  private wearOverlays: Phaser.GameObjects.Image[] = [];
+  private wearBase = { w: 48, h: 96 };
+
+  private initWardrobe(): void {
+    const g = this.add.graphics();
+    g.fillStyle(0xffffff, 1).fillRoundedRect(0, 0, 22, 12, 4);
+    g.generateTexture('wear_torso', 22, 12);
+    g.clear();
+    g.fillStyle(0xffffff, 1).fillRect(0, 0, 7, 4);
+    g.fillStyle(0xffffff, 1).fillRect(12, 0, 7, 4);
+    g.generateTexture('wear_feet', 19, 4);
+    g.clear();
+    g.fillStyle(0xffffff, 1).fillRect(9, 0, 3, 11);
+    g.fillStyle(0xffffff, 1).fillRect(6, 10, 9, 6);
+    g.generateTexture('wear_bag', 16, 16);
+    g.clear();
+    g.fillStyle(0xffffff, 1).fillRect(0, 0, 3, 3);
+    g.generateTexture('wear_wrist', 3, 3);
+    g.clear();
+    g.fillStyle(0xffffff, 1).fillRect(0, 0, 6, 2);
+    g.generateTexture('wear_neck', 6, 2);
+    g.clear();
+    g.fillStyle(0xffffff, 1).fillRect(0, 0, 2, 2);
+    g.fillStyle(0xffffff, 1).fillRect(4, 0, 2, 2);
+    g.generateTexture('wear_ears', 6, 2);
+    g.clear();
+    g.destroy();
+    const src = this.textures.get('character').getSourceImage();
+    this.wearBase = { w: src.width, h: src.height };
+    for (const slot of this.wearSlots) {
+      this.wearOverlays.push(
+        this.add
+          .image(0, 0, `wear_${slot}`)
+          .setScale(PLAYER_SCALE)
+          .setDepth(this.player.depth + 1)
+          .setVisible(false),
+      );
+    }
+  }
+
+  private syncWardrobe(): void {
+    const worn = useGameStore.getState().sim.equippedIds();
+    const { w, h } = this.wearBase;
+    const flip = this.player.flipX ? -1 : 1;
+    const S = PLAYER_SCALE;
+    const px = this.player.x;
+    const py = this.player.y;
+    for (let i = 0; i < this.wearSlots.length; i++) {
+      const slot = this.wearSlots[i];
+      const img = this.wearOverlays[i];
+      if (!slot || !img) continue;
+      const itemId = worn.find((id) => WEARABLES[id]?.slot === slot);
+      if (!itemId || !this.player.visible) {
+        img.setVisible(false);
+        continue;
+      }
+      const def = WEARABLES[itemId];
+      if (!def) continue;
+      img.setVisible(true).setTint(def.tint);
+      switch (slot) {
+        case 'torso': img.setPosition(px, py + h * 0.1 * S); break;
+        case 'feet': img.setPosition(px, py + h * 0.46 * S); break;
+        case 'bag': img.setPosition(px + flip * w * 0.18 * S, py + h * 0.06 * S); break;
+        case 'wrist': img.setPosition(px + flip * w * 0.24 * S, py + h * 0.12 * S); break;
+        case 'neck': img.setPosition(px, py + h * 0.03 * S); break;
+        case 'ears': img.setPosition(px, py - h * 0.44 * S); break;
+      }
+    }
+  }
+
   update(_time: number, delta: number): void {
     const state = useGameStore.getState();
     const { activePoiId, clock, scheduler, data } = state;
@@ -269,8 +348,10 @@ export class BarangayScene extends Phaser.Scene {
       if (touchVector.x !== 0 || touchVector.y !== 0) { ix = touchVector.x; iy = touchVector.y; }
       const len = Math.hypot(ix, iy);
       if (len > 1) { ix /= len; iy /= len; } // diagonals aren't faster
-      const tvx = ix * PLAYER_SPEED;
-      const tvy = iy * PLAYER_SPEED;
+      // Fresh sneakers actually make you faster — diskarte.
+      const speed = PLAYER_SPEED + (state.sim.equippedIds().some((id) => SNEAKERS.includes(id)) ? 10 : 0);
+      const tvx = ix * speed;
+      const tvy = iy * speed;
       body.setVelocity(
         Phaser.Math.Linear(body.velocity.x, tvx, 0.25),
         Phaser.Math.Linear(body.velocity.y, tvy, 0.25),
@@ -288,6 +369,7 @@ export class BarangayScene extends Phaser.Scene {
 
     this.animateTraffic(delta);
     this.drawRain();
+    this.syncWardrobe();
 
     // Interaction glow around the nearest POI (hidden while a modal is open).
     this.highlight.clear();

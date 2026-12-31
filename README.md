@@ -72,6 +72,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
 - **The Galleria (§17.3 shopping hub):** the mall at the east end of the line —
   4 departments (electronics, fashion, jewelry, groceries), 12 premium goods from
   a ₱30 grocery bundle to a ₱15,000 laptop; purchases drain cash then savings
+- **Wardrobe:** wear what you own — hoodie, sneakers, bag, watch, necklace,
+  earrings render right on the chibi; ukay-ukay starter fits at the palengke from
+  ₱80; sneakers genuinely make you walk faster
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 

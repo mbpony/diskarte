@@ -2,6 +2,7 @@ import { actions, useGameStore } from '../state/store';
 import { MarketIntel } from './MarketIntel';
 import { BankSection } from './BankSection';
 import { MallSection } from './MallSection';
+import { WardrobeSection } from './WardrobeSection';
 import { catalogForPoi } from '../core/economy/shop';
 import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
 import { formatPesoShort, toCentavos } from '../types/money';
@@ -226,6 +227,7 @@ export function InteractionModal(): JSX.Element | null {
         {poi.kind === 'market' && <MarketIntel />}
         {poi.id === 'poi_bank' && <BankSection />}
         {poi.id === 'poi_mall' && <MallSection />}
+        {(poi.kind === 'home' || poi.id === 'poi_se_homes') && <WardrobeSection />}
 
         {poi.kind === 'park' && (
           <Section title="Public park">

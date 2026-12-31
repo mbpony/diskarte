@@ -541,5 +541,35 @@
     "vendors": [
       "shop_mall_grocery"
     ]
+  },
+  {
+    "id": "item_ukay_hoodie",
+    "name": "Ukay Hoodie",
+    "category": "clothing",
+    "basePriceCentavos": 8000,
+    "effects": {
+      "hunger": 0,
+      "energy": 4,
+      "mood": 8
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_public_market"
+    ]
+  },
+  {
+    "id": "item_ukay_sneakers",
+    "name": "Ukay Sneakers",
+    "category": "clothing",
+    "basePriceCentavos": 12000,
+    "effects": {
+      "hunger": 0,
+      "energy": 8,
+      "mood": 8
+    },
+    "durationMinutes": 10,
+    "vendors": [
+      "shop_public_market"
+    ]
   }
 ]

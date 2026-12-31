@@ -6,6 +6,7 @@ import type { Ledger } from './finance/ledger';
 import type { TransactionService } from './finance/transaction';
 import type { Needs } from './needs/needs';
 import type { Inventory } from './inventory/inventory';
+import { WEARABLES, type WearSlot } from './wardrobe';
 import type { CareerService } from './career/career';
 import { PROMOTION_AFTER_DAYS, PROMOTION_MIN_PERFORMANCE } from './career/career';
 import { evaluateHiring } from './career/hiring';
@@ -306,11 +307,56 @@ export class Simulation {
     if (!item) return err(`Unknown item: ${itemId}`);
     const removed = this.deps.inventory.remove(itemId, 1);
     if (!removed.ok) return err(`You don't have ${item.name}`);
+    const wornDef = WEARABLES[itemId];
+    if (wornDef && this.equipped.get(wornDef.slot) === itemId) this.equipped.delete(wornDef.slot);
     const e = item.effects;
     this.deps.needs.apply({ hunger: e.hunger, energy: e.energy, mood: e.mood });
     this.deps.onboarding.complete('obj_breakfast');
     this.advanceMinutes(item.durationMinutes);
     return ok(`Used ${item.name}.`);
+  }
+
+  // --- wardrobe: wear what you own (§17.3 closet) -----------------------------
+
+  private equipped = new Map<WearSlot, string>(); // slot → itemId
+
+  wearablesOwned(): { itemId: string; name: string; slot: WearSlot; worn: boolean }[] {
+    return Object.entries(WEARABLES)
+      .filter(([id]) => this.deps.inventory.has(id, 1))
+      .map(([id, def]) => ({
+        itemId: id,
+        name: this.deps.items.find((i) => i.id === id)?.name ?? id,
+        slot: def.slot,
+        worn: this.equipped.get(def.slot) === id,
+      }));
+  }
+
+  equipItem(itemId: string): Result<string> {
+    const item = this.deps.items.find((i) => i.id === itemId);
+    if (!item) return err(`Unknown item: ${itemId}`);
+    const def = WEARABLES[itemId];
+    if (!def) return err(`${item.name} isn't something you can wear`);
+    if (!this.deps.inventory.has(itemId, 1)) return err(`You don't own a ${item.name} yet`);
+    const current = this.equipped.get(def.slot);
+    if (current === itemId) return ok(`Already wearing ${item.name}.`);
+    this.equipped.set(def.slot, itemId);
+    if (current) {
+      const prev = this.deps.items.find((i) => i.id === current)?.name ?? current;
+      return ok(`Changed into ${item.name} — ${prev} back in the closet.`);
+    }
+    return ok(`Wearing ${item.name}. Ayos!`);
+  }
+
+  unequipItem(itemId: string): Result<string> {
+    const def = WEARABLES[itemId];
+    if (!def || this.equipped.get(def.slot) !== itemId) return err("You're not wearing that");
+    this.equipped.delete(def.slot);
+    const item = this.deps.items.find((i) => i.id === itemId);
+    return ok(`Took off ${item?.name ?? itemId} — back in the closet.`);
+  }
+
+  equippedIds(): string[] {
+    return [...this.equipped.values()];
   }
 
   // --- documents ------------------------------------------------------------
@@ -660,6 +706,7 @@ export class Simulation {
         ? { loans: this.deps.loans.snapshot() }
         : {}),
       ...(this.relocatedRent ? { relocatedRentCentavos: this.relocatedRent } : {}),
+      ...(this.equipped.size > 0 ? { equipped: this.equippedIds() } : {}),
       ...(this.lastSummary ? { lastDaySummary: this.lastSummary } : {}),
       ledger: d.ledger.snapshot(30),
     };
@@ -693,6 +740,16 @@ export class Simulation {
         : null,
     });
     this.lastSummary = save.lastDaySummary ?? null;
+    // Wardrobe: only trust equipped items that are known wearables and still owned.
+    this.equipped = new Map();
+    if (save.equipped) {
+      for (const id of save.equipped) {
+        const def = WEARABLES[id];
+        if (def && d.inventory.has(id, 1) && !this.equipped.has(def.slot)) {
+          this.equipped.set(def.slot, id);
+        }
+      }
+    }
     if (save.loans) {
       this.deps.loans.restore({
         standing: save.loans.standing,

@@ -22,6 +22,12 @@ All notable changes to **DISKARTE** are documented here.
   goods (smartphone ₱5k, laptop ₱15k, sneakers, leather bag, watch, gold
   necklace, groceries), served by the Sta. Elena line; cash-first-then-bank
   purchases; luxuries are mood mechanics.
+- **Wardrobe:** equip what you own at either boarding house (aparador by the
+  door) — hoodies, sneakers, bags, watches, necklaces and earrings paint right
+  onto the chibi with per-item tints and flip-aware positioning; one item per
+  slot (auto-swap), full save persistence with forged-equipment protection;
+  ukay-ukay starter fits (₱80/₱120) at the palengke; fresh sneakers add +10
+  walk speed.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

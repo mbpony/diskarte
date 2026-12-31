@@ -89,6 +89,8 @@ describe('§10.1 bulk pricing', () => {
   it('every market item is vendor-correct', () => {
     const market = data.pois.find((p) => p.id === 'poi_public_market')!;
     const catalog = data.items.filter((i) => i.vendors.some((v) => market.vendorIds.includes(v)));
-    expect(catalog.map((i) => i.id)).toEqual(['item_market_fish', 'item_market_veg', 'item_market_fruit']);
+    expect(catalog.map((i) => i.id)).toEqual([
+      'item_market_fish', 'item_market_veg', 'item_market_fruit', 'item_ukay_hoodie', 'item_ukay_sneakers',
+    ]);
   });
 });
