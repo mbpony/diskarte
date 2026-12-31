@@ -47,9 +47,7 @@ export function InteractionModal(): JSX.Element | null {
   const marketOpen = hour < 12; // §10.1 morning stock
   const npcIds = scheduler.atPoi(poi.id, hour);
   const speaker = npcIds.length > 0 ? data.npcs.find((n) => n.id === npcIds[0]) : undefined;
-  const dialogueLine = speaker
-    ? speaker.dialogue[(now.day + hour) % speaker.dialogue.length]
-    : null;
+  const dialogueLine = speaker ? sim.npcLine(speaker.id) : null;
   const favorHere = speaker ? data.favors.find((f) => f.npcId === speaker.id) : undefined;
 
   return (
@@ -85,8 +83,17 @@ export function InteractionModal(): JSX.Element | null {
         {speaker && dialogueLine && (
           <blockquote className="mb-3 rounded-lg bg-black/25 p-3 text-sm italic text-white/80">
             “{dialogueLine}”
-            <span className="mt-1 block text-[11px] not-italic text-white/40">
-              — {speaker.name}, {speaker.role}
+            <span className="mt-1 flex items-center justify-between gap-2">
+              <span className="text-[11px] not-italic text-white/40">
+                — {speaker.name}, {speaker.role}
+              </span>
+              <button
+                className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-semibold hover:bg-white/20"
+                onClick={() => actions.smallTalk(speaker.id)}
+                title="Small talk — once a day, +1 mood"
+              >
+                Kamustahin
+              </button>
             </span>
           </blockquote>
         )}

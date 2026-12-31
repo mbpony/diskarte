@@ -8,6 +8,7 @@ import type { Needs } from './needs/needs';
 import type { Inventory } from './inventory/inventory';
 import { WEARABLES, type WearSlot } from './wardrobe';
 import { SKILL_LABELS } from './career/career';
+import { gossipLine } from './social/gossip';
 import type { CareerService } from './career/career';
 import { PROMOTION_AFTER_DAYS, PROMOTION_MIN_PERFORMANCE } from './career/career';
 import { evaluateHiring } from './career/hiring';
@@ -24,7 +25,7 @@ import type { LoanService } from './finance/loans';
 import type { LifeGoalService } from './goals/lifeGoals';
 import type { OnboardingService } from './onboarding/onboarding';
 import type {
-  ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData,
+  ItemData, DocumentData, JobData, ExpenseData, PoiData, TrainingData, NpcData,
   BackgroundData, DifficultyData, FavorData, TransportData, DeductionData,
 } from '../data/types';
 import type { SaveDataV1 } from '../persistence/saveSchema';
@@ -58,6 +59,7 @@ export interface SimulationDeps {
   expenseDefs: ExpenseData[];
   pois: PoiData[];
   training: TrainingData[];
+  npcs: NpcData[];
 }
 
 export interface JobOutcome { accepted: boolean; reason: string; breakdown: string; }
@@ -665,6 +667,53 @@ export class Simulation {
     this.deps.needs.apply({ mood: 15, energy: 5 });
     this.advanceMinutes(60);
     return ok('Amen. Lakas ng loob mo ngayong linggo, puno na naman.');
+  }
+
+  // --- kapitbahay: NPCs notice the world (§15.2 flavor) -----------------------
+
+  // Context-aware line: gossip beats stock dialogue whenever something's up.
+  npcLine(npcId: string): string {
+    const npc = this.deps.npcs.find((n) => n.id === npcId);
+    if (!npc) return '…';
+    const now = this.deps.clock.now();
+    const hour = Math.floor((now.minutes % 1440) / 60);
+    const luxury = this.equippedIds().filter((id) =>
+      ['item_necklace', 'item_wristwatch', 'item_earrings'].includes(id));
+    const open = this.deps.loans.openLoans();
+    const nextDue = open.length > 0
+      ? Math.min(...open.map((l) => l.startDay + (l.periodsPaid + 1) * l.dueEveryDays))
+      : null;
+    const gossip = gossipLine({
+      npcId,
+      raining: this.activeEvents().some((e) => e.id === 'evt_bagyo'),
+      umbrellaOn: this.equipped.get('hand') === 'item_umbrella',
+      luxuryWorn: luxury,
+      loanDueInDays: nextDue === null ? null : nextDue - now.day,
+      hunger: this.deps.needs.get().hunger,
+      mood: this.deps.needs.get().mood,
+    });
+    const stock = npc.dialogue[(now.day + hour) % npc.dialogue.length] ?? npc.dialogue[0];
+    return gossip ? gossip.line : (stock ?? '…');
+  }
+
+  // Small talk: on-duty only, once per NPC per day, +1 mood and a real line.
+  private talkedToday = new Map<string, number>();
+
+  smallTalk(npcId: string, atPoiId: string): Result<string> {
+    const npc = this.deps.npcs.find((n) => n.id === npcId);
+    if (!npc) return err(`Unknown NPC: ${npcId}`);
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (this.deps.scheduler.whereIs(npcId, hour) !== atPoiId) {
+      return err(`Wala si ${npc.name} dito ngayon — balik ka sa oras ng duty niya.`);
+    }
+    const day = this.deps.clock.now().day;
+    if (this.talkedToday.get(npcId) === day) {
+      return err(`Nakipag-kwentuhan ka na kay ${npc.name} ngayong araw — may ginagawa pa siya.`);
+    }
+    this.talkedToday.set(npcId, day);
+    this.deps.needs.apply({ mood: 1 });
+    this.advanceMinutes(5);
+    return ok(this.npcLine(npcId));
   }
 
   chapelInfo(atPoiId: string): { candleDone: boolean; prayedToday: boolean; isSunday: boolean } {

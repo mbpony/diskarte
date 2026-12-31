@@ -101,7 +101,7 @@ function createGame(save?: SaveDataV1) {
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
     deductionDefs, goals, loans, onboarding,
-    items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
+    items, documentDefs, jobs, expenseDefs, pois, npcs, training: trainingDefs,
   });
   if (save) sim.applySave(save);
   return { sim, clock, wallet, ledger, needs, inventory, documents, career, expenses, priceEngine, scheduler, events, favors, goals, onboarding };
@@ -311,6 +311,14 @@ export const actions = {
     const atPoiId = useGameStore.getState().activePoiId;
     if (!atPoiId) return;
     const result = sim.restAtPark(atPoiId);
+    useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
+    bump();
+  },
+  smallTalk(npcId: string): void {
+    const { sim } = useGameStore.getState();
+    const atPoiId = useGameStore.getState().activePoiId;
+    if (!atPoiId) return;
+    const result = sim.smallTalk(npcId, atPoiId);
     useGameStore.setState(result.ok ? { toast: result.value } : { toast: result.error });
     bump();
   },

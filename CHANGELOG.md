@@ -51,6 +51,12 @@ All notable changes to **DISKARTE** are documented here.
   Intelligence, Lead Porter ≥65% Technical. acceptPromotion errors carry the
   exact gap ('Communication 65% → 70%. Train up.'), the job panel shows the
   ladder hint, and seminars + barangay-school study groups are the way up.
+- **Kapitbahay life (§15.2):** NPCs are mini chibi sprites with name tags, 4
+  ambient walkers stroll both sidewalks, and gossipLine() makes dialogue
+  context-aware (rain-without-payong nag, jewelry compliments, installment
+  reminders ≤3 days, hungry lugaw, low-mood chapel nudge) — pure and tested;
+  smallTalk() adds once-a-day chats per NPC (+1 mood, 5 min) with a Kamustahin
+  button in the POI dialog; every NPC now has 4+ lines.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

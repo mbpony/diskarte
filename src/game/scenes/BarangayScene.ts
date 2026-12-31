@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import {
-  COLORS, GAME_HEIGHT, GAME_WIDTH, INTERACT_DISTANCE,
+  GAME_HEIGHT, GAME_WIDTH, INTERACT_DISTANCE,
   PLAYER_SPAWN_X, PLAYER_SPAWN_Y, PLAYER_SPEED,
   WORLD_HEIGHT, WORLD_WIDTH,
 } from '../config';
@@ -196,6 +196,12 @@ export class BarangayScene extends Phaser.Scene {
     this.add.image(345, 262, 'wardrobe').setOrigin(0.5, 1).setScale(0.35).setDepth(2);
     this.add.image(5005, 682, 'wardrobe').setOrigin(0.5, 1).setScale(0.35).setDepth(2);
 
+    // Ambient kapitbahay strolling both sidewalks — the town isn't empty.
+    this.spawnStroller('character_f', 1600, [300, 1405, 620, 1000]);
+    this.spawnStroller('character_m', 1826, [1380, 420, 1140, 260]);
+    this.spawnStroller('character_f', 1600, [4020, 4870, 4490]);
+    this.spawnStroller('character_m', 1826, [4940, 4000, 4710]);
+
     this.highlight = this.add.graphics().setDepth(8);
     this.npcLayer = this.add.container(0, 0).setDepth(7);
 
@@ -252,6 +258,25 @@ export class BarangayScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(20)
       .setScrollFactor(0);
+  }
+
+  // An ambient walker patrolling a loop of sidewalk waypoints (decorative).
+  private spawnStroller(texture: string, y: number, waypoints: number[]): void {
+    const spr = this.add.image(waypoints[0]!, y, texture).setOrigin(0.5, 1).setScale(0.12).setDepth(5);
+    let i = 0;
+    const step = (): void => {
+      i = (i + 1) % waypoints.length;
+      const targetX = waypoints[i];
+      if (targetX === undefined) return;
+      spr.setFlipX(targetX < spr.x);
+      this.tweens.add({
+        targets: spr,
+        x: targetX,
+        duration: Math.abs(targetX - spr.x) / 0.04, // ~40 px/s stroll
+        onComplete: step,
+      });
+    };
+    step();
   }
 
   // --- wardrobe: paint the worn items onto the chibi -------------------------
@@ -399,13 +424,17 @@ export class BarangayScene extends Phaser.Scene {
         onDuty.forEach((npcId, i) => {
           const npc = data.npcs.find((n) => n.id === npcId);
           if (!npc) return;
-          const x = poi.x + poi.w / 2 + i * 22 - 10;
-          const y = poi.y + poi.h + 18;
-          const dot = this.add.circle(x, y, 8, COLORS.accent);
-          const label = this.add.text(x - 4, y - 6, npc.name.charAt(0), {
-            color: '#10231b', fontSize: '11px', fontStyle: 'bold',
-          });
-          this.npcLayer.add([dot, label]);
+          const x = poi.x + poi.w / 2 + i * 26 - 10;
+          const y = poi.y + poi.h + 22;
+          const bodies = ['character', 'character_f', 'character_m'];
+          const tex = bodies[i % bodies.length];
+          if (!tex) return;
+          const spr = this.add.image(x, y, tex).setOrigin(0.5, 1).setScale(0.12);
+          const tag = this.add.text(x, y - 34, npc.name, {
+            color: '#e8f2ec', fontSize: '9px', fontStyle: 'bold',
+            stroke: '#10231b', strokeThickness: 2,
+          }).setOrigin(0.5, 1);
+          this.npcLayer.add([spr, tag]);
         });
       }
     }

@@ -100,7 +100,7 @@ export function makeGame(eventSeed = 1): GameServices {
     favorDefs: data.favors, transport: data.transport,
     deductionDefs: data.deductions, goals, loans, onboarding,
     items: data.items, documentDefs: data.documents, jobs: data.jobs,
-    expenseDefs: data.expenses, pois: data.pois, training: data.training,
+    expenseDefs: data.expenses, pois: data.pois, npcs: data.npcs, training: data.training,
   });
   return {
     sim, clock, wallet, ledger, tx, needs, inventory, documents, career,

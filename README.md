@@ -84,6 +84,11 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   sari-sari store — worn on the hand slot, it keeps you dry and fast
 - **Sino ka?** pick babae or lalake at creation — both chibis render in-world,
   and legacy saves keep the classic boy
+- **Kapitbahay life:** NPCs render as mini chibis with name tags, ambient
+  walkers stroll both sidewalks, and dialogue is context-aware — they nag you
+  about the payong in rain, notice new jewelry, remind you of due installments,
+  offer lugaw when you're hungry, and point to the chapel when your mood dips;
+  small talk (once/day per NPC) is +1 mood
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
   Communication 70%, Junior Officer Intelligence 70%, Lead Porter Technical
   65%) — seminars and barangay-school study groups are the ladder, and the job

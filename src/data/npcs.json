@@ -8,7 +8,9 @@
     "endHour": 21,
     "dialogue": [
       "Ay, anak! Anong bibilhin mo?",
-      "Sukli mo, oh. Ingat ka palagi."
+      "Sukli mo, oh. Ingat ka palagi.",
+      "Bagong tuyo galing sa Sta. Elena, subukan mo, anak.",
+      "May ipon ka na ba? Sabi ng bank, maganda ang standing mo kapag may savings."
     ]
   },
   {
@@ -20,7 +22,9 @@
     "endHour": 20,
     "dialogue": [
       "Sakay na, boss! Malapit lang 'to.",
-      "Traffik ngayon, pero kaya natin 'yan."
+      "Traffik ngayon, pero kaya natin 'yan.",
+      "Umuwi ka nang maaga, ha. Delikado kapag sobrang dilim na.",
+      "May bagong tindahan daw sa Sta. Elena — madala ko nga ikaw minsan."
     ]
   },
   {
@@ -32,7 +36,9 @@
     "endHour": 17,
     "dialogue": [
       "May bagong bakante ngayon. Tingnan mo ang board.",
-      "Huwag kang mawalan ng pag-asa."
+      "Huwag kang mawalan ng pag-asa.",
+      "Ang training sa center, sulit na sulit — puhunan mo iyon habangbuhay.",
+      "Kapag na-promote ka, magpasikat ka nang bahagya — may makakakita sa iyo."
     ]
   },
   {
@@ -44,7 +50,9 @@
     "endHour": 17,
     "dialogue": [
       "Kailangan mo ng medical certificate? Dito lang.",
-      "Kumain ka muna bago magtrabaho, ha?"
+      "Kumain ka muna bago magtrabaho, ha?",
+      "Dalawang basong tubig bago matulog. Ganoon dapat.",
+      "Ang medical certificate,有效期 lang — i-renew mo bago mag-expire."
     ]
   },
   {
@@ -56,7 +64,9 @@
     "endHour": 19,
     "dialogue": [
       "Mainit ang lugaw. Kain na!",
-      "Kailangan ko ng katulong. May medical ka ba?"
+      "Kailangan ko ng katulong. May medical ka ba?",
+      "Extra rice? Alam ko na ang sagot mo.",
+      "Kapag bagong luto ang adobo, amoy mo pa sa kanto."
     ]
   },
   {
@@ -69,7 +79,9 @@
     "dialogue": [
       "Maaga kang dumating, ha. Mornings are the whole trade.",
       "The catch lands before the sun is high — that's the rule.",
-      "San Isidro folk ride the line out here. Good. We need hands."
+      "San Isidro folk ride the line out here. Good. We need hands.",
+      "Fresh na fresh ang tuyo kapag umaga — tiyempo ang buhay ng mangingisda.",
+      "Kapag natuto kang mag-intindi ng linyahan, ikaw ang susunod na Lead Porter."
     ]
   }
 ]

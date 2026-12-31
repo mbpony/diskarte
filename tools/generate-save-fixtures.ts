@@ -77,7 +77,7 @@ function build() {
     clock, wallet, ledger, tx, needs, inventory, documents, career,
     expenses, priceEngine, events, scheduler, favors, favorDefs, transport,
     deductionDefs, goals, loans, onboarding,
-    items, documentDefs, jobs, expenseDefs, pois, training: trainingDefs,
+    items, documentDefs, jobs, expenseDefs, pois, npcs, training: trainingDefs,
   });
   return { sim, career };
 }
