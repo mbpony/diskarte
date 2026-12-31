@@ -1,5 +1,5 @@
 import { ok, err, type Result } from '../types/result';
-import { toCentavos, type Centavos } from '../types/money';
+import { toCentavos, formatPeso, type Centavos } from '../types/money';
 import type { Clock, ClockState } from './time/clock';
 import type { Wallet } from './finance/wallet';
 import type { Ledger } from './finance/ledger';
@@ -61,10 +61,11 @@ export interface DaySummary { day: number; earned: number; spent: number; worked
 // Domain services stay pure; every rule that touches several systems lives here.
 export class Simulation {
   private pendingDecayMinutes = 0;
-  private notice: string | null = null;
+  private notices: string[] = [];
   private lastPayStub: PayStub | null = null;
   private dayStats = { earned: 0, spent: 0 };
   private lastSummary: DaySummary | null = null;
+  private promotionNotifiedFor: string | null = null;
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
@@ -129,7 +130,7 @@ export class Simulation {
       this.deps.tx.eventCash(toCentavos(event.cashDeltaCentavos), event.name);
     }
     if (event.id === 'evt_fiesta') this.deps.goals.bump('fiestaAttended');
-    this.notice = `${event.name} — ${event.description}`;
+    this.pushNotice(`${event.name} — ${event.description}`);
   }
 
   // Debug/tooling hook (GDD §19.6): force an event now, applying its full effects.
@@ -140,10 +141,11 @@ export class Simulation {
     return true;
   }
 
-  // One-shot notice for the UI (toast); null when nothing new happened.
-  consumeNotice(): string | null {
-    const n = this.notice;
-    this.notice = null;
+  // Phone/notification feed (§17.3): drained by the UI each frame.
+  private pushNotice(msg: string): void { this.notices.push(msg); }
+  drainNotices(): string[] {
+    const n = this.notices;
+    this.notices = [];
     return n;
   }
 
@@ -164,13 +166,17 @@ export class Simulation {
         this.lastPayStub = credit.stub;
         this.deps.goals.addEarned(credit.stub.gross);
         this.deps.career.clearWorkedDays(credit.fromDay, credit.toDay);
+        this.pushNotice(`Payday! ${credit.label} — net ${formatPeso(credit.stub.net)} credited to your bank.`);
       }
     }
     // goal counters + discipline (§12.7: skipping shifts damages discipline)
     if (workedToday) this.deps.goals.bump('daysEmployed');
     else if (this.deps.career.currentJob()) this.deps.career.daySkipped();
-    // documents arriving overnight
-    this.deps.documents.tickDay(completedDay + 1);
+    // documents arriving overnight → phone messages
+    for (const docId of this.deps.documents.tickDay(completedDay + 1)) {
+      const doc = this.deps.documentDefs.find((d) => d.id === docId);
+      this.pushNotice(`${doc?.name ?? docId} is ready — pick it up where you applied for it.`);
+    }
     // bills
     for (const charge of this.deps.expenses.dueOn(completedDay)) {
       if (this.deps.tx.purchase(charge.amount, charge.label).ok) {
@@ -178,7 +184,14 @@ export class Simulation {
         if (charge.expenseId === 'exp_rent') this.deps.goals.bump('rentPaidOnTime');
       } else {
         this.deps.expenses.markUnpaid(charge.expenseId, charge.amount, completedDay);
+        this.pushNotice(`${charge.label} is overdue — settle it when you have cash.`);
       }
+    }
+    // promotion availability (§12.7) → one phone message per job
+    const assignmentNow = this.deps.career.currentJob();
+    if (assignmentNow && this.promotionNotifiedFor !== assignmentNow.jobId && this.promotionEligible()) {
+      this.promotionNotifiedFor = assignmentNow.jobId;
+      this.pushNotice('Your employer is eyeing you for promotion — visit your workplace.');
     }
     // §17.6: the day's recap settles once payroll and bills are final.
     this.lastSummary = {
@@ -270,7 +283,10 @@ export class Simulation {
       documentCompleteness: 1,
       reputation: skills.reputation,
     });
-    if (outcome.accepted) this.deps.career.assignJob(jobId, this.deps.clock.now().day);
+    if (outcome.accepted) {
+      this.deps.career.assignJob(jobId, this.deps.clock.now().day);
+      this.promotionNotifiedFor = null;
+    }
     return ok(outcome);
   }
 

@@ -32,10 +32,16 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   rolling average; discipline rises with shifts and decays on skipped days
 - **Day summary (GDD §17.6):** sleeping opens a wrap-up card — earned, spent, net,
   rent-due warning — then the new day begins
+- **Phone (GDD §17.3, P key or 📱):** home + 4 apps — Trabaho (browse vacancies),
+  Bangko (balances, pay stub, transactions), Mensahe (paydays, documents, overdue
+  bills, promotions, events), Kalendaryo (next payday/rent/fiesta). Convenience,
+  not a replacement for walking
+- **Skippable lore intro (GDD §4.2)** and §17.5 descriptive money errors
+  ("Not enough money — need ₱85, have ₱10")
 - **Persistence (GDD §18):** versioned autosave with schema validation and storage fallback
 - **Presentation (GDD §16.1):** day/night ambience, on-duty NPC markers, interaction glow
 
-Quality gates (GDD §25–§27): 147 automated tests including **property tests** (300
+Quality gates (GDD §25–§27): 154 automated tests including **property tests** (300
 seeded random sequences, money-conservation invariants), **save-migration fixtures**
 (`tests/fixtures/saves/`), and an **automated run of the Appendix D playtest script**
 (create → breakfast → documents → apply → hired → shift → payday → save/reload).

@@ -14,6 +14,19 @@ import { EventEngine } from '../core/events/eventEngine';
 import { FavorsService } from '../core/social/favors';
 import { LifeGoalService } from '../core/goals/lifeGoals';
 import { Simulation, type JobOutcome, type DaySummary } from '../core/simulation';
+
+export type MessageKind = 'pay' | 'job' | 'doc' | 'bill' | 'event' | 'promo' | 'info';
+export interface PhoneMessage { id: number; day: number; text: string; kind: MessageKind; }
+
+// §17.3: phone messages derive from simulation notices.
+function classifyMessage(text: string): MessageKind {
+  if (/Payday|promotion/i.test(text)) return /Payday/i.test(text) ? 'pay' : 'promo';
+  if (/ready|certificate|clearance|Resume|ID/i.test(text)) return 'doc';
+  if (/overdue|rent|utilities/i.test(text)) return 'bill';
+  if (/Hired|job|Orientation/i.test(text)) return 'job';
+  if (/Fiesta|Bagyo|Brownout|delay|pera|kapitbahay/i.test(text)) return 'event';
+  return 'info';
+}
 import type { Result } from '../types/result';
 import { loadGame, saveGame, clearSave } from '../persistence/save';
 import type { SaveDataV1 } from '../persistence/saveSchema';
@@ -95,6 +108,9 @@ export interface GameState {
   activePoiId: string | null;
   pendingTeleportPoiId: string | null;
   daySummary: DaySummary | null;
+  phoneOpen: boolean;
+  phoneMessages: PhoneMessage[];
+  lorePending: boolean;
   toast: string | null;
   lastOutcome: (JobOutcome & { jobId: string }) | null;
   sim: Simulation;
@@ -130,6 +146,9 @@ export const useGameStore = create<GameState>()(() => ({
   activePoiId: null,
   pendingTeleportPoiId: null,
   daySummary: null,
+  phoneOpen: false,
+  phoneMessages: [],
+  lorePending: false,
   toast: bootSave ? `Welcome back — Day ${bootSave.savedAtDay}.` : null,
   lastOutcome: null,
   ...game,
@@ -145,6 +164,19 @@ export const FRAME_MS = 250;
 // §25.4: the clock pauses when the page is hidden and resumes at the prior speed.
 let preHideSpeed: 0 | 1 | 2 | 4 | null = null;
 
+let messageId = 0;
+function pushMessages(texts: string[]): void {
+  if (texts.length === 0) return;
+  const { clock } = useGameStore.getState();
+  const day = clock.now().day;
+  useGameStore.setState((s) => ({
+    phoneMessages: [
+      ...texts.map((text) => ({ id: ++messageId, day, text, kind: classifyMessage(text) as MessageKind })),
+      ...s.phoneMessages,
+    ].slice(0, 40),
+  }));
+}
+
 function bump(): void {
   useGameStore.setState((s) => ({ frame: s.frame + 1 }));
 }
@@ -153,8 +185,19 @@ export const actions = {
   tickFrame(): void {
     const { sim } = useGameStore.getState();
     sim.tick(FRAME_MS);
-    const notice = sim.consumeNotice();
-    if (notice) useGameStore.setState({ toast: notice });
+    const notices = sim.drainNotices();
+    if (notices.length > 0) {
+      pushMessages(notices);
+      useGameStore.setState({ toast: notices[notices.length - 1]! });
+    }
+    bump();
+  },
+  togglePhone(): void {
+    useGameStore.setState((s) => ({ phoneOpen: !s.phoneOpen, activePoiId: null }));
+    bump();
+  },
+  closePhone(): void {
+    useGameStore.setState({ phoneOpen: false });
     bump();
   },
   openPoi(id: string): void {
@@ -225,10 +268,12 @@ export const actions = {
     const { sim } = useGameStore.getState();
     const result = sim.applyToJob(jobId);
     if (result.ok) {
+      const text = result.value.accepted ? `Hired! ${result.value.reason}` : `Not hired: ${result.value.reason}`;
       useGameStore.setState({
         lastOutcome: { jobId, ...result.value },
         toast: result.value.accepted ? `Hired! ${result.value.reason}` : result.value.reason,
       });
+      pushMessages([text]);
     } else {
       useGameStore.setState({ toast: result.error });
     }
@@ -276,8 +321,13 @@ export const actions = {
       playerName: name.trim() || 'Newcomer',
       activePoiId: null,
       lastOutcome: null,
+      lorePending: true,
       toast: `Day 1 in San Isidro — ${diff.name}, ₱${(cash / 100).toLocaleString('en-US')} in your pocket.`,
     });
+    bump();
+  },
+  dismissLore(): void {
+    useGameStore.setState({ lorePending: false });
     bump();
   },
   openCreation(): void {

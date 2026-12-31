@@ -39,6 +39,14 @@ export function TopBar(): JSX.Element {
           {e.name}
         </span>
       ))}
+      <button
+        className="rounded bg-white/10 px-2 py-0.5 text-sm hover:bg-white/20"
+        onClick={() => actions.togglePhone()}
+        title="Phone (P)"
+        aria-label="Open phone"
+      >
+        📱
+      </button>
       <div className="flex gap-1" role="group" aria-label="Game speed">
         {SPEEDS.map((s) => (
           <button

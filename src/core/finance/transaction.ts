@@ -1,5 +1,5 @@
 import { ok, err, type Result } from '../../types/result';
-import { toCentavos, type Centavos } from '../../types/money';
+import { toCentavos, formatPeso, type Centavos } from '../../types/money';
 import { Wallet } from './wallet';
 import { Ledger } from './ledger';
 
@@ -7,7 +7,10 @@ import { Ledger } from './ledger';
 export class TransactionService {
   constructor(private wallet: Wallet, private ledger: Ledger) {}
   purchase(amount: Centavos, reason: string, refId?: string): Result<void> {
-    if (!this.wallet.canAfford(amount)) return err(`Insufficient funds for ${reason}`);
+    // §17.5: errors say what failed AND the numbers.
+    if (!this.wallet.canAfford(amount)) {
+      return err(`Not enough money for ${reason} — need ${formatPeso(amount)}, have ${formatPeso(this.wallet.total())}.`);
+    }
     const debit = this.wallet.debit(amount);
     if (!debit.ok) return debit;
     this.ledger.record('purchase', amount, this.wallet.total(), reason, refId);

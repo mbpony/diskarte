@@ -81,9 +81,9 @@ describe('Simulation × events', () => {
   it('rolls events on day boundaries and announces them', () => {
     const { sim } = makeSim();
     sim.advanceMinutes(1440); // day 1 → day 2, one roll happens
-    const notice = sim.consumeNotice();
-    // seed 1: whatever the roll was, the notice matches either quiet or an event line
-    if (notice) expect(notice).toMatch(/—/);
+    const notices = sim.drainNotices();
+    // seed 1: whatever the roll was, event notices carry the em-dash format
+    if (notices.length > 0) expect(notices.some((n) => /—/.test(n))).toBe(true);
   });
 
   it('bagyo raises food prices and dents mood', () => {
@@ -93,7 +93,7 @@ describe('Simulation × events', () => {
     expect(sim.priceOf('item_pandesal')).toBe(Math.round(base * 1.4));
     expect(events.categoryMultiplier('food', sim['deps'].clock.now().day)).toBeCloseTo(1.4);
     expect(needs.get().mood).toBeLessThan(70);
-    expect(sim.consumeNotice()).toMatch(/Bagyo/);
+    expect(sim.drainNotices().some((n) => /Bagyo/.test(n))).toBe(true);
   });
 
   it('found-cash events credit the wallet through the ledger', () => {

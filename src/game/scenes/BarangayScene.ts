@@ -60,6 +60,7 @@ export class BarangayScene extends Phaser.Scene {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
   private interactKey!: Phaser.Input.Keyboard.Key;
+  private phoneKey!: Phaser.Input.Keyboard.Key;
   private prompt!: Phaser.GameObjects.Text;
   private overlay!: Phaser.GameObjects.Rectangle;
   private highlight!: Phaser.GameObjects.Graphics;
@@ -95,6 +96,7 @@ export class BarangayScene extends Phaser.Scene {
     this.cursors = kb.createCursorKeys();
     this.wasd = { w: kb.addKey('W'), a: kb.addKey('A'), s: kb.addKey('S'), d: kb.addKey('D') };
     this.interactKey = kb.addKey('E');
+    this.phoneKey = kb.addKey('P');
     this.prompt = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT - 28, '', {
         color: '#ffffff', fontSize: '15px', backgroundColor: '#00000080',
@@ -107,8 +109,9 @@ export class BarangayScene extends Phaser.Scene {
 
   update(): void {
     const { activePoiId, clock, scheduler, data, pendingTeleportPoiId } = useGameStore.getState();
+    const phoneOpen = useGameStore.getState().phoneOpen;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
-    if (activePoiId) {
+    if (activePoiId || phoneOpen) {
       body.setVelocity(0, 0);
     } else {
       let vx = 0;
@@ -173,6 +176,9 @@ export class BarangayScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.interactKey)) {
       if (activePoiId) actions.closePoi();
       else if (this.nearPoi) actions.openPoi(this.nearPoi.id);
+    }
+    if (Phaser.Input.Keyboard.JustDown(this.phoneKey) && !activePoiId) {
+      actions.togglePhone();
     }
   }
 
