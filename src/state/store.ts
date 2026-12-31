@@ -120,7 +120,7 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
-  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | null;
+  minigame: 'billiards' | 'swim' | 'darts' | 'hoops' | 'volley' | 'baseball' | 'tennis' | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
   activeRide: { vehicle: 'jeepney' | 'tricycle' | 'bangka'; toPoiId: string } | null;
@@ -436,6 +436,24 @@ export const actions = {
   },
   closeMinigame(): void {
     useGameStore.setState({ minigame: null });
+    bump();
+  },
+  startTennis(atPoiId: string): void {
+    const { sim } = useGameStore.getState();
+    const r = sim.playActivity('act_tennis', atPoiId);
+    if (!r.ok) { useGameStore.setState({ toast: r.error }); bump(); return; }
+    useGameStore.setState({ minigame: 'tennis', toast: r.value });
+    bump();
+  },
+  finishTennis(you: number, them: number): void {
+    const { sim } = useGameStore.getState();
+    let result;
+    if (you >= 4) {
+      result = sim.sideBetWin(6000, `Tennis match ${you}–${them} vs Berto`);
+    } else {
+      result = sim.moodBonus(4, `Natalo sa tennis (${you}–${them}) — ang linya, hindi ang lakas. Mood +4.`);
+    }
+    useGameStore.setState({ minigame: null, toast: result.ok ? result.value : result.error });
     bump();
   },
   startVolley(atPoiId: string): void {

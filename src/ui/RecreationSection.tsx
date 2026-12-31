@@ -80,6 +80,15 @@ export function RecreationSection(props: { poiId: string }): JSX.Element {
                     ⚾ Tira
                   </button>
                 )}
+                {a.id === 'act_tennis' && (
+                  <button
+                    className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"
+                    onClick={() => actions.startTennis(props.poiId)}
+                    title="Tennis vs Berto — real bounces, IN/OUT calls — first to 4 pays ₱60"
+                  >
+                    🎾 Tira
+                  </button>
+                )}
                 {a.id === 'act_swimming' && (
                   <button
                     className="rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-400"

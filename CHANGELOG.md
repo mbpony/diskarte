@@ -121,6 +121,17 @@ All notable changes to **DISKARTE** are documented here.
   curve vary per roll), timing-based contact on the golden band, distance
   tiers → homerun/hit/flyout/groundout with a fielding roll; 5 pitches,
   4+ hits = ₱40 pot. Both consume their activity session on entry.
+- **TENNIS — the last sport joins the arcade (§16):** full match engine with
+  BOUNCE physics (balls bounce at 56%, bounces reset at the net) and IN/OUT
+  calls — the judgment skill: a ball landing beyond the baseline is OUT and
+  the point is yours IF you let it bounce (hit it back and the rally lives);
+  Berto wrong-foots you (aims the farthest corner) and his error level decides
+  how often he sails long. TWO ENGINE BUGS fixed during tuning: serves
+  originally landed on the SERVER'S own side (instant double-bounce fault =
+  free points), and Berto had no winning path at all. Difficulty curve PROVEN
+  over 5-match series at human-like 160 px/s chase: pro-Berto 1.4–3.8 (W1/5),
+  mid-Berto 3.0–3.2 coin flip, shaky-Berto 4.0–2.0 (W5/5). First to 4 → ₱60
+  pot; TennisGame canvas with baselines, bounce puffs, racket arcs.
 - **World & physics polish:** 13 establishments added (chapel, plaza, school,
   botika, bank, police, fire, post office, gas, water, vulcanizing, court,
   lavanderia), 2560-wide map, normalized diagonals, velocity smoothing, drivers +

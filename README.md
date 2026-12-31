@@ -115,7 +115,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   off the rim and backboard, 5 attempts from 3 distances, perfect 5/5 pays ₱50.
   Volleyball is a REAL RALLY vs Berto — move your bumper, time your bump, first
   to 5 (pro-Berto sweeps; shaky-Berto folds). Baseball is batting practice —
-  time your swing on 5 pitches, 4+ hits (with homers) wins ₱40.
+  time your swing on 5 pitches, 4+ hits (with homers) wins ₱40. Tennis is a
+  FULL MATCH with bounce physics and IN/OUT calls — let a ball that's sailing
+  long bounce and the point is yours; first to 4 pays ₱60.
   Online multiplayer is roadmap item #6 (needs a backend; engines are
   deterministic).
 - **Career ladders v2:** every promotion now gates on skills (Senior Clerk wants
