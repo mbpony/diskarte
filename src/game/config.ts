@@ -5,10 +5,10 @@ export const WORLD_WIDTH = 2048;
 export const WORLD_HEIGHT = 1536;
 
 export const TILE_SIZE = 32;
-export const PLAYER_SPEED = 140;
+export const PLAYER_SPEED = 155;
 export const INTERACT_DISTANCE = 48;
-export const PLAYER_SPAWN_X = 1024;
-export const PLAYER_SPAWN_Y = 1250;
+export const PLAYER_SPAWN_X = 200;
+export const PLAYER_SPAWN_Y = 330;
 export const DAYS_PER_YEAR = 365;
 
 export const COLORS = {

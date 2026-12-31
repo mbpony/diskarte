@@ -1,17 +1,181 @@
 [
-  { "id": "poi_home", "name": "Bahay (Boarding House)", "x": 60, "y": 100, "w": 220, "h": 180, "kind": "home", "vendorIds": [], "description": "Your room. Sleep to restore energy and let the next day begin." },
-  { "id": "poi_sari_sari", "name": "Sari-sari Store", "x": 340, "y": 100, "w": 200, "h": 180, "kind": "shop", "vendorIds": ["shop_sari_sari"], "description": "Aling Rosa's store. Snacks, drinks, and phone load." },
-  { "id": "poi_bakery", "name": "Bakery", "x": 600, "y": 100, "w": 200, "h": 180, "kind": "shop", "vendorIds": ["shop_bakery"], "description": "Fresh pandesal every morning." },
-  { "id": "poi_convenience", "name": "Convenience Store", "x": 860, "y": 100, "w": 200, "h": 180, "kind": "convenience", "vendorIds": ["shop_convenience"], "description": "Late-night essentials at city prices. Open when everything else is closed." },
-  { "id": "poi_commercial_strip", "name": "Commercial Strip", "x": 1120, "y": 100, "w": 240, "h": 180, "kind": "services", "vendorIds": ["shop_salon"], "description": "Salon, repair, loading station. Small services for small budgets." },
-  { "id": "poi_barangay_hall", "name": "Barangay Hall", "x": 60, "y": 460, "w": 220, "h": 180, "kind": "documents", "vendorIds": [], "description": "Get clearances and valid IDs here." },
-  { "id": "poi_clinic", "name": "Clinic", "x": 340, "y": 460, "w": 200, "h": 180, "kind": "documents", "vendorIds": [], "description": "Dr. Cruz issues medical certificates. A jeepney stop." },
-  { "id": "poi_internet_cafe", "name": "Internet Cafe", "x": 600, "y": 460, "w": 200, "h": 180, "kind": "documents", "vendorIds": ["shop_internet_cafe"], "description": "Print your resume. Sells phone load too." },
-  { "id": "poi_employment_center", "name": "Employment Ctr.", "x": 860, "y": 460, "w": 220, "h": 180, "kind": "job_board", "vendorIds": [], "description": "Ate Liza posts job openings here. A jeepney stop." },
-  { "id": "poi_karinderya", "name": "Karinderya", "x": 1140, "y": 460, "w": 200, "h": 180, "kind": "shop", "vendorIds": ["shop_karinderya"], "description": "Kuya Ben's home-cooked meals." },
-  { "id": "poi_public_market", "name": "Public Market", "x": 60, "y": 820, "w": 260, "h": 180, "kind": "market", "vendorIds": ["shop_public_market"], "description": "Wet market awnings and morning stock. Cheaper than the stores. A jeepney stop." },
-  { "id": "poi_tricycle_terminal", "name": "Tricycle Terminal", "x": 380, "y": 820, "w": 180, "h": 180, "kind": "travel", "vendorIds": [], "description": "Mang Domeng and the drivers. Door-to-door hops for a fare." },
-  { "id": "poi_jeepney_terminal", "name": "Jeepney Terminal", "x": 620, "y": 820, "w": 220, "h": 180, "kind": "travel", "vendorIds": [], "description": "The San Isidro Loop starts here. Fare ₱12, single ride 20 minutes." },
-  { "id": "poi_rentals", "name": "Rental Listings", "x": 900, "y": 820, "w": 200, "h": 180, "kind": "rentals", "vendorIds": [], "description": "Rooms and apartments. Renting your own place arrives in a later milestone." },
-  { "id": "poi_park", "name": "Public Park", "x": 1160, "y": 820, "w": 300, "h": 220, "kind": "park", "vendorIds": [], "description": "Benches under acacia trees. Rest here free — and the fiesta grounds." }
+  {
+    "id": "poi_home",
+    "name": "Bahay (Boarding House)",
+    "x": 90,
+    "y": 90,
+    "w": 220,
+    "h": 170,
+    "kind": "home",
+    "vendorIds": [],
+    "description": "Your room. Sleep to restore energy and let the next day begin."
+  },
+  {
+    "id": "poi_sari_sari",
+    "name": "Sari-sari Store",
+    "x": 470,
+    "y": 90,
+    "w": 200,
+    "h": 170,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_sari_sari"
+    ],
+    "description": "Aling Rosa's store. Snacks, drinks, and phone load."
+  },
+  {
+    "id": "poi_bakery",
+    "name": "Bakery",
+    "x": 830,
+    "y": 90,
+    "w": 200,
+    "h": 170,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_bakery"
+    ],
+    "description": "Fresh pandesal every morning."
+  },
+  {
+    "id": "poi_convenience",
+    "name": "Convenience Store",
+    "x": 1190,
+    "y": 90,
+    "w": 210,
+    "h": 170,
+    "kind": "convenience",
+    "vendorIds": [
+      "shop_convenience"
+    ],
+    "description": "Late-night essentials at city prices. Open when everything else is closed."
+  },
+  {
+    "id": "poi_commercial_strip",
+    "name": "Commercial Strip",
+    "x": 1560,
+    "y": 90,
+    "w": 240,
+    "h": 170,
+    "kind": "services",
+    "vendorIds": [
+      "shop_salon"
+    ],
+    "description": "Salon, phone repair, and other services in one strip."
+  },
+  {
+    "id": "poi_barangay_hall",
+    "name": "Barangay Hall",
+    "x": 130,
+    "y": 500,
+    "w": 230,
+    "h": 170,
+    "kind": "documents",
+    "vendorIds": [],
+    "description": "Barangay clearance and community announcements."
+  },
+  {
+    "id": "poi_clinic",
+    "name": "Health Center",
+    "x": 510,
+    "y": 500,
+    "w": 200,
+    "h": 170,
+    "kind": "documents",
+    "vendorIds": [],
+    "description": "Medical certificates and check-ups."
+  },
+  {
+    "id": "poi_internet_cafe",
+    "name": "Pisonet Cafe",
+    "x": 880,
+    "y": 500,
+    "w": 210,
+    "h": 170,
+    "kind": "documents",
+    "vendorIds": [
+      "shop_internet_cafe"
+    ],
+    "description": "Print your resume, send applications online."
+  },
+  {
+    "id": "poi_employment_center",
+    "name": "Employment Center",
+    "x": 1250,
+    "y": 500,
+    "w": 230,
+    "h": 170,
+    "kind": "job_board",
+    "vendorIds": [],
+    "description": "The job board. Browse vacancies and apply."
+  },
+  {
+    "id": "poi_karinderya",
+    "name": "Karinderya",
+    "x": 1620,
+    "y": 500,
+    "w": 210,
+    "h": 170,
+    "kind": "shop",
+    "vendorIds": [
+      "shop_karinderya"
+    ],
+    "description": "Ate Liza's carinderia. Rice meals and viands."
+  },
+  {
+    "id": "poi_public_market",
+    "name": "Public Market",
+    "x": 110,
+    "y": 880,
+    "w": 280,
+    "h": 180,
+    "kind": "market",
+    "vendorIds": [
+      "shop_public_market"
+    ],
+    "description": "Wet market awnings and morning stock. Cheaper than the stores."
+  },
+  {
+    "id": "poi_rentals",
+    "name": "Rental Listings",
+    "x": 560,
+    "y": 880,
+    "w": 210,
+    "h": 180,
+    "kind": "rentals",
+    "vendorIds": [],
+    "description": "Rooms and spaces for rent around the barangay."
+  },
+  {
+    "id": "poi_park",
+    "name": "San Isidro Park",
+    "x": 1150,
+    "y": 880,
+    "w": 520,
+    "h": 240,
+    "kind": "park",
+    "vendorIds": [],
+    "description": "Benches under the palms. Rest a while — it's free."
+  },
+  {
+    "id": "poi_tricycle_terminal",
+    "name": "Tricycle Terminal",
+    "x": 360,
+    "y": 1210,
+    "w": 160,
+    "h": 60,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "Door-to-door tricycles. ₱15 anywhere, 5 minutes."
+  },
+  {
+    "id": "poi_jeepney_terminal",
+    "name": "San Isidro Terminal",
+    "x": 760,
+    "y": 1210,
+    "w": 200,
+    "h": 60,
+    "kind": "travel",
+    "vendorIds": [],
+    "description": "The San Isidro Loop jeepney. Board here or at any stop."
+  }
 ]

@@ -114,6 +114,7 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   daySummary: DaySummary | null;
   nearPoiId: string | null;
+  activeRide: { vehicle: 'jeepney' | 'tricycle'; toPoiId: string } | null;
   phoneOpen: boolean;
   settingsOpen: boolean;
   helpOpen: boolean;
@@ -157,6 +158,7 @@ export const useGameStore = create<GameState>()(() => ({
   activePoiId: null,
   pendingTeleportPoiId: null,
   nearPoiId: null,
+  activeRide: null,
   daySummary: null,
   phoneOpen: false,
   settingsOpen: false,
@@ -280,7 +282,7 @@ export const actions = {
     if (!atPoiId) return;
     const result = sim.tricycleHop(atPoiId, targetPoiId);
     if (result.ok) {
-      useGameStore.setState({ activePoiId: null, pendingTeleportPoiId: targetPoiId, toast: result.value });
+      useGameStore.setState({ activePoiId: null, activeRide: { vehicle: 'tricycle', toPoiId: targetPoiId }, toast: result.value });
     } else {
       useGameStore.setState({ toast: result.error });
     }
@@ -293,7 +295,7 @@ export const actions = {
     if (!atPoiId) return;
     const result = sim.boardJeepney(targetStopPoiId, atPoiId);
     if (result.ok) {
-      useGameStore.setState({ activePoiId: null, pendingTeleportPoiId: targetStopPoiId, toast: result.value });
+      useGameStore.setState({ activePoiId: null, activeRide: { vehicle: 'jeepney', toPoiId: targetStopPoiId }, toast: result.value });
     } else {
       useGameStore.setState({ toast: result.error });
     }
