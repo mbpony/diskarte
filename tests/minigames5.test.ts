@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   BOWL, BOWL_FRAMES, BOWL_POT_THRESHOLD, applyRoll, createPins, newBowling, rollBall,
 } from '../src/game/minigames/bowling';
@@ -147,40 +147,54 @@ describe('badminton — smash or lift', () => {
   });
 
   it('pro-Berto fights; casual-Berto folds — curve is monotonic', () => {
-    const match = (aiError: number): [number, number] => {
-      const s = newBadminton(aiError);
-      let f = 0;
-      while (!badDone(s) && f < 60000) {
-        badStep(s, 1 / 60);
-        const c = s.sh;
-        if (s.live && c.x < 252) {
-          if (Math.abs(c.x - s.px) > 12) {
-            s.px += Math.max(-170 / 60, Math.min(170 / 60, c.x - s.px));
+    // Seeded LCG (same pattern as minigames4 tennis): the ENGINE rolls
+    // Math.random() internally (serve targets, AI decisions), so an unseeded
+    // run made these stats flaky — pro-Berto occasionally folded in CI and
+    // blocked the Pages deploy. Fixed seed ⇒ same match every run.
+    let rngState = 987654321;
+    const srand = (): number => {
+      rngState = (rngState * 1664525 + 1013904223) >>> 0;
+      return rngState / 4294967296;
+    };
+    const spy = vi.spyOn(Math, 'random').mockImplementation(srand);
+    try {
+      const match = (aiError: number): [number, number] => {
+        const s = newBadminton(aiError);
+        let f = 0;
+        while (!badDone(s) && f < 60000) {
+          badStep(s, 1 / 60);
+          const c = s.sh;
+          if (s.live && c.x < 252) {
+            if (Math.abs(c.x - s.px) > 12) {
+              s.px += Math.max(-170 / 60, Math.min(170 / 60, c.x - s.px));
+            }
+            if (c.y > 246 && Math.abs(c.x - s.px) < 34) badSwing(s, Math.random());
           }
-          if (c.y > 246 && Math.abs(c.x - s.px) < 34) badSwing(s, Math.random());
+          f++;
         }
-        f++;
-      }
-      return [s.scoreYou, s.scoreThem];
-    };
-    const run = (e: number): { avgYou: number; avgThem: number; wins: number } => {
-      let you = 0;
-      let them = 0;
-      let wins = 0;
-      for (let i = 0; i < 5; i++) {
-        const [y, t] = match(e);
-        you += y;
-        them += t;
-        if (y >= 5) wins += 1;
-      }
-      return { avgYou: you / 5, avgThem: them / 5, wins };
-    };
-    const pro = run(0.05);
-    const casual = run(0.95);
-    expect(pro.avgThem).toBeGreaterThanOrEqual(0.8); // pro-Berto fights back
-    expect(pro.avgThem).toBeLessThanOrEqual(3.5); // but a decent human still wins
-    expect(casual.wins).toBe(5); // a shaky Berto always folds
-    expect(casual.avgThem).toBeLessThanOrEqual(2.5); // and barely scores
+        return [s.scoreYou, s.scoreThem];
+      };
+      const run = (e: number): { avgYou: number; avgThem: number; wins: number } => {
+        let you = 0;
+        let them = 0;
+        let wins = 0;
+        for (let i = 0; i < 5; i++) {
+          const [y, t] = match(e);
+          you += y;
+          them += t;
+          if (y >= 5) wins += 1;
+        }
+        return { avgYou: you / 5, avgThem: them / 5, wins };
+      };
+      const pro = run(0.05);
+      const casual = run(0.95);
+      expect(pro.avgThem).toBeGreaterThanOrEqual(0.8); // pro-Berto fights back
+      expect(pro.avgThem).toBeLessThanOrEqual(3.5); // but a decent human still wins
+      expect(casual.wins).toBe(5); // a shaky Berto always folds
+      expect(casual.avgThem).toBeLessThanOrEqual(2.5); // and barely scores
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 
