@@ -7,7 +7,7 @@ const SE_LINE = data.transport.jeepneyRoutes.find((r) => r.id === 'route_sta_ele
 
 describe('San Isidro ↔ Sta. Elena (the second barangay)', () => {
   it('the Sta. Elena line exists and stops are real POIs across the river', () => {
-    expect(data.transport.jeepneyRoutes).toHaveLength(2);
+    expect(data.transport.jeepneyRoutes).toHaveLength(3); // + Bagong Silang Loop (r42)
     expect(SE_LINE.fareCentavos).toBe(1800);
     expect(SE_LINE.stopPoiIds).toContain('poi_jeepney_terminal'); // board in San Isidro
     const pois = new Set(data.pois.map((p) => p.id));

@@ -3,6 +3,10 @@
 Vision notes from the designer (round 23+), to be delivered **unti-unti** (step by step).
 
 ## Done (v0.4 line)
+- **r42: pixel-parchment UI + three barangays** — floating HUD cards, right
+  rail, cream panels/_pixel font; POIs re-arranged into San Isidro / Bagong
+  Silang / Sta. Elena with welcome arches, boundary toasts, Bagong Silang
+  Loop jeepney route and the Mapa ng Barangay; 16 blob-sliced pixel sprites.
 - Sta. Elena district + jeepney line, Rural Bank (§9.5/§9.9), relocation (§5.3)
 - Galleria mall + wardrobe + chapel/school venues + bagyo with teeth
 - Career ladders v2 (skill-gated), gender selection, kapitbahay life, phone v2 (forecast + texts)

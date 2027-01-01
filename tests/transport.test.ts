@@ -64,7 +64,7 @@ describe('jeepney (GDD §11)', () => {
 
   it('refuses off-route destinations and same-stop rides', () => {
     const { sim } = makeGame();
-    expect(sim.boardJeepney('poi_park', 'poi_jeepney_terminal').ok).toBe(false);
+    expect(sim.boardJeepney('poi_gas_station', 'poi_clinic').ok).toBe(false); // silang loop ≠ san isidro loop
     expect(sim.boardJeepney('poi_clinic', 'poi_clinic').ok).toBe(false);
   });
 

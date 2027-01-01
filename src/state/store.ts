@@ -18,6 +18,7 @@ import { LoanService } from '../core/finance/loans';
 import { OnboardingService } from '../core/onboarding/onboarding';
 import { activeAmbienceLayers, audio, musicTrack, type SfxName } from '../core/audio/audioEngine';
 import { Simulation, type JobOutcome, type DaySummary } from '../core/simulation';
+import { barangayById, type BrgyId } from '../game/brgy';
 
 export type MessageKind = 'pay' | 'job' | 'doc' | 'bill' | 'event' | 'promo' | 'info';
 export interface PhoneMessage { id: number; day: number; text: string; kind: MessageKind; }
@@ -121,6 +122,10 @@ export interface GameState {
   pendingTeleportPoiId: string | null;
   interiorPoiId: string | null;
   district: 'san_isidro' | 'metro' | 'isla';
+  /** r42: which of the three barangay zones the player is standing in. */
+  barangay: BrgyId;
+  /** r42: floating side panel opened from the right rail (Bag/Outfit/Goals/Menu). */
+  sidePanel: 'bag' | 'outfit' | 'goals' | 'menu' | null;
   interiorPrompt: { poiId: string; label: string; kind: 'prop' | 'door' } | null;
   challenge: { id: string; startDay: number; deadlineDay: number } | null;
   pendingChallengeId: string | null;
@@ -174,6 +179,8 @@ export const useGameStore = create<GameState>()(() => ({
   pendingTeleportPoiId: null,
   interiorPoiId: null,
   district: 'san_isidro',
+  barangay: 'san_isidro',
+  sidePanel: null,
   interiorPrompt: null,
   challenge: bootSave?.challenge ?? null,
   pendingChallengeId: null,
@@ -321,6 +328,24 @@ export const actions = {
     } else {
       useGameStore.setState({ toast: result.error });
     }
+    bump();
+  },
+  // r42: the scene calls this when the player crosses a zone boundary.
+  enterBarangay(id: BrgyId): void {
+    const cur = useGameStore.getState().barangay;
+    if (cur === id) return;
+    const def = barangayById(id);
+    useGameStore.setState(def ? { barangay: id, toast: `Nasa ${def.name} ka na.` } : { barangay: id });
+    bump();
+  },
+  // r42: right-rail side panels (toggle; closes the POI window underneath).
+  openSidePanel(p: 'bag' | 'outfit' | 'goals' | 'menu'): void {
+    useGameStore.setState((s) => ({ sidePanel: s.sidePanel === p ? null : p, activePoiId: null, phoneOpen: false }));
+    bump();
+  },
+  closeSidePanel(): void {
+    if (!useGameStore.getState().sidePanel) return;
+    useGameStore.setState({ sidePanel: null });
     bump();
   },
   restAtPark(): void {
@@ -798,8 +823,8 @@ export const actions = {
     bump();
   },
   saveNow(): void {
-    const { sim, challenge, trophies } = useGameStore.getState();
-    const data = { ...sim.exportSave(), challenge, trophies };
+    const { sim, challenge, trophies, barangay } = useGameStore.getState();
+    const data = { ...sim.exportSave(), challenge, trophies, barangay };
     const saved = saveGame(data);
     useGameStore.setState({
       toast: saved ? `Saved — Day ${data.savedAtDay}.` : 'Saving unavailable in this environment.',
@@ -814,7 +839,7 @@ export const actions = {
       return;
     }
     const fresh = createGame(data);
-    useGameStore.setState({ ...fresh, toast: `Loaded Day ${data.savedAtDay}.`, activePoiId: null, lastOutcome: null, challenge: data.challenge ?? null, trophies: data.trophies ?? {} });
+    useGameStore.setState({ ...fresh, toast: `Loaded Day ${data.savedAtDay}.`, activePoiId: null, lastOutcome: null, challenge: data.challenge ?? null, trophies: data.trophies ?? {}, barangay: data.barangay ?? 'san_isidro' });
     bump();
   },
   // Character creation confirm (GDD §4.1–4.2).
@@ -993,6 +1018,7 @@ export const actions = {
     else if (s.settingsOpen) useGameStore.setState({ settingsOpen: false });
     else if (s.helpOpen) useGameStore.setState({ helpOpen: false });
     else if (s.phoneOpen) useGameStore.setState({ phoneOpen: false });
+    else if (s.sidePanel) useGameStore.setState({ sidePanel: null });
     else if (s.activePoiId) useGameStore.setState({ activePoiId: null });
     bump();
   },

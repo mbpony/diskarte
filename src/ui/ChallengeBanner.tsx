@@ -17,25 +17,25 @@ export function ChallengeBanner(): JSX.Element | null {
   const daysLeft = challenge.deadlineDay - day + 1;
   return (
     <div
-      className="mx-auto flex w-full max-w-[1024px] items-center gap-3 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2"
+      className="pix-panel mx-auto flex w-full max-w-[1024px] items-center gap-3 px-3 py-2"
       role="status"
       aria-label="Active challenge"
     >
       <span className="text-lg" aria-hidden>{def.trophy}</span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-xs font-bold text-amber-200">HAMON: {def.title}</span>
-          <span className={`text-[11px] font-bold ${daysLeft <= 3 ? 'text-rose-300' : 'text-white/60'}`}>
+          <span className="truncate text-xs font-bold text-[#b45309]">HAMON: {def.title}</span>
+          <span className={`text-[11px] font-bold ${daysLeft <= 3 ? 'text-[#b3382f]' : 'text-[#6b4226]'}`}>
             Day {day}/{challenge.deadlineDay} · {daysLeft} araw {daysLeft <= 3 ? '⏰' : ''}
           </span>
         </div>
-        <div className="mt-1 h-1.5 rounded bg-black/40">
+        <div className="mt-1 h-1.5 pix-bar w-full !h-2.5 rounded">
           <div
-            className="h-1.5 rounded bg-amber-400 transition-[width]"
+            className="h-1.5 rounded bg-[#2f7d46] transition-[width]"
             style={{ width: `${Math.round(prog.ratio * 100)}%` }}
           />
         </div>
-        <p className="mt-0.5 text-[10px] text-white/60">{prog.detail}</p>
+        <p className="mt-0.5 text-[10px] text-[#6b4226]">{prog.detail}</p>
       </div>
     </div>
   );

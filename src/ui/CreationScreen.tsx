@@ -25,27 +25,27 @@ export function CreationScreen(): JSX.Element {
   };
 
   return (
-    <div className="min-h-screen bg-[#0c1a14] p-6 text-white">
+    <div className="min-h-screen bg-[#f7e7c6] p-6 text-[#4a2c14]">
       <div className="mx-auto max-w-3xl">
         <header className="mb-6 text-center">
-          <h1 className="text-3xl font-black tracking-tight text-amber-300">DISKARTE</h1>
-          <p className="text-sm text-white/60">Sino ka? Saan ka galing? (GDD §4.2 — under 90 seconds)</p>
+          <h1 className="text-3xl font-black tracking-tight text-[#b45309]">DISKARTE</h1>
+          <p className="text-sm text-[#6b4226]">Sino ka? Saan ka galing? (GDD §4.2 — under 90 seconds)</p>
         </header>
 
-        <section className="mb-5 rounded-xl border border-white/10 bg-white/5 p-4">
-          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-white/60" htmlFor="player-name">
+        <section className="mb-5 rounded-xl border border-[#4a2c14]/35 bg-[#efdbab] p-4">
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#6b4226]" htmlFor="player-name">
             Pangalan
           </label>
           <div className="flex gap-2">
             <input
               id="player-name"
-              className="flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-white outline-none focus:border-amber-400"
+              className="flex-1 rounded-lg border border-[#4a2c14]/40 bg-black/30 px-3 py-2 text-[#4a2c14] outline-none focus:border-amber-400"
               value={name}
               maxLength={24}
               onChange={(e) => setName(e.target.value)}
             />
             <button
-              className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20"
+              className="rounded-lg bg-[#e6d2a6] px-4 py-2 text-sm font-semibold hover:bg-[#dcc694]"
               onClick={randomize}
               title="Randomize name and background (GDD §4.2)"
             >
@@ -55,7 +55,7 @@ export function CreationScreen(): JSX.Element {
         </section>
 
         <section className="mb-5">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Sino ikaw?</h2>
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Sino ikaw?</h2>
           <div className="grid grid-cols-2 gap-2">
             {([
               { id: 'f', label: 'Babae', sprite: 'game/character_f.png' },
@@ -64,7 +64,7 @@ export function CreationScreen(): JSX.Element {
               <button
                 key={g.id}
                 className={`flex items-center gap-3 rounded-lg border p-3 text-left ${
-                  gender === g.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                  gender === g.id ? 'border-amber-400 bg-amber-400/10' : 'border-[#4a2c14]/35 bg-[#efdbab] hover:bg-[#e6d2a6]'
                 }`}
                 onClick={() => setGender(g.id)}
               >
@@ -76,13 +76,13 @@ export function CreationScreen(): JSX.Element {
         </section>
 
         <section className="mb-5">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Starting cash (difficulty)</h2>
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Starting cash (difficulty)</h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {difficulties.map((d) => (
               <button
                 key={d.id}
                 className={`rounded-lg border p-3 text-left ${
-                  diffId === d.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                  diffId === d.id ? 'border-amber-400 bg-amber-400/10' : 'border-[#4a2c14]/35 bg-[#efdbab] hover:bg-[#e6d2a6]'
                 }`}
                 onClick={() => setDiffId(d.id)}
               >
@@ -93,35 +93,35 @@ export function CreationScreen(): JSX.Element {
               </button>
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-white/40">{diff.description}</p>
+          <p className="mt-1.5 text-[11px] text-[#8a6a45]">{diff.description}</p>
         </section>
 
         <section className="mb-5">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Life Goal (§4.4 — changeable later)</h2>
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Life Goal (§4.4 — changeable later)</h2>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {lifeGoals.map((g) => (
               <button
                 key={g.id}
                 className={`rounded-lg border p-3 text-left ${
-                  goalId === g.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                  goalId === g.id ? 'border-amber-400 bg-amber-400/10' : 'border-[#4a2c14]/35 bg-[#efdbab] hover:bg-[#e6d2a6]'
                 }`}
                 onClick={() => setGoalId(g.id)}
               >
                 <div className="text-sm font-bold">{g.name}</div>
-                <div className="mt-0.5 text-[11px] text-white/50">{g.description}</div>
+                <div className="mt-0.5 text-[11px] text-[#8a6a45]">{g.description}</div>
               </button>
             ))}
           </div>
         </section>
 
         <section className="mb-6">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Background</h2>
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Background</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {backgrounds.map((b) => (
               <button
                 key={b.id}
                 className={`rounded-lg border p-3 text-left ${
-                  bgId === b.id ? 'border-amber-400 bg-amber-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                  bgId === b.id ? 'border-amber-400 bg-amber-400/10' : 'border-[#4a2c14]/35 bg-[#efdbab] hover:bg-[#e6d2a6]'
                 }`}
                 onClick={() => setBgId(b.id)}
               >
@@ -129,11 +129,11 @@ export function CreationScreen(): JSX.Element {
                   <span className="text-sm font-bold">{b.name}</span>
                   <span className="text-xs text-emerald-300">{formatPesoShort(toCentavos(b.startingCashCentavos))}</span>
                 </div>
-                <div className="mt-0.5 text-[11px] text-white/50">
+                <div className="mt-0.5 text-[11px] text-[#8a6a45]">
                   {EDUCATION_LABELS[b.educationTier]} · exp {Math.round(b.skills.experience * 100)}%
                 </div>
-                <div className="mt-1.5 text-[11px] text-emerald-200/80">✓ {b.advantage}</div>
-                <div className="text-[11px] text-rose-200/80">✗ {b.challenge}</div>
+                <div className="mt-1.5 text-[11px] text-[#2f7d46]/80">✓ {b.advantage}</div>
+                <div className="text-[11px] text-[#b3382f]/80">✗ {b.challenge}</div>
               </button>
             ))}
           </div>
@@ -141,13 +141,13 @@ export function CreationScreen(): JSX.Element {
 
         <div className="flex items-center justify-between gap-3">
           <button
-            className="rounded-lg bg-white/10 px-5 py-2.5 text-sm font-semibold hover:bg-white/20"
+            className="rounded-lg bg-[#e6d2a6] px-5 py-2.5 text-sm font-semibold hover:bg-[#dcc694]"
             onClick={() => actions.toTitle()}
           >
             Back
           </button>
           <div className="text-right">
-            <p className="text-[11px] text-white/40">
+            <p className="text-[11px] text-[#8a6a45]">
               Starting: {formatPesoShort(toCentavos(cash))} · {bg.name} · {diff.name}
             </p>
             <button

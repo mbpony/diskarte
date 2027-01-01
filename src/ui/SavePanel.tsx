@@ -4,20 +4,20 @@ import { storageMode } from '../persistence/save';
 export function SavePanel(): JSX.Element {
   const clock = useGameStore((s) => s.clock);
   return (
-    <section className="rounded-lg bg-white/5 p-3" aria-label="Save and load">
+    <section className="rounded-lg bg-[#efdbab] p-3" aria-label="Save and load">
       <h2 className="mb-2 text-sm font-semibold">Save</h2>
-      <p className="mb-2 text-[11px] text-white/50">
+      <p className="mb-2 text-[11px] text-[#8a6a45]">
         Autosaves when you sleep · storage: {storageMode() === 'localStorage' ? 'browser' : 'session'}
       </p>
       <div className="flex flex-wrap gap-1.5">
         <button
-          className="rounded bg-white/10 px-2 py-1 text-xs hover:bg-white/20"
+          className="rounded bg-[#e6d2a6] px-2 py-1 text-xs hover:bg-[#dcc694]"
           onClick={() => actions.saveNow()}
         >
           Save now
         </button>
         <button
-          className="rounded bg-white/10 px-2 py-1 text-xs hover:bg-white/20"
+          className="rounded bg-[#e6d2a6] px-2 py-1 text-xs hover:bg-[#dcc694]"
           onClick={() => actions.loadAutosave()}
         >
           Load
@@ -30,19 +30,19 @@ export function SavePanel(): JSX.Element {
           New game
         </button>
         <button
-          className="rounded bg-white/10 px-2 py-1 text-xs text-white/70 hover:bg-white/20"
+          className="rounded bg-[#e6d2a6] px-2 py-1 text-xs text-[#4a2c14] hover:bg-[#dcc694]"
           onClick={() => actions.toTitle()}
         >
           Main menu
         </button>
         <button
-          className="rounded bg-white/10 px-2 py-1 text-xs text-white/70 hover:bg-white/20"
+          className="rounded bg-[#e6d2a6] px-2 py-1 text-xs text-[#4a2c14] hover:bg-[#dcc694]"
           onClick={() => actions.openSettings()}
         >
           ⚙ Settings
         </button>
       </div>
-      <p className="mt-2 text-[10px] text-white/30">{clock.format()}</p>
+      <p className="mt-2 text-[10px] text-[#8a6a45]">{clock.format()}</p>
     </section>
   );
 }

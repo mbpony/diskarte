@@ -25,24 +25,24 @@ export function PoachModal(): JSX.Element | null {
       <div className="w-full max-w-sm rounded-xl border border-fuchsia-400/30 bg-[#1a1624] p-5 shadow-2xl">
         <p className="text-xs uppercase tracking-[0.2em] text-fuchsia-300/80">Sa kabilang gusali…</p>
         <h2 className="mt-1 text-lg font-bold text-fuchsia-200">An offer on the table</h2>
-        <p className="mt-3 text-sm text-white/70">
-          A competitor wants <span className="font-semibold text-white">{job.title}</span> — same
+        <p className="mt-3 text-sm text-[#4a2c14]">
+          A competitor wants <span className="font-semibold text-[#4a2c14]">{job.title}</span> — same
           work, <span className="font-semibold text-emerald-300">+15% pay</span>. Orientation
           waived; they already know what you can do.
         </p>
 
         <dl className="mt-4 space-y-1.5 text-sm">
           <div className="flex justify-between">
-            <dt className="text-white/60">You earn now</dt>
+            <dt className="text-[#6b4226]">You earn now</dt>
             <dd>≈ {formatPesoShort(toCentavos(currentPerDay))}/day</dd>
           </div>
           <div className="flex justify-between font-semibold">
-            <dt className="text-white/60">They offer</dt>
+            <dt className="text-[#6b4226]">They offer</dt>
             <dd className="text-emerald-300">≈ {formatPesoShort(toCentavos(offeredPerDay))}/day</dd>
           </div>
         </dl>
 
-        <p className="mt-3 text-[11px] text-white/40">
+        <p className="mt-3 text-[11px] text-[#8a6a45]">
           Offer expires at the start of Day {offer.expiresDay}.
         </p>
 
@@ -54,7 +54,7 @@ export function PoachModal(): JSX.Element | null {
             Take it
           </button>
           <button
-            className="flex-1 rounded-lg bg-white/10 px-4 py-2.5 font-semibold text-white/80 hover:bg-white/20"
+            className="flex-1 rounded-lg bg-[#e6d2a6] px-4 py-2.5 font-semibold text-[#4a2c14] hover:bg-[#dcc694]"
             onClick={() => actions.declinePoach()}
           >
             Stay loyal

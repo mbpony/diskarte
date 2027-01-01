@@ -5,6 +5,34 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Pixel-parchment art direction (r42):** the whole shell now speaks the
+  game's pixel language — cream parchment panels with chunky brown borders
+  and hard drop shadows, Pixelify Sans everywhere, warm dotted page
+  background. New floating HUD over the scene: status card (name, clock,
+  job line, Food/Energy/Mood bars, overdue/event chips) and the money card
+  (big ₱ cash, "in the bank", ⏸/1×/2×/4× speed buttons) — matching the
+  reference layout. The always-on side column is gone; a right-edge rail
+  (🎒 Bag · 👕 Outfit · 📱 Phone · ⭐ Goals · 📋 Menu) opens parchment
+  dialogs instead — Menu carries Settings/Help/Save, the Ledger, the pay
+  stub and the new **Mapa ng Barangay**.
+- **Three barangays, properly arranged (r42):** the 51 barangay-scene POIs
+  are no longer one long row of everything — they live in three named
+  zones with disjoint map bands: **San Isidro** (26 — poblacion: homes,
+  market row, civic cluster around the plaza, terminals), **Bagong Silang**
+  (10 — uptown: park, courts, boxing/bowling, highway services, new
+  jeepney terminal + Bagong Silang Loop route) and **Sta. Elena** (15 —
+  across the river: se_* cluster + Galleria). Wooden welcome arches mark
+  each boundary; crossing one fires a welcome toast and updates the map
+  pin (store `barangay`, saved with the game). `brgy` is now part of the
+  POI schema; src/game/brgy.ts holds the pure zone definitions.
+- **16 new 16-bit building sprites** generated as two magenta-keyed sheets
+  and blob-sliced: rentals, sari-sari, bakery, chapel, school, public
+  market, karinderya, bank, barangay hall, police, botika, convenience,
+  mall, gas station, court, plaza — plus sliced props (palm, banana,
+  bush, street lamp, waiting shed) scattered across all three zones.
+  POI name labels became brown parchment pills; fallback POIs draw a
+  generic pixel storefront (roof, door, windows) so nothing is ever a
+  blank box.
 - **GitHub Pages hosting guide** (docs/DEPLOY.md): the repo ships
   Pages-ready — relative Vite `base`, relative Phaser asset base, CI +
   auto-deploy workflows; the guide covers the mobile-friendly push + the

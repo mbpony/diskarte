@@ -32,7 +32,7 @@ export function GameCanvas(): JSX.Element {
   return (
     <div
       ref={host}
-      className="mx-auto aspect-[8/5] w-full max-w-[1024px] touch-none select-none overflow-hidden rounded-lg border border-white/10"
+      className="mx-auto aspect-[8/5] w-full max-w-[1024px] touch-none select-none overflow-hidden rounded-lg border-[3px] border-[#4a2c14] shadow-[0_4px_0_#33200f]"
       style={{ maxHeight: 'min(70dvh, 660px)' }}
       role="application"
       aria-label="Diskarte barangay map"

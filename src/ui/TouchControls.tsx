@@ -44,7 +44,7 @@ export function TouchControls(): JSX.Element | null {
     <>
       <div
         ref={baseRef}
-        className="fixed bottom-5 left-5 z-30 flex h-28 w-28 touch-none items-center justify-center rounded-full border-2 border-white/25 bg-black/30"
+        className="fixed bottom-5 left-5 z-30 flex h-28 w-28 touch-none items-center justify-center rounded-full border-[3px] border-[#4a2c14] bg-[#f7e7c6]/90"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           move(e);
@@ -58,7 +58,7 @@ export function TouchControls(): JSX.Element | null {
         role="application"
       >
         <div
-          className="pointer-events-none h-12 w-12 rounded-full bg-white/40 shadow-inner"
+          className="pointer-events-none h-12 w-12 rounded-full border-2 border-[#4a2c14] bg-[#a8724a] shadow-inner"
           style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
         />
       </div>
@@ -66,8 +66,8 @@ export function TouchControls(): JSX.Element | null {
       <button
         className={`fixed bottom-8 right-5 z-30 h-20 w-20 touch-none rounded-full border-2 text-center text-[11px] font-bold leading-tight ${
           activePoiId || nearPoiId
-            ? 'border-amber-400/70 bg-amber-400/20 text-amber-200'
-            : 'border-white/20 bg-black/30 text-white/50'
+            ? 'border-[#4a2c14] bg-[#2f7d46] text-[#f7e8c8]'
+            : 'border-[#4a2c14] bg-[#f7e7c6] text-[#6b4226]'
         }`}
         onClick={() => {
           if (interiorId) actions.interiorActivate();

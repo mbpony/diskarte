@@ -10,7 +10,7 @@ export function Toast(): JSX.Element | null {
   }, [toast]);
   if (!toast) return null;
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-black/85 px-4 py-2 text-sm text-white shadow-xl">
+    <div className="pix-panel fixed bottom-24 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 px-4 py-2 text-center text-sm shadow-xl">
       {toast}
     </div>
   );

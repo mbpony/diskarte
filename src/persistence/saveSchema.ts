@@ -152,6 +152,7 @@ export const saveDataSchema = z.object({
     })
     .nullable()
     .optional(),
+  barangay: z.enum(['san_isidro', 'bagong_silang', 'sta_elena']).optional(),
   trophies: z
     .record(
       z.string(),

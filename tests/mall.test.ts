@@ -8,7 +8,7 @@ const MALL = data.pois.find((p) => p.id === 'poi_mall')!;
 describe('the mall — Sta. Elena Galleria (§17.3 shopping hub)', () => {
   it('exists east of Sta. Elena with four departments wired as vendors', () => {
     expect(MALL.kind).toBe('mall');
-    expect(MALL.x).toBeGreaterThan(5000);
+    expect(MALL.x).toBeGreaterThan(4600); // east end of Sta. Elena (r42 layout)
     expect(MALL.vendorIds).toEqual([
       'shop_mall_electronics', 'shop_mall_fashion', 'shop_mall_jewelry', 'shop_mall_grocery',
     ]);

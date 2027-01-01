@@ -19,13 +19,13 @@ export function SettingsModal(): JSX.Element | null {
       aria-label="Settings"
     >
       <div
-        className="w-full max-w-sm rounded-xl border border-white/10 bg-[#16241d] p-5 shadow-2xl"
+        className="w-full max-w-sm rounded-xl border border-[#4a2c14]/35 bg-[#16241d] p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">Settings</h2>
           <button
-            className="rounded px-2 py-1 text-white/60 hover:bg-white/10 hover:text-white"
+            className="rounded px-2 py-1 text-[#6b4226] hover:bg-[#e6d2a6] hover:text-[#4a2c14]"
             onClick={() => actions.closeSettings()}
             aria-label="Close settings"
           >
@@ -34,15 +34,15 @@ export function SettingsModal(): JSX.Element | null {
         </header>
 
         <section className="mb-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Text size</h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Text size</h3>
           <div className="flex gap-2">
             {TEXT_SCALES.map((t) => (
               <button
                 key={t.id}
                 className={`rounded-lg border px-4 py-2 text-sm ${
                   settings.textScale === t.id
-                    ? 'border-amber-400 bg-amber-400/10 text-amber-200'
-                    : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'
+                    ? 'border-amber-400 bg-amber-400/10 text-[#b45309]'
+                    : 'border-[#4a2c14]/35 bg-[#efdbab] text-[#4a2c14] hover:bg-[#e6d2a6]'
                 }`}
                 onClick={() => actions.updateSettings({ textScale: t.id })}
               >
@@ -50,12 +50,12 @@ export function SettingsModal(): JSX.Element | null {
               </button>
             ))}
           </div>
-          <p className="mt-1 text-[11px] text-white/40">Scales the whole interface (§27: 1.25× without layout break).</p>
+          <p className="mt-1 text-[11px] text-[#8a6a45]">Scales the whole interface (§27: 1.25× without layout break).</p>
         </section>
 
         <section className="mb-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Sound (§16.3 placeholder audio)</h3>
-          <label className="flex cursor-pointer items-center justify-between rounded-lg bg-white/5 p-3 text-sm">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Sound (§16.3 placeholder audio)</h3>
+          <label className="flex cursor-pointer items-center justify-between rounded-lg bg-[#efdbab] p-3 text-sm">
             <span>Ambience, UI sounds, and day/night music</span>
             <input
               type="checkbox"
@@ -67,8 +67,8 @@ export function SettingsModal(): JSX.Element | null {
         </section>
 
         <section className="mb-2">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Day summary</h3>
-          <label className="flex cursor-pointer items-center justify-between rounded-lg bg-white/5 p-3 text-sm">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Day summary</h3>
+          <label className="flex cursor-pointer items-center justify-between rounded-lg bg-[#efdbab] p-3 text-sm">
             <span>Show the wrap-up card after sleeping</span>
             <input
               type="checkbox"
@@ -77,10 +77,10 @@ export function SettingsModal(): JSX.Element | null {
               onChange={(e) => actions.updateSettings({ showDaySummary: e.target.checked })}
             />
           </label>
-          <p className="mt-1 text-[11px] text-white/40">The ledger and phone always have the full record.</p>
+          <p className="mt-1 text-[11px] text-[#8a6a45]">The ledger and phone always have the full record.</p>
         </section>
 
-        <p className="mt-3 text-[10px] text-white/30">
+        <p className="mt-3 text-[10px] text-[#8a6a45]">
           Preferences persist in this browser, separate from your save.
         </p>
       </div>

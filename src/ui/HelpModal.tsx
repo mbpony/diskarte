@@ -28,13 +28,13 @@ export function HelpModal(): JSX.Element | null {
       aria-label="Help"
     >
       <div
-        className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-xl border border-white/10 bg-[#16241d] p-5 shadow-2xl"
+        className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#4a2c14]/35 bg-[#16241d] p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">Paano laruin — How to play</h2>
           <button
-            className="rounded px-2 py-1 text-white/60 hover:bg-white/10 hover:text-white"
+            className="rounded px-2 py-1 text-[#6b4226] hover:bg-[#e6d2a6] hover:text-[#4a2c14]"
             onClick={() => actions.closeHelp()}
             aria-label="Close help"
           >
@@ -43,20 +43,20 @@ export function HelpModal(): JSX.Element | null {
         </header>
 
         <section className="mb-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Controls</h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Controls</h3>
           <dl className="space-y-1 text-sm">
             {CONTROLS.map(([key, action]) => (
               <div key={key} className="flex justify-between gap-3">
-                <dt className="shrink-0 font-mono text-xs text-amber-200">{key}</dt>
-                <dd className="text-right text-white/70">{action}</dd>
+                <dt className="shrink-0 font-mono text-xs text-[#b45309]">{key}</dt>
+                <dd className="text-right text-[#4a2c14]">{action}</dd>
               </div>
             ))}
           </dl>
         </section>
 
         <section className="mb-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">How do I earn money?</h3>
-          <ol className="list-decimal space-y-1.5 pl-5 text-sm text-white/70">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">How do I earn money?</h3>
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm text-[#4a2c14]">
             {HOW_TO_EARN.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -64,8 +64,8 @@ export function HelpModal(): JSX.Element | null {
         </section>
 
         <section>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">Surviving the first week</h3>
-          <p className="text-sm text-white/70">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">Surviving the first week</h3>
+          <p className="text-sm text-[#4a2c14]">
             Rent (₱180) and utilities (₱65) land every 7th day. Keep cash ready — overdue
             bills warn on your phone and retry daily. Eat before long blocks; starving
             doubles energy drain and tanks your shift performance.

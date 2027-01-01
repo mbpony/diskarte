@@ -27,6 +27,19 @@
       "fareCentavos": 1800,
       "rideMinutes": 25,
       "loopMinutes": 45
+    },
+    {
+      "id": "route_silang_loop",
+      "name": "Bagong Silang Loop",
+      "stopPoiIds": [
+        "poi_silang_terminal",
+        "poi_park",
+        "poi_bowling",
+        "poi_jeepney_terminal"
+      ],
+      "fareCentavos": 1000,
+      "rideMinutes": 15,
+      "loopMinutes": 30
     }
   ],
   "tricycle": {

@@ -11,9 +11,9 @@ export function LifeGoalPanel(): JSX.Element {
   const goal = lifeGoals.find((g) => g.id === selectedId);
   if (!goal) {
     return (
-      <section className="rounded-lg bg-white/5 p-3" aria-label="Life goal">
+      <section className="rounded-lg bg-[#efdbab] p-3" aria-label="Life goal">
         <h2 className="text-sm font-semibold">Life Goal</h2>
-        <p className="text-xs text-white/50">Not set yet.</p>
+        <p className="text-xs text-[#8a6a45]">Not set yet.</p>
       </section>
     );
   }
@@ -25,16 +25,16 @@ export function LifeGoalPanel(): JSX.Element {
   });
 
   return (
-    <section className="rounded-lg bg-white/5 p-3" aria-label="Life goal">
+    <section className="rounded-lg bg-[#efdbab] p-3" aria-label="Life goal">
       <h2 className="mb-0.5 text-sm font-semibold">Life Goal — {goal.name}</h2>
       {progress?.complete && (
-        <p className="mb-1 rounded bg-amber-400/20 px-2 py-1 text-[11px] font-bold text-amber-200">
+        <p className="mb-1 rounded bg-amber-400/20 px-2 py-1 text-[11px] font-bold text-[#b45309]">
           ⭐ Life Chapter Complete!
         </p>
       )}
       <ul className="mt-1.5 space-y-1 text-[11px]">
         {progress?.milestones.map((m) => (
-          <li key={m.label} className={m.done ? 'text-emerald-300' : 'text-white/60'}>
+          <li key={m.label} className={m.done ? 'text-emerald-300' : 'text-[#6b4226]'}>
             {m.done ? '✓' : '○'} {m.label}
           </li>
         ))}

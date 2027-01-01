@@ -25,7 +25,7 @@ export function TitleScreen(): JSX.Element {
         <div className="mt-10 flex flex-col gap-2">
           {hasSave && (
             <button
-              className="rounded-lg bg-amber-400 px-6 py-3 font-bold text-black hover:bg-amber-300"
+              className="rounded-lg pix-btn px-6 py-3 font-bold"
               onClick={() => actions.continueGame()}
             >
               Continue

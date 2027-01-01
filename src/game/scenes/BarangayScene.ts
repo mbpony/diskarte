@@ -5,6 +5,7 @@ import {
   WORLD_HEIGHT, WORLD_WIDTH,
 } from '../config';
 import poisJson from '../../data/pois.json';
+import { barangayAtX } from '../brgy';
 import { poiSchema } from '../../data/schemas';
 import type { PoiData } from '../../data/types';
 import { actions, useGameStore } from '../../state/store';
@@ -21,6 +22,7 @@ const POIS: PoiData[] = poiSchema.array().parse(poisJson).filter((p) => !isMetro
 // transparency in public/game/. Establishments map to their storefront sprite.
 const SPRITE_BY_POI: Record<string, string> = {
   poi_home: 'rentals',
+  poi_public_market: 'public_market',
   poi_sari_sari: 'sari_sari',
   poi_bakery: 'bakery',
   poi_convenience: 'convenience',
@@ -95,11 +97,11 @@ const STOP_X: Record<string, number> = {
   poi_se_plaza: 4490,
   poi_mall: 5740,
 };
-const SHED_X = [260, 620, 1000, 1405, 4000, 4490, 4710, 5740];
+const SHED_X = [260, 1450, 3150, 3700, 4750];
 // Dirt paths connecting rows to the road sidewalk.
-const PATHS_X = [260, 420, 620, 1000, 1140, 1405, 1960, 2300, 3860, 4490, 4870, 5740];
+const PATHS_X = [260, 530, 790, 3775, 4070, 4370];
 // The countryside separates the two barangays (x 2560–3700).
-const PADDY_X0 = 2620;
+const PADDY_X0 = 5450; // r42: countryside now east of Sta. Elena (zone 2 moved into the old paddy band)
 const RIVER_X0 = 3380;
 const RIVER_X1 = 3520;
 const NIPA_HUTS: [number, number][] = [
@@ -191,7 +193,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka', 'bowling', 'badminton', 'boxing_gym', 'mrt_station', 'office_tower', 'tech_park']);
+    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka', 'bowling', 'badminton', 'boxing_gym', 'mrt_station', 'office_tower', 'tech_park', 'bush', 'banana', 'lamp', 'waiting_shed']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -202,17 +204,21 @@ export class BarangayScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.buildCarTextures();
     this.drawWorld();
+    this.drawZoneArches();
+    this.drawPalms();
+    this.drawDecor();
     this.spawnVehicles();
 
     // Aparador (wardrobe) beside both boarding houses — where you change clothes.
     this.add.image(345, 262, 'wardrobe').setOrigin(0.5, 1).setScale(0.35).setDepth(2);
-    this.add.image(5005, 682, 'wardrobe').setOrigin(0.5, 1).setScale(0.35).setDepth(2);
+    this.add.image(4620, 678, 'wardrobe').setOrigin(0.5, 1).setScale(0.35).setDepth(2);
 
     // Ambient kapitbahay strolling both sidewalks — the town isn't empty.
     this.spawnStroller('character_f', 1600, [300, 1405, 620, 1000]);
     this.spawnStroller('character_m', 1826, [1380, 420, 1140, 260]);
     this.spawnStroller('character_f', 1600, [4020, 4870, 4490]);
     this.spawnStroller('character_m', 1826, [4940, 4000, 4710]);
+    this.spawnStroller('character_f', 1600, [2450, 3160, 2810]); // Bagong Silang sidewalk
 
     this.highlight = this.add.graphics().setDepth(8);
     this.npcLayer = this.add.container(0, 0).setDepth(7);
@@ -406,6 +412,9 @@ export class BarangayScene extends Phaser.Scene {
       return;
     }
     this.metroLaunched = false;
+
+    // r42: crossing a zone boundary updates the store (map pin + welcome toast).
+    actions.enterBarangay(barangayAtX(this.player.x).id);
     // §17.2: an interior request pauses the world and launches the room instance.
     if (state.interiorPoiId) {
       if (!this.interiorLaunched && !this.scene.isActive('Interior')) {
@@ -924,6 +933,63 @@ export class BarangayScene extends Phaser.Scene {
     return Phaser.Math.Distance.Between(px, py, cx, cy);
   }
 
+  // r42: wooden welcome arches mark each barangay boundary on the main road.
+  private drawZoneArches(): void {
+    const g = this.add.graphics().setDepth(2);
+    const arches: { cx: number; half: number; label: string }[] = [
+      { cx: 170, half: 160, label: 'BARANGAY SAN ISIDRO' },
+      { cx: 2280, half: 160, label: 'BARANGAY BAGONG SILANG' },
+      { cx: 3450, half: 200, label: 'BARANGAY STA. ELENA' },
+    ];
+    for (const a of arches) {
+      g.fillStyle(0x6e4527, 1).fillRect(a.cx - a.half, 1548, 16, 320);
+      g.fillStyle(0x6e4527, 1).fillRect(a.cx + a.half - 16, 1548, 16, 320);
+      g.fillStyle(0x8a5a3a, 1).fillRect(a.cx - a.half - 14, 1498, a.half * 2 + 28, 54);
+      g.fillStyle(0x6e4527, 1).fillRect(a.cx - a.half - 14, 1548, a.half * 2 + 28, 8);
+      g.fillStyle(0xa8794f, 1).fillRect(a.cx - a.half - 14, 1492, a.half * 2 + 28, 8);
+      this.add
+        .text(a.cx, 1525, a.label, {
+          fontFamily: 'Pixelify Sans, monospace', fontSize: '21px', fontStyle: 'bold', color: '#f7e7c6',
+        })
+        .setOrigin(0.5, 0.5)
+        .setDepth(3);
+    }
+  }
+
+  // r42: coconut palms scattered along the green edges of all three zones.
+  private drawPalms(): void {
+    const spots: [number, number][] = [
+      [70, 640], [76, 1160], [1050, 2135], [1560, 2100], [420, 2120], [1850, 2145],
+      [2205, 60], [2470, 2140], [3020, 2148], [3315, 2105], [3610, 640], [3615, 1180],
+      [3305, 950], [3830, 2130], [4460, 2105], [5040, 2140], [5370, 70], [6080, 420],
+      [6075, 1350], [2140, 1450],
+    ];
+    for (const [x, y] of spots) {
+      this.add.image(x, y, 'palm').setOrigin(0.5, 1).setScale(0.6).setDepth(1);
+    }
+  }
+
+  // r42: banana plants, bushes, street lamps and the Bagong Silang shelter.
+  private drawDecor(): void {
+    const bushes: [number, number, number][] = [
+      [640, 305, 0.42], [1335, 305, 0.4], [1955, 250, 0.5], [2110, 720, 0.45],
+      [2740, 335, 0.5], [2960, 1180, 0.42], [3625, 330, 0.45], [4660, 705, 0.5],
+      [5310, 940, 0.45], [1055, 1545, 0.38], [2185, 1545, 0.38], [3480, 1545, 0.4],
+    ];
+    for (const [x, y, sc] of bushes) {
+      this.add.image(x, y, 'bush').setOrigin(0.5, 1).setScale(sc).setDepth(1);
+    }
+    const bananas: [number, number][] = [[402, 292], [2035, 300], [4645, 700], [2715, 340]];
+    for (const [x, y] of bananas) {
+      this.add.image(x, y, 'banana').setOrigin(0.5, 1).setScale(0.5).setDepth(1);
+    }
+    for (const x of [700, 1300, 2050, 2900, 3550, 4300, 5000]) {
+      this.add.image(x, 1578, 'lamp').setOrigin(0.5, 1).setScale(0.52).setDepth(1);
+    }
+    // Bagong Silang terminal shelter (pixel waiting shed).
+    this.add.image(2620, 1636, 'waiting_shed').setOrigin(0.5, 1).setScale(0.66).setDepth(2);
+  }
+
   private drawWorld(): void {
     const g = this.add.graphics();
 
@@ -999,7 +1065,7 @@ export class BarangayScene extends Phaser.Scene {
       g.fillStyle(PATH, 0.55).fillRect(x - 30, 1470, 60, 110);
     }
     // Paths linking row 5 (highway strip) down from the road.
-    for (const x of [300, 755, 1160, 1560]) {
+    for (const x of [2450, 2710, 2955, 3200]) {
       g.fillStyle(PATH, 0.5).fillRect(x - 26, 1840, 52, 60);
     }
 
@@ -1022,15 +1088,36 @@ export class BarangayScene extends Phaser.Scene {
         const maxH = 340;
         const scale = Math.min(maxW / img.width, maxH / img.height, 1.2);
         img.setScale(scale);
+      } else if (poi.kind === 'park') {
+        // Green plot with a ring of flowers — a park is never a building.
+        g.fillStyle(FALLBACK_FILL[poi.id] ?? 0x86c26a, 1).fillRoundedRect(poi.x, poi.y, poi.w, poi.h, 16);
+        g.fillStyle(0x7fb35f, 1).fillRoundedRect(poi.x + 16, poi.y + 16, poi.w - 32, poi.h - 32, 12);
+        for (let i = 0; i < 10; i++) {
+          g.fillStyle(FLOWERS[i % FLOWERS.length]!, 0.95)
+            .fillCircle(poi.x + 30 + ((i * 61) % (poi.w - 60)), poi.y + 34 + ((i * 47) % (poi.h - 64)), 4);
+        }
       } else {
-        g.fillStyle(FALLBACK_FILL[poi.id] ?? 0x9aa88f, 1).fillRoundedRect(poi.x, poi.y, poi.w, poi.h, 12);
-        g.fillStyle(0x000000, 0.14).fillRect(poi.x, poi.y + poi.h - 26, poi.w, 26);
+        // r42: generic pixel storefront — body, tin roof, door, windows — so
+        // no POI is ever a blank box next to the pixel art.
+        const body = FALLBACK_FILL[poi.id] ?? 0x9aa88f;
+        g.fillStyle(0x8a5a3a, 1).fillRect(poi.x - 8, poi.y + 4, poi.w + 16, 12);
+        g.fillStyle(0x6e4527, 1).fillRect(poi.x - 12, poi.y + 16, poi.w + 24, 22);
+        g.fillStyle(body, 1).fillRect(poi.x, poi.y + 38, poi.w, poi.h - 38);
+        g.fillStyle(0x000000, 0.12).fillRect(poi.x, poi.y + poi.h - 22, poi.w, 22);
+        const doorW = Math.min(48, Math.round(poi.w * 0.24));
+        g.fillStyle(0x4a2c14, 1).fillRect(poi.x + poi.w / 2 - doorW / 2, poi.y + poi.h - 68, doorW, 68);
+        g.fillStyle(0xf7e7c6, 0.95).fillRect(poi.x + 20, poi.y + 60, 36, 32);
+        g.fillStyle(0xf7e7c6, 0.95).fillRect(poi.x + poi.w - 56, poi.y + 60, 36, 32);
+        g.fillStyle(0x4a2c14, 0.55).fillRect(poi.x + 36, poi.y + 60, 4, 32);
+        g.fillStyle(0x4a2c14, 0.55).fillRect(poi.x + poi.w - 40, poi.y + 60, 4, 32);
       }
       // Name sign under the front of the building.
       this.add
         .text(cx, front + 14, poi.name, {
-          color: '#ffffff', fontSize: '13px', fontStyle: 'bold',
-          backgroundColor: '#0c1a14b0', padding: { x: 6, y: 3 },
+          fontFamily: 'Pixelify Sans, monospace',
+          color: '#f7e7c6', fontSize: '14px', fontStyle: 'bold',
+          backgroundColor: '#5b3a22f2', padding: { x: 8, y: 4 },
+          stroke: '#3a2412', strokeThickness: 2,
         })
         .setOrigin(0.5, 0)
         .setDepth(4);

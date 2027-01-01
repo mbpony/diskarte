@@ -8,12 +8,12 @@ export function WardrobeSection(): JSX.Element {
   const owned = sim.wearablesOwned();
 
   return (
-    <section className="mt-3 rounded-lg bg-white/5 p-3">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">
+    <section className="mt-3 rounded-lg bg-[#efdbab] p-3">
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">
         Wardrobe · wear your diskarte
       </h3>
       {owned.length === 0 ? (
-        <p className="text-[11px] text-white/40">
+        <p className="text-[11px] text-[#8a6a45]">
           Nothing in the closet yet. Ukay-ukay at the palengke from ₱80 — or the Galleria if
           you're feeling flush.
         </p>
@@ -23,13 +23,13 @@ export function WardrobeSection(): JSX.Element {
             <li key={w.itemId} className="flex items-center justify-between gap-2 text-sm">
               <span>
                 {w.name}
-                <span className="ml-2 text-[10px] uppercase tracking-wide text-white/35">
+                <span className="ml-2 text-[10px] uppercase tracking-wide text-[#8a6a45]">
                   {SLOT_LABELS[w.slot]}
                 </span>
               </span>
               {w.worn ? (
                 <button
-                  className="shrink-0 rounded bg-white/10 px-2.5 py-1 text-xs font-semibold text-white/70 hover:bg-white/15"
+                  className="shrink-0 rounded bg-[#e6d2a6] px-2.5 py-1 text-xs font-semibold text-[#4a2c14] hover:bg-white/15"
                   onClick={() => actions.run((s) => s.unequipItem(w.itemId))}
                 >
                   Remove
@@ -46,7 +46,7 @@ export function WardrobeSection(): JSX.Element {
           ))}
         </ul>
       )}
-      <p className="mt-2 text-[11px] text-white/40">
+      <p className="mt-2 text-[11px] text-[#8a6a45]">
         Sneakers make you walk faster. Ukay or mall — the mirror doesn't judge.
       </p>
     </section>

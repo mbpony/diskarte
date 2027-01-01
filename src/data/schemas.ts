@@ -33,10 +33,12 @@ export const npcSchema = z.object({
   id: z.string(), name: z.string(), role: z.string(), poiId: z.string(),
   startHour: z.number().int(), endHour: z.number().int(), dialogue: z.array(z.string()),
 });
+export const brgySchema = z.enum(['san_isidro', 'bagong_silang', 'sta_elena', 'metropolis', 'isla_bituin']);
 export const poiSchema = z.object({
   id: z.string(), name: z.string(),
   x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int(),
   kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park', 'civic', 'school', 'mall', 'recreation']),
+  brgy: brgySchema,
   vendorIds: z.array(z.string()),
   description: z.string(),
 });

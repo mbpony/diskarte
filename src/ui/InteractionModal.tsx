@@ -12,11 +12,11 @@ import { formatPesoShort, toCentavos } from '../types/money';
 import type { FavorData } from '../data/types';
 
 const KIND_CHIP: Record<string, string> = {
-  home: 'bg-emerald-500/20 text-emerald-200',
-  shop: 'bg-amber-500/20 text-amber-200',
+  home: 'bg-emerald-500/20 text-[#2f7d46]',
+  shop: 'bg-amber-500/20 text-[#b45309]',
   documents: 'bg-sky-500/20 text-sky-200',
   job_board: 'bg-pink-500/20 text-pink-200',
-  travel: 'bg-white/10 text-white/60',
+  travel: 'bg-[#e6d2a6] text-[#6b4226]',
   market: 'bg-lime-500/20 text-lime-200',
   convenience: 'bg-yellow-500/20 text-yellow-200',
   services: 'bg-cyan-500/20 text-cyan-200',
@@ -61,7 +61,7 @@ export function InteractionModal(): JSX.Element | null {
       aria-label={poi.name}
     >
       <div
-        className="max-h-[86dvh] w-[min(94vw,32rem)] overflow-y-auto rounded-xl border border-white/10 bg-[#16241d] p-3 shadow-2xl sm:p-4"
+        className="max-h-[86dvh] w-[min(94vw,32rem)] overflow-y-auto rounded-xl border border-[#4a2c14]/35 bg-[#16241d] p-3 shadow-2xl sm:p-4"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="mb-3 flex items-start justify-between gap-2">
@@ -72,10 +72,10 @@ export function InteractionModal(): JSX.Element | null {
                 {poi.kind.replace('_', ' ')}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-white/60">{poi.description}</p>
+            <p className="mt-0.5 text-xs text-[#6b4226]">{poi.description}</p>
             {interiorFor(poi.id) && (
               <button
-                className="mt-2 w-full rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20 active:scale-[0.98]"
+                className="mt-2 w-full rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-bold text-[#b45309] transition hover:bg-amber-400/20 active:scale-[0.98]"
                 onClick={() => actions.enterInterior(poi.id)}
               >
                 🚪 Pumasok — paminsahang interior view
@@ -83,7 +83,7 @@ export function InteractionModal(): JSX.Element | null {
             )}
           </div>
           <button
-            className="rounded px-2 py-1 text-white/60 hover:bg-white/10 hover:text-white"
+            className="rounded px-2 py-1 text-[#6b4226] hover:bg-[#e6d2a6] hover:text-[#4a2c14]"
             onClick={() => actions.closePoi()}
             aria-label="Close"
           >
@@ -92,14 +92,14 @@ export function InteractionModal(): JSX.Element | null {
         </header>
 
         {speaker && dialogueLine && (
-          <blockquote className="mb-3 rounded-lg bg-black/25 p-3 text-sm italic text-white/80">
+          <blockquote className="mb-3 rounded-lg bg-black/25 p-3 text-sm italic text-[#4a2c14]">
             “{dialogueLine}”
             <span className="mt-1 flex items-center justify-between gap-2">
-              <span className="text-[11px] not-italic text-white/40">
+              <span className="text-[11px] not-italic text-[#8a6a45]">
                 — {speaker.name}, {speaker.role}
               </span>
               <button
-                className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-semibold hover:bg-white/20"
+                className="rounded bg-[#e6d2a6] px-2 py-0.5 text-[10px] font-semibold hover:bg-[#dcc694]"
                 onClick={() => actions.smallTalk(speaker.id)}
                 title="Small talk — once a day, +1 mood"
               >
@@ -114,7 +114,7 @@ export function InteractionModal(): JSX.Element | null {
         {canWorkHere && currentJob && (
           <Section title={`Your job — ${currentJob.title}`}>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">
+              <span className="text-[#4a2c14]">
                 Shift {currentJob.hoursPerDay}h · 7:00 AM–6:00 PM · {formatPesoShort(toCentavos(currentJob.payCentavosPerDay ?? Math.round((currentJob.payCentavosPerMonth ?? 0) / 22)))}/day
               </span>
               {sim.orientationComplete() ? (
@@ -124,12 +124,12 @@ export function InteractionModal(): JSX.Element | null {
               )}
             </div>
             {!sim.orientationComplete() && (
-              <p className="mt-1.5 text-[11px] text-amber-200">
+              <p className="mt-1.5 text-[11px] text-[#b45309]">
                 Attend {currentJob.orientationDays} day{currentJob.orientationDays > 1 ? 's' : ''} of orientation before your first shift.
               </p>
             )}
             {!useGameStore.getState().career.currentJob()?.promoted && promotionGaps.length > 0 && currentJob.promotion && (
-              <p className="mt-1.5 text-[11px] text-white/50">
+              <p className="mt-1.5 text-[11px] text-[#8a6a45]">
                 Ladder to <strong>{currentJob.promotion.title}</strong>: needs{' '}
                 {promotionGaps.map((g) => `${g.label} ${g.have}% → ${g.need}%`).join(', ')} — train at the
                 center, or study at the barangay school.
@@ -138,7 +138,7 @@ export function InteractionModal(): JSX.Element | null {
             {promotionEligible && currentJob.promotion && (
               <div className="mt-2 flex items-center justify-between gap-2 rounded border border-amber-400/30 bg-amber-400/10 p-2 text-xs">
                 <span>
-                  <strong className="text-amber-200">Promotion available:</strong> {currentJob.promotion.title}
+                  <strong className="text-[#b45309]">Promotion available:</strong> {currentJob.promotion.title}
                   {' · '}
                   {formatPesoShort(toCentavos(currentJob.promotion.payCentavosPerDay ?? Math.round((currentJob.promotion.payCentavosPerMonth ?? 0) / 22)))}/day
                 </span>
@@ -159,7 +159,7 @@ export function InteractionModal(): JSX.Element | null {
                 <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
                   <span>
                     {t.name}
-                    <span className="ml-2 text-xs text-white/50">
+                    <span className="ml-2 text-xs text-[#8a6a45]">
                       {formatPesoShort(toCentavos(t.costCentavos))} · ~{t.durationMinutes} min
                       {t.skill ? ` · +${Math.round(t.skillGain * 100)}% ${t.skill}` : ' · toward next tier'}
                     </span>
@@ -174,12 +174,12 @@ export function InteractionModal(): JSX.Element | null {
         {catalog.length > 0 && (
           <Section title="For sale">
             {poi.kind === 'market' && marketOpen && (
-              <p className="mb-2 text-[11px] text-amber-200/80">
+              <p className="mb-2 text-[11px] text-[#b45309]/80">
                 🌅 Morning stock — stalls close at 12:00. Buy ×5 for the bulk price (−10%).
               </p>
             )}
             {poi.kind === 'market' && !marketOpen && (
-              <p className="mb-2 text-[11px] text-white/50">
+              <p className="mb-2 text-[11px] text-[#8a6a45]">
                 🧺 The vendors have packed up — back tomorrow morning.
               </p>
             )}
@@ -188,7 +188,7 @@ export function InteractionModal(): JSX.Element | null {
                 <li key={item.id} className="flex items-center justify-between gap-2 text-sm">
                   <span>
                     {item.name}
-                    <span className="ml-2 text-xs text-white/50">
+                    <span className="ml-2 text-xs text-[#8a6a45]">
                       {formatPesoShort(sim.priceOf(item.id))}
                     </span>
                   </span>
@@ -222,7 +222,7 @@ export function InteractionModal(): JSX.Element | null {
                   <li key={doc.id} className="flex items-center justify-between gap-2 text-sm">
                     <span>
                       {doc.name}
-                      <span className="ml-2 text-xs text-white/50">
+                      <span className="ml-2 text-xs text-[#8a6a45]">
                         {formatPesoShort(toCentavos(doc.costCentavos))} · ~{doc.durationMinutes} min
                         {doc.waitDays > 0 ? ` · ready in ${doc.waitDays} day${doc.waitDays > 1 ? 's' : ''}` : ''}
                       </span>
@@ -230,7 +230,7 @@ export function InteractionModal(): JSX.Element | null {
                     {owned ? (
                       <span className="text-xs font-semibold text-emerald-300">✓ Owned</span>
                     ) : pending ? (
-                      <span className="text-xs text-amber-200">Arrives Day {pending.readyDay}</span>
+                      <span className="text-xs text-[#b45309]">Arrives Day {pending.readyDay}</span>
                     ) : (
                       <ActionButton label="Get" onClick={() => actions.run((s) => s.acquireDocument(doc.id))} />
                     )}
@@ -244,7 +244,7 @@ export function InteractionModal(): JSX.Element | null {
         {(poi.kind === 'home' || poi.id === 'poi_se_homes') && (
           <Section title="Rest">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">Sleep until 6:00 AM. Restores energy, autosaves, bills get settled at midnight.</span>
+              <span className="text-[#4a2c14]">Sleep until 6:00 AM. Restores energy, autosaves, bills get settled at midnight.</span>
               <ActionButton label="Sleep" onClick={() => actions.sleep()} />
             </div>
           </Section>
@@ -255,13 +255,13 @@ export function InteractionModal(): JSX.Element | null {
           <section className="mt-3 rounded-lg bg-cyan-500/10 p-3 ring-1 ring-cyan-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-cyan-200">Barko — dagat-agos papuntang isla</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">
+              <span className="text-[#4a2c14]">
                 {poi.id === 'poi_metro_seaport'
                   ? '₱150, 45 minuto sa dagat patungong Isla Bituin. 5AM–9PM.'
                   : '₱150 pabalik ng Metropolis. May uumpog na bunton sa daungan.'}
               </span>
               <button
-                className="shrink-0 rounded bg-cyan-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-cyan-400"
+                className="shrink-0 rounded bg-cyan-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-cyan-400"
                 onClick={() => actions.rideFerry()}
               >
                 🚢 Sakay
@@ -273,13 +273,13 @@ export function InteractionModal(): JSX.Element | null {
           <section className="mt-3 rounded-lg bg-orange-500/10 p-3 ring-1 ring-orange-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-orange-200">Eroplano — 25 minuto sa himpapawid</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">
+              <span className="text-[#4a2c14]">
                 {poi.id === 'poi_metro_airport'
                   ? '₱800 — tumakbo sa runway, umangat, Isla Bituin. 6AM–8PM.'
                   : '₱800 pabalik ng Paliparan ng Metropolis. Bitawan ang seatbelt.'}
               </span>
               <button
-                className="shrink-0 rounded bg-orange-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-400"
+                className="shrink-0 rounded bg-orange-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-orange-400"
                 onClick={() => actions.ridePlane()}
               >
                 ✈️ Lipad
@@ -289,11 +289,11 @@ export function InteractionModal(): JSX.Element | null {
         )}
         {poi.id === 'poi_isla_lighthouse' && (
           <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
-            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">Parola — bubong ng isla</h3>
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#2f7d46]">Parola — bubong ng isla</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">Magpahinga 15 minuto — kumikinang ang buong kipot mula rito.</span>
+              <span className="text-[#4a2c14]">Magpahinga 15 minuto — kumikinang ang buong kipot mula rito.</span>
               <button
-                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-400"
+                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-emerald-400"
                 onClick={() => actions.run((s) => s.restAtPark('poi_isla_lighthouse'))}
               >
                 🌤️ Pahinga
@@ -303,15 +303,15 @@ export function InteractionModal(): JSX.Element | null {
         )}
         {['poi_commuter_san_isidro', 'poi_commuter_sta_elena'].includes(poi.id) && (
           <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
-            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">Bituin Commuter — matinik na riles sa tabi ng bukid</h3>
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#2f7d46]">Bituin Commuter — matinik na riles sa tabi ng bukid</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">
+              <span className="text-[#4a2c14]">
                 {poi.id === 'poi_commuter_san_isidro'
                   ? '₱40, 18 minuto sa elevated na riles — Sta. Elena na agad. 5AM–10PM.'
                   : '₱40 pabalik ng San Isidro. Mabilis pa sa jeepney, presyong probinsya.'}
               </span>
               <button
-                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-400"
+                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-emerald-400"
                 onClick={() => actions.rideCommuter()}
               >
                 🚆 Sakay
@@ -321,11 +321,11 @@ export function InteractionModal(): JSX.Element | null {
         )}
         {['poi_metro_lrt_market', 'poi_metro_lrt_tech', 'poi_metro_lrt_office'].includes(poi.id) && (
           <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
-            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-200">LRT circulator — banoy na paikot ng distrito</h3>
+            <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#2f7d46]">LRT circulator — banoy na paikot ng distrito</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">₱15, 8 minuto — susunod na stop ang makikita mo sa riles.</span>
+              <span className="text-[#4a2c14]">₱15, 8 minuto — susunod na stop ang makikita mo sa riles.</span>
               <button
-                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-400"
+                className="shrink-0 rounded bg-emerald-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-emerald-400"
                 onClick={() => actions.rideLrt()}
               >
                 🚋 Sakay
@@ -337,13 +337,13 @@ export function InteractionModal(): JSX.Element | null {
           <section className="mt-3 rounded-lg bg-indigo-500/10 p-3 ring-1 ring-indigo-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-200">Subway express — sa ilalim ng lungsod</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">
+              <span className="text-[#4a2c14]">
                 {poi.id === 'poi_metro_subway_central'
                   ? '₱20, 10 minuto — deretso Tala East. Bababa ka sa hagdan.'
                   : '₱20 pauwing Central. Kitang-kita ang tren sa tunnel.'}
               </span>
               <button
-                className="shrink-0 rounded bg-indigo-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-400"
+                className="shrink-0 rounded bg-indigo-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-indigo-400"
                 onClick={() => actions.rideSubway()}
               >
                 🚇 Sakay
@@ -355,13 +355,13 @@ export function InteractionModal(): JSX.Element | null {
           <section className="mt-3 rounded-lg bg-sky-500/10 p-3 ring-1 ring-sky-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-sky-200">MRT — riles papuntang Metropolis</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">
+              <span className="text-[#4a2c14]">
                 {poi.id === 'poi_mrt_san_isidro'
                   ? '₱35, 14 minuto — daan tungong city ng trabaho. 5AM–10PM.'
                   : '₱35 pauwi sa San Isidro. Laging may dumarating na tren.'}
               </span>
               <button
-                className="shrink-0 rounded bg-sky-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-400"
+                className="shrink-0 rounded bg-sky-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-sky-400"
                 onClick={() => actions.rideMrt()}
               >
                 🚈 Sakay
@@ -373,9 +373,9 @@ export function InteractionModal(): JSX.Element | null {
           <section className="mt-3 rounded-lg bg-sky-500/10 p-3 ring-1 ring-sky-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-sky-200">Bangka crossing</h3>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">Ilog crossing — ₱8, 8 minutes ng hangin. 5:00 AM – 7:00 PM lang.</span>
+              <span className="text-[#4a2c14]">Ilog crossing — ₱8, 8 minutes ng hangin. 5:00 AM – 7:00 PM lang.</span>
               <button
-                className="shrink-0 rounded bg-sky-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-400"
+                className="shrink-0 rounded bg-sky-500 px-3 py-1.5 text-xs font-bold text-[#4a2c14] hover:bg-sky-400"
                 onClick={() => actions.rideBangka()}
               >
                 ⛴️ Sakay
@@ -396,14 +396,14 @@ export function InteractionModal(): JSX.Element | null {
         {poi.kind === 'park' && (poi.id === 'poi_park' || poi.id.includes('plaza')) && (
           <Section title="Public park">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-white/70">Sit on a bench — free. 15 minutes, some mood and energy back. Fiesta grounds.</span>
+              <span className="text-[#4a2c14]">Sit on a bench — free. 15 minutes, some mood and energy back. Fiesta grounds.</span>
               <ActionButton label="Rest" onClick={() => actions.restAtPark()} />
             </div>
           </Section>
         )}
 
         {poi.kind === 'rentals' && (
-          <p className="rounded bg-white/5 p-3 text-xs text-white/50">
+          <p className="rounded bg-[#efdbab] p-3 text-xs text-[#8a6a45]">
             Rooms and apartments — renting your own place arrives in a later milestone (§9).
           </p>
         )}
@@ -411,10 +411,10 @@ export function InteractionModal(): JSX.Element | null {
         {catalog.length === 0 && docsHere.length === 0 && trainingHere.length === 0
           && !['job_board', 'home', 'travel', 'park', 'rentals'].includes(poi.kind)
           && !canWorkHere && (
-          <p className="rounded bg-white/5 p-3 text-xs text-white/50">Nothing to do here yet.</p>
+          <p className="rounded bg-[#efdbab] p-3 text-xs text-[#8a6a45]">Nothing to do here yet.</p>
         )}
 
-        <p className="mt-3 text-[10px] text-white/30">
+        <p className="mt-3 text-[10px] text-[#8a6a45]">
           Press E or click outside to close · {career.currentJob() ? 'employed' : 'unemployed'} · documents owned: {documents.ownedList().length}
         </p>
       </div>
@@ -435,7 +435,7 @@ function FavorCard({ favor, poiId }: { favor: FavorData; poiId: string }): JSX.E
 
   return (
     <Section title={`Pabor — ${favor.title}`}>
-      <p className="text-xs text-white/60">{favor.description}</p>
+      <p className="text-xs text-[#6b4226]">{favor.description}</p>
       <div className="mt-2 flex items-center justify-between gap-2">
         {active ? (
           <ActionButton
@@ -448,16 +448,16 @@ function FavorCard({ favor, poiId }: { favor: FavorData; poiId: string }): JSX.E
             onClick={() => actions.run((s) => s.acceptFavor(favor.id, poiId))}
           />
         ) : (
-          <span className="text-xs text-white/40">Back on Day {readyDay}</span>
+          <span className="text-xs text-[#8a6a45]">Back on Day {readyDay}</span>
         )}
-        <span className="text-[11px] text-white/40">
+        <span className="text-[11px] text-[#8a6a45]">
           +{Math.round(favor.rewardReputation * 100)}% rep
           {favor.rewardHunger > 0 ? ' · free meal' : ''}
           {favor.cashRewardCentavos > 0 ? ` · ${formatPesoShort(toCentavos(favor.cashRewardCentavos))}` : ''}
         </span>
       </div>
       {active && favor.kind === 'item' && itemName && (
-        <p className={`mt-2 text-[11px] ${hasItem ? 'text-emerald-300' : 'text-amber-200'}`}>
+        <p className={`mt-2 text-[11px] ${hasItem ? 'text-emerald-300' : 'text-[#b45309]'}`}>
           {hasItem ? `✓ ${itemName} ready to hand over` : `Buy ${itemName} first, then come back`}
         </p>
       )}
@@ -486,7 +486,7 @@ function TransportSection({ poiId }: { poiId: string }): JSX.Element {
               </li>
             ))}
           </ul>
-          <p className="mt-1.5 text-[11px] text-white/40">Full loop: {route.loopMinutes} min. Fares rise with fuel price events (later milestone).</p>
+          <p className="mt-1.5 text-[11px] text-[#8a6a45]">Full loop: {route.loopMinutes} min. Fares rise with fuel price events (later milestone).</p>
         </Section>
       ))}
       {isTricycleTerminal && (
@@ -499,7 +499,7 @@ function TransportSection({ poiId }: { poiId: string }): JSX.Element {
               .map((p) => (
                 <button
                   key={p.id}
-                  className="rounded bg-white/10 px-2 py-1.5 text-left text-xs hover:bg-white/20"
+                  className="rounded bg-[#e6d2a6] px-2 py-1.5 text-left text-xs hover:bg-[#dcc694]"
                   onClick={() => actions.tricycleHop(p.id)}
                 >
                   {p.name}
@@ -514,8 +514,8 @@ function TransportSection({ poiId }: { poiId: string }): JSX.Element {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }): JSX.Element {
   return (
-    <section className="mb-3 rounded-lg bg-white/5 p-3">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">{title}</h3>
+    <section className="mb-3 rounded-lg bg-[#efdbab] p-3">
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b4226]">{title}</h3>
       {children}
     </section>
   );
@@ -550,23 +550,23 @@ function JobBoard(): JSX.Element {
               ? `${formatPesoShort(toCentavos(job.payCentavosPerDay))}/day`
               : `${formatPesoShort(toCentavos(job.payCentavosPerMonth ?? 0))}/mo`;
           return (
-            <li key={job.id} className="rounded border border-white/10 bg-black/20 p-2.5">
+            <li key={job.id} className="rounded border border-[#4a2c14]/35 bg-black/20 p-2.5">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-semibold">{job.title}</span>
                 <span className="text-xs text-emerald-300">{pay}</span>
               </div>
-              <p className="mt-0.5 text-[11px] text-white/50">
+              <p className="mt-0.5 text-[11px] text-[#8a6a45]">
                 {employer?.name ?? job.employerId} · {job.hoursPerDay}h/day · {job.payFrequency.replace('_', '-')}
               </p>
-              <p className="mt-1 text-[11px] text-white/60">
+              <p className="mt-1 text-[11px] text-[#6b4226]">
                 Needs: {EDUCATION_LABELS[job.requires.educationTier] ?? `Tier ${job.requires.educationTier}`}
-                <span className={eduOk ? 'text-emerald-300' : 'text-rose-300'}> {eduOk ? '✓' : '✗'} </span>
+                <span className={eduOk ? 'text-emerald-300' : 'text-[#b3382f]'}> {eduOk ? '✓' : '✗'} </span>
                 {' · '}
                 {job.requires.documents.map((docId) => {
                   const name = data.documents.find((d) => d.id === docId)?.name ?? docId;
                   const has = documents.isOwned(docId);
                   return (
-                    <span key={docId} className={has ? 'text-emerald-300' : 'text-rose-300'}>
+                    <span key={docId} className={has ? 'text-emerald-300' : 'text-[#b3382f]'}>
                       {name} {has ? '✓' : '✗'}{' '}
                     </span>
                   );
@@ -575,11 +575,11 @@ function JobBoard(): JSX.Element {
               {outcome && (
                 <p
                   className={`mt-2 rounded p-2 text-[11px] ${
-                    outcome.accepted ? 'bg-emerald-500/15 text-emerald-200' : 'bg-rose-500/15 text-rose-200'
+                    outcome.accepted ? 'bg-emerald-500/15 text-[#2f7d46]' : 'bg-rose-500/15 text-[#b3382f]'
                   }`}
                 >
                   <strong>{outcome.accepted ? 'Hired!' : 'Not hired.'}</strong> {outcome.reason}
-                  <span className="block text-white/50">{outcome.breakdown}</span>
+                  <span className="block text-[#8a6a45]">{outcome.breakdown}</span>
                 </p>
               )}
               <div className="mt-2">
@@ -588,11 +588,11 @@ function JobBoard(): JSX.Element {
                 ) : (
                   <span className="flex items-center gap-2">
                     {job.applicationFeeCentavos ? (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-amber-200">
+                      <span className="rounded bg-[#e6d2a6] px-1.5 py-0.5 text-[11px] text-[#b45309]">
                         fee {formatPesoShort(toCentavos(job.applicationFeeCentavos))} · 30 min
                       </span>
                     ) : (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-white/50">
+                      <span className="rounded bg-[#e6d2a6] px-1.5 py-0.5 text-[11px] text-[#8a6a45]">
                         free · 30 min
                       </span>
                     )}

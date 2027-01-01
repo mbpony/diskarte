@@ -1,11 +1,8 @@
 import { useEffect } from 'react';
 import { GameCanvas } from '../ui/GameCanvas';
-import { TopBar } from '../ui/TopBar';
-import { InventoryPanel } from '../ui/InventoryPanel';
-import { LedgerPanel } from '../ui/LedgerPanel';
-import { SavePanel } from '../ui/SavePanel';
-import { LifeGoalPanel } from '../ui/LifeGoalPanel';
-import { PayStubPanel } from '../ui/PayStubPanel';
+import { HudCards } from '../ui/HudCards';
+import { RightRail } from '../ui/RightRail';
+import { SidePanels } from '../ui/SidePanels';
 import { InteractionModal } from '../ui/InteractionModal';
 import { Toast } from '../ui/Toast';
 import { DaySummaryModal } from '../ui/DaySummaryModal';
@@ -106,31 +103,24 @@ function GameLayout(): JSX.Element {
 
   return (
     <div
-      className={`flex min-h-screen flex-col gap-3 bg-[#10231b] p-3 text-white sm:gap-4 sm:p-4 ${textScale === 'large' ? 'text-lg' : ''}`}
+      className={`relative flex min-h-screen flex-col gap-2 bg-[#241a10] p-2 text-[#4a2c14] sm:gap-3 sm:p-3 ${textScale === 'large' ? 'text-lg' : ''}`}
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">DISKARTE</h1>
-          <p className="text-xs text-white/60">
-            Buhay at Hanapbuhay — M1 prototype · <span className="text-white/80">{useGameStore((s) => s.playerName)}</span>
-          </p>
+      <header className="hidden items-baseline justify-between sm:flex">
+        <div className="flex items-baseline gap-2">
+          <h1 className="pix-title text-xl font-black tracking-wide text-[#f7e7c6]">DISKARTE</h1>
+          <p className="text-[11px] text-[#c9a86a]">Buhay at Hanapbuhay · M1 prototype</p>
         </div>
-        <TopBar />
       </header>
       <ObjectiveBanner />
       <ChallengeBanner />
-      <main className="flex flex-1 flex-col gap-4 lg:flex-row">
-        <div className="min-w-0 flex-1">
+      <main className="relative flex min-h-0 flex-1 justify-center">
+        <div className="relative w-full max-w-[1024px]">
           <GameCanvas />
+          <HudCards />
         </div>
-        <aside className="flex w-full flex-col gap-4 lg:w-72">
-          <LifeGoalPanel />
-          <InventoryPanel />
-          <PayStubPanel />
-          <LedgerPanel ledger={useGameStore((s) => s.ledger)} />
-          <SavePanel />
-        </aside>
       </main>
+      <RightRail />
+      <SidePanels />
       <InteractionModal />
       <InteriorOverlay />
       <MinigameHost />
