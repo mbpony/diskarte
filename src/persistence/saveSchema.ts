@@ -154,6 +154,28 @@ export const saveDataSchema = z.object({
       }),
     )
     .optional(),
+  bakuran: z
+    .object({
+      manok: z.number().int().nonnegative(),
+      manokFed: z.boolean(),
+      baboy: z.array(
+        z.object({ weight: z.number().int().nonnegative(), fedToday: z.boolean() }),
+      ),
+    })
+    .optional(),
+  orders: z
+    .object({
+      day: z.number().int().nonnegative(),
+      rows: z.array(
+        z.object({
+          cropId: z.string(),
+          qty: z.number().int().positive(),
+          bonusBps: z.number().int(),
+          done: z.boolean(),
+        }),
+      ),
+    })
+    .optional(),
   challenge: z
     .object({
       id: z.string(),

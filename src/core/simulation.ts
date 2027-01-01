@@ -12,6 +12,13 @@ import {
   cropById, CROPS, PLOT_COUNT,
   type FarmState,
 } from '../game/farming';
+import {
+  advanceBakuranDay, BABOY_READY_DAYS, BABOY_SELL_PRICE, buyBaboy,
+  buyManok, feedBaboy, feedItemId, feedManok, MANOK_EGG_VALUE,
+  newBakuran, sendBaboy,
+  type BakuranState,
+} from '../game/bakuran';
+import { boardForDay, type OrderBoard } from '../game/orders';
 import { SKILL_LABELS } from './career/career';
 import { gossipLine } from './social/gossip';
 import type { TextMessage } from './social/texts';
@@ -99,6 +106,8 @@ export class Simulation {
   private relocatedRent: number | null = null;
   private pendingPoach: { jobId: string; multiplierBps: number; offeredDay: number; expiresDay: number } | null = null;
   private farm: FarmState = newFarm();
+  private bakuran: BakuranState = newBakuran();
+  private orderBoard: OrderBoard = { day: 0, rows: [] };
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
@@ -194,6 +203,10 @@ export class Simulation {
     // Bukid: the night passes on the farm. Bagyo = free watering for everything.
     const raining = this.activeEvents().some((e) => e.id === 'evt_bagyo');
     for (const n of advanceFarmDay(this.farm, raining)) this.pushNotice(n);
+    // Bakuran: manok lay eggs, baboy gain weight — only if they were fed.
+    const bako = advanceBakuranDay(this.bakuran);
+    if (bako.eggs > 0) this.deps.inventory.add('item_itlog', bako.eggs);
+    for (const n of bako.notices) this.pushNotice(n);
     // payroll (uses the promoted job data when a promotion is active)
     const job = this.currentJobData();
     if (job) {
@@ -996,6 +1009,14 @@ export class Simulation {
     return this.farm;
   }
 
+  backpackCount(itemId: string): number {
+    return this.deps.inventory.count(itemId);
+  }
+
+  clockNow(): ClockState {
+    return this.deps.clock.now();
+  }
+
   seedCount(cropId: string): number {
     const c = cropById(cropId);
     return c ? this.deps.inventory.count(c.seedItemId) : 0;
@@ -1003,12 +1024,15 @@ export class Simulation {
 
   produceCounts(): { itemId: string; name: string; qty: number; valueCentavos: number }[] {
     const snap = new Map(this.deps.inventory.snapshot());
-    return CROPS.map((c) => ({
+    const cropRows = CROPS.map((c) => ({
       itemId: c.produceItemId,
       name: c.name,
       qty: snap.get(c.produceItemId) ?? 0,
       valueCentavos: c.sellCentavos * (snap.get(c.produceItemId) ?? 0),
-    })).filter((r) => r.qty > 0);
+    }));
+    const eggQty = snap.get('item_itlog') ?? 0;
+    cropRows.push({ itemId: 'item_itlog', name: 'Itlog', qty: eggQty, valueCentavos: MANOK_EGG_VALUE * eggQty });
+    return cropRows.filter((r) => r.qty > 0);
   }
 
   tillPlot(i: number): Result<string> {
@@ -1052,6 +1076,95 @@ export class Simulation {
     const lines = rows.map((r) => `${r.qty}× ${r.name}`);
     for (const r of rows) this.deps.inventory.remove(r.itemId, r.qty);
     return this.sellCatch(total, `Benta sa palengke: ${lines.join(', ')}`);
+  }
+
+  // --- bakuran: manok at baboy, the coop/barn loop -----------------------------
+
+  bakuranState(): BakuranState {
+    return this.bakuran;
+  }
+
+  buyManok(): Result<string> {
+    if (this.bakuran.manok >= 4) return err('Apat na ang gulang nang manok — sapat na sa bakuran.');
+    const paid = this.deps.tx.purchase(8000 as Centavos, 'Bumili ng manok');
+    if (!paid.ok) return paid;
+    if (!buyManok(this.bakuran)) return err('Puno na ang kulungan.');
+    return ok('May bagong manok sa kulungan — pakainin araw-araw para may itlog.');
+  }
+
+  buyBaboy(): Result<string> {
+    if (this.bakuran.baboy.length >= 2) return err('Dalawa na ang baboy — sapat na sa bakuran.');
+    const paid = this.deps.tx.purchase(35000 as Centavos, 'Bumili ng sangatong baboy');
+    if (!paid.ok) return paid;
+    if (!buyBaboy(this.bakuran)) return err('Puno na ang bakuran.');
+    return ok('May bagong baboy — anim na araw ng pakain at handa na sa bilihan.');
+  }
+
+  private consumeFeed(): boolean {
+    const id = feedItemId((x) => this.deps.inventory.count(x));
+    if (!id) return false;
+    return this.deps.inventory.remove(id, 1).ok;
+  }
+
+  feedManok(): Result<string> {
+    if (this.bakuran.manok === 0) return err('Wala ka pang manok.');
+    if (this.bakuran.manokFed) return err('Nakakain na ang manok ngayong araw.');
+    if (!this.consumeFeed()) return err('Walang pakain — bili ng feeds sa sari-sari o gamitin ang ani.');
+    if (!feedManok(this.bakuran)) return err('Nakakain na.');
+    return ok('Nakakain na ang manok — may itlog mamayang gabi.');
+  }
+
+  feedBaboy(i: number): Result<string> {
+    const pig = this.bakuran.baboy[i];
+    if (!pig) return err('Walang ganyang baboy.');
+    if (pig.fedToday) return err('Kumakain pa ang baboy ngayong araw.');
+    if (pig.weight >= BABOY_READY_DAYS) return err('Tuma-timbang na — ipadala na sa bilihan.');
+    if (!this.consumeFeed()) return err('Walang pakain — bili ng feeds sa sari-sari o gamitin ang ani.');
+    if (!feedBaboy(this.bakuran, i)) return err('Kumakain pa.');
+    return ok(`Kumakain ang baboy — ${Math.min(pig.weight + 1, BABOY_READY_DAYS)}/${BABOY_READY_DAYS} araw ang timbang.`);
+  }
+
+  sendBaboy(i: number): Result<string> {
+    const pig = this.bakuran.baboy[i];
+    if (!pig) return err('Walang ganyang baboy.');
+    if (pig.weight < BABOY_READY_DAYS) return err(`Maliit pa — ${pig.weight}/${BABOY_READY_DAYS} araw ang timbang.`);
+    if (!sendBaboy(this.bakuran, i)) return err('Hindi pa handa.');
+    const r = this.sellCatch(BABOY_SELL_PRICE, 'Baboy — ipadala sa bilihan');
+    if (!r.ok) {
+      this.bakuran.baboy.splice(i, 0, pig); // undo
+      return r;
+    }
+    return ok('Naipadala ang baboy sa bilihan — malaking kita!');
+  }
+
+  // --- Luto ng Araw: karinderya order board -----------------------------------
+
+  ordersBoard(): OrderBoard {
+    const today = this.deps.clock.now().day;
+    this.orderBoard = boardForDay(this.orderBoard, today);
+    return this.orderBoard;
+  }
+
+  fulfillOrder(i: number): Result<string> {
+    const board = this.ordersBoard();
+    const row = board.rows[i];
+    if (!row) return err('Walang ganyang order.');
+    if (row.done) return err('Natupad na ang order ngayong araw.');
+    const crop = cropById(row.cropId);
+    if (!crop) return err('Di-kilalang ani sa order.');
+    if (this.deps.inventory.count(crop.produceItemId) < row.qty) {
+      return err(`Kailangan: ${row.qty}× ${crop.name} — ${this.deps.inventory.count(crop.produceItemId)} ang nasa backpack.`);
+    }
+    const total = Math.round((crop.sellCentavos * row.qty * (10000 + row.bonusBps)) / 10000);
+    this.deps.inventory.remove(crop.produceItemId, row.qty);
+    const paid = this.sellCatch(total, `Luto ng Araw: ${row.qty}× ${crop.name} sa karinderya`);
+    if (!paid.ok) {
+      this.deps.inventory.add(crop.produceItemId, row.qty); // undo
+      return paid;
+    }
+    row.done = true;
+    this.deps.needs.apply({ mood: 6 });
+    return ok(`Natupad ang order — ${formatPeso(total as Centavos)} + tip ng masayang lasa (mood +6).`);
   }
 
   sellCatch(amountCentavos: number, reason: string): Result<string> {
@@ -1210,6 +1323,12 @@ export class Simulation {
       ...(this.pendingPoach ? { poachOffer: this.pendingPoach } : {}),
       events: d.events.snapshot(),
       farm: this.farm.map((p) => ({ t: p.t, cropId: p.cropId, growth: p.growth, watered: p.watered })),
+      bakuran: {
+        manok: this.bakuran.manok,
+        manokFed: this.bakuran.manokFed,
+        baboy: this.bakuran.baboy.map((b) => ({ weight: b.weight, fedToday: b.fedToday })),
+      },
+      orders: { day: this.orderBoard.day, rows: this.orderBoard.rows.map((r) => ({ ...r })) },
       favors: d.favors.snapshot(),
       goal: d.goals.snapshot(),
       onboarding: d.onboarding.snapshot(),
@@ -1258,6 +1377,16 @@ export class Simulation {
     this.farm = save.farm
       ? Array.from({ length: PLOT_COUNT }, (_, i) => save.farm![i] ?? { t: 'grass', cropId: null, growth: 0, watered: false })
       : newFarm();
+    this.bakuran = save.bakuran
+      ? {
+          manok: save.bakuran.manok ?? 0,
+          manokFed: save.bakuran.manokFed ?? false,
+          baboy: (save.bakuran.baboy ?? []).map((b) => ({ weight: b.weight, fedToday: b.fedToday })),
+        }
+      : newBakuran();
+    this.orderBoard = save.orders && save.orders.day > 0
+      ? { day: save.orders.day, rows: save.orders.rows.map((r) => ({ ...r })) }
+      : { day: 0, rows: [] };
     // Wardrobe: only trust equipped items that are known wearables and still owned.
     this.equipped = new Map();
     if (save.equipped) {

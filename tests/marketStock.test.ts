@@ -93,6 +93,7 @@ describe('§10.1 bulk pricing', () => {
       'item_market_fish', 'item_market_veg', 'item_market_fruit', 'item_ukay_hoodie', 'item_ukay_sneakers',
       // bukid seeds joined the palengke (bulk seed runs, qty ≥ 5, mornings)
       'item_binhi_kangkong', 'item_binhi_sitaw', 'item_binhi_kamote', 'item_binhi_kamatis', 'item_binhi_mais',
+      'item_feeds', // bakuran feed runs — bulk at the palengke
     ]);
   });
 });

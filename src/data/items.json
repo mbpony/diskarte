@@ -784,5 +784,28 @@
     },
     "durationMinutes": 10,
     "vendors": []
+  },
+  {
+    "id": "item_feeds",
+    "name": "Feeds (tingi)",
+    "category": "misc",
+    "basePriceCentavos": 1500,
+    "effects": {},
+    "durationMinutes": 1,
+    "vendors": [
+      "shop_sari_sari",
+      "shop_public_market"
+    ]
+  },
+  {
+    "id": "item_itlog",
+    "name": "Itlog ng Manok",
+    "category": "food",
+    "basePriceCentavos": 1200,
+    "effects": {
+      "hunger": 8
+    },
+    "durationMinutes": 5,
+    "vendors": []
   }
 ]

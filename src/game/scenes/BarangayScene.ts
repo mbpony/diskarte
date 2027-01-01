@@ -194,7 +194,7 @@ export class BarangayScene extends Phaser.Scene {
   preload(): void {
     // Chibi art pass (public/game/*.png, magenta-keyed → transparent).
     this.load.setBaseURL('./game/');
-    const textures = new Set<string>(['character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka', 'bowling', 'badminton', 'boxing_gym', 'mrt_station', 'office_tower', 'tech_park', 'bush', 'banana', 'lamp', 'waiting_shed']);
+    const textures = new Set<string>(['manok', 'baboy', 'character', 'character_f', 'character_m', 'jeepney', 'tricycle', 'palm', 'nipa_hut', 'carabao', 'wardrobe', 'sports_complex', 'rec_hall', 'bangka', 'bowling', 'badminton', 'boxing_gym', 'mrt_station', 'office_tower', 'tech_park', 'bush', 'banana', 'lamp', 'waiting_shed']);
     for (const tex of Object.values(SPRITE_BY_POI)) textures.add(tex);
     for (const tex of textures) this.load.image(tex, `${tex}.png`);
   }
@@ -208,6 +208,7 @@ export class BarangayScene extends Phaser.Scene {
     this.drawZoneArches();
     this.drawPalms();
     this.drawDecor();
+    this.drawBakuranPen();
     this.farmGfx = this.add.graphics().setDepth(2);
     this.refreshFarmPlots(true);
     // Day/night + weather atmosphere: a screen-space MULTIPLY layer above all.
@@ -1004,6 +1005,32 @@ export class BarangayScene extends Phaser.Scene {
     }
     // Bagong Silang terminal shelter (pixel waiting shed).
     this.add.image(2620, 1636, 'waiting_shed').setOrigin(0.5, 1).setScale(0.66).setDepth(2);
+  }
+
+  // Bakuran: fenced pen east of the bukid — manok at baboy sa loob.
+  private drawBakuranPen(): void {
+    const g = this.add.graphics().setDepth(2);
+    const px = 4720, py = 1900, pw = 240, ph = 150;
+    g.fillStyle(0x8a7148, 0.9).fillRoundedRect(px, py, pw, ph, 10); // dirt yard
+    g.fillStyle(0x6b4a2f, 1);
+    for (let r = 0; r < 4; r++) g.fillRect(px + 12, py + 26 + r * 30, pw - 24, 6);
+    // fence rails
+    g.fillStyle(0x8a6b45, 1).fillRect(px - 8, py - 8, pw + 16, 6);
+    g.fillStyle(0x8a6b45, 1).fillRect(px - 8, py + ph + 2, pw + 16, 6);
+    g.fillStyle(0x6e4527, 1);
+    for (let i = 0; i <= 6; i++) {
+      g.fillRect(px - 10 + i * ((pw + 20) / 6), py - 10, 6, ph + 20);
+    }
+    // the herd (static mascots; the sim holds the real counts)
+    this.add.image(px + 60, py + 96, 'manok').setOrigin(0.5, 1).setScale(0.7).setDepth(3);
+    this.add.image(px + 130, py + 106, 'manok').setOrigin(0.5, 1).setScale(0.6).setDepth(3);
+    this.add.image(px + 190, py + 100, 'baboy').setOrigin(0.5, 1).setScale(0.55).setDepth(3);
+    this.add
+      .text(px + pw / 2, py - 24, 'BAKURAN', {
+        fontFamily: 'Pixelify Sans, monospace', fontSize: '16px', fontStyle: 'bold', color: '#f7e7c6',
+      })
+      .setOrigin(0.5, 0.5)
+      .setDepth(3);
   }
 
   // Bukid: 2×4 soil plots at the family farm, redrawn on state change.

@@ -55,7 +55,12 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
    banner and star-rated trophies persisted in the save (pure scoring engine
    in src/game/challenges.ts). Still open: per-task micro-challenges (quota
    shifts, rush orders) as a later garnish.
-7. **Stardew/Harvest-Moon direction** — **CORE SHIPPED (round 42, Bukid):**
+7. **Stardew/Harvest-Moon direction** — **CORE + BAKURAN SHIPPED (rounds
+   42–43, Bukid + manok/baboy + Luto ng Araw):** farming loop, weather
+   interconnect (bagyo = free watering), farm-to-palengke economy,
+   karinderya order board (+50% premium), day/night + rain atmosphere.
+   Still open: crop seasons, NPC gifting with produce (friendship via the
+   small-talk surface), and more barangay maps.
    farming loop (plow/plant/water/harvest), weather interconnect (bagyo =
    free watering), farm-to-palengke economy, day/night + rain atmosphere,
    live plot rendering. Still open in this direction: crop seasons, farm

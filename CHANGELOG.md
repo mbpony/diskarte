@@ -5,6 +5,18 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Bakuran (backyard animals):** manok (up to 4, ₱80) lay eggs daily when
+  fed; baboy (up to 2, ₱350) grow for six fed days and are then sent to
+  the bilihan for ₱550. Feeding prefers commercial feeds (₱15, sari-sari
+  or bulk at the palengke) and falls back to harvest produce — the farm
+  feeds the farm. Unfed animals produce nothing but never die. Eggs
+  (hunger 8) ride the palengke one-tap sale. A fenced pen with manok and
+  baboy sprites renders east of the bukid. Pure engine: src/game/bakuran.ts.
+- **Luto ng Araw (karinderya order board):** two day-seeded rotating
+  orders demanding 2–4 harvest produce at a +50% premium over palengke
+  price, plus a mood +6 tip — claimable once each at either karinderya.
+  Done-flags persist in the save; the board is identical across reloads
+  (deterministic per day). Pure engine: src/game/orders.ts.
 - **Pixel-parchment art direction (r42):** the whole shell now speaks the
   game's pixel language — cream parchment panels with chunky brown borders
   and hard drop shadows, Pixelify Sans everywhere, warm dotted page

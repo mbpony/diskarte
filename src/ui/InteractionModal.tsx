@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { actions, useGameStore } from '../state/store';
 import { CROPS, cropById, isGrown, type FarmPlot } from '../game/farming';
+import { BABOY_READY_DAYS, BABOY_SELL_PRICE, MANOK_CAP, MANOK_PRICE, BABOY_CAP, BABOY_PRICE, type BakuranState } from '../game/bakuran';
+import type { OrderBoard } from '../game/orders';
 import { MarketIntel } from './MarketIntel';
 import { BankSection } from './BankSection';
 import { MallSection } from './MallSection';
@@ -304,6 +306,8 @@ export function InteractionModal(): JSX.Element | null {
           </section>
         )}
         {poi.id === 'poi_bukid' && <FarmSection />}
+        {poi.id === 'poi_bukid' && <BakuranSection />}
+        {['poi_karinderya', 'poi_se_karinderya'].includes(poi.id) && <OrderBoardSection />}
         {poi.id === 'poi_public_market' && <ProduceMarketSection />}
         {['poi_commuter_san_isidro', 'poi_commuter_sta_elena'].includes(poi.id) && (
           <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
@@ -710,6 +714,83 @@ function ProduceMarketSection(): JSX.Element {
           </button>
         </>
       )}
+    </section>
+  );
+}
+
+// 🐔 Bakuran: manok (eggs daily when fed) at baboy (6 fed days → bilihan).
+// Feeding prefers commercial feeds, falls back to harvest produce.
+function BakuranSection(): JSX.Element {
+  useGameStore((s) => s.frame);
+  const { sim } = useGameStore.getState();
+  const b: BakuranState = sim.bakuranState();
+  return (
+    <section className="mt-3 rounded-lg bg-sky-500/10 p-3 ring-1 ring-sky-400/30">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-sky-200">Bakuran — manok at baboy</h3>
+      <p className="mb-1.5 text-[11px] text-white/60">Pakain araw-araw (feeds o ani) — gutom = walang produksyon. Itlog mabibili ipagbenta sa palengke.</p>
+      <div className="space-y-1.5">
+        <div className="rounded-lg bg-black/25 p-2">
+          <p className="text-[11px] font-semibold text-white/85">🐔 Manok — {b.manok}/{MANOK_CAP} · {b.manokFed ? 'nakakain na today ✓' : 'gutom pa'}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <button className="rounded bg-sky-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-sky-600" onClick={() => actions.run((s) => s.feedManok())}>🌽 Pakain</button>
+            <button className="rounded bg-amber-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-amber-600" onClick={() => actions.run((s) => s.buyManok())}>Bumili ₱{(MANOK_PRICE / 100).toFixed(0)}</button>
+          </div>
+        </div>
+        {b.baboy.map((pig, i) => (
+          <div key={i} className="rounded-lg bg-black/25 p-2">
+            <p className="text-[11px] font-semibold text-white/85">🐷 Baboy {i + 1} — timbang {pig.weight}/{BABOY_READY_DAYS} · {pig.fedToday ? 'kumakain ✓' : 'gutom'}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {!pig.fedToday && pig.weight < BABOY_READY_DAYS && (
+                <button className="rounded bg-sky-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-sky-600" onClick={() => actions.run((s) => s.feedBaboy(i))}>🌽 Pakain</button>
+              )}
+              {pig.weight >= BABOY_READY_DAYS && (
+                <button className="rounded bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-emerald-500" onClick={() => actions.run((s) => s.sendBaboy(i))}>💰 Ipadala sa bilihan ₱{(BABOY_SELL_PRICE / 100).toFixed(0)}</button>
+              )}
+            </div>
+          </div>
+        ))}
+        {b.baboy.length < BABOY_CAP && (
+          <button className="rounded bg-amber-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-amber-600" onClick={() => actions.run((s) => s.buyBaboy())}>🐷 Bumili ng baboy ₱{(BABOY_PRICE / 100).toFixed(0)}</button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// 🍲 Luto ng Araw: the karinderya order board — premium pay for fresh harvest.
+function OrderBoardSection(): JSX.Element {
+  useGameStore((s) => s.frame);
+  const { sim } = useGameStore.getState();
+  const board: OrderBoard = sim.ordersBoard();
+  const rows = board.rows.map((r, i) => {
+    const crop = cropById(r.cropId);
+    const have = crop ? sim.produceCounts().find((x) => x.itemId === crop.produceItemId)?.qty ?? 0 : 0;
+    const total = crop ? Math.round((crop.sellCentavos * r.qty * (10000 + r.bonusBps)) / 10000) : 0;
+    return { r, i, crop, have, total };
+  });
+  return (
+    <section className="mt-3 rounded-lg bg-orange-500/10 p-3 ring-1 ring-orange-400/30">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-orange-200">Luto ng Araw — Order Board (Day {board.day})</h3>
+      <p className="mb-1.5 text-[11px] text-white/60">+50% premium sa presyo ng palengke — galing sa bukid, luto sa karinderya.</p>
+      <div className="space-y-1.5">
+        {rows.map(({ r, i, crop, have, total }) => (
+          <div key={i} className={`rounded-lg p-2 ${r.done ? 'bg-emerald-600/20' : 'bg-black/25'}`}>
+            <p className="text-[11px] font-semibold text-white/85">
+              {r.done ? '✅' : '🍲'} {crop?.name} ×{r.qty} — {formatPeso(toCentavos(total))}
+              {!r.done && <span className="text-white/50"> (meron ka: {have})</span>}
+            </p>
+            {!r.done && (
+              <button
+                className="mt-1.5 rounded bg-orange-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-orange-500 disabled:opacity-40"
+                disabled={have < r.qty}
+                onClick={() => actions.run((s) => s.fulfillOrder(i))}
+              >
+                🍳 I-fulfill
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
