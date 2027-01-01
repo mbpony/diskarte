@@ -1,7 +1,9 @@
-import { actions } from '../state/store';
+import { actions, useGameStore } from '../state/store';
 
 // §4.2: skippable lore intro (≤30 seconds, dismissible).
 export function IntroModal(): JSX.Element | null {
+  const lorePending = useGameStore((s) => s.lorePending);
+  if (!lorePending) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" role="dialog" aria-label="Welcome">
       <div className="max-w-md rounded-xl border border-white/10 bg-[#0c1a14] p-6 text-center text-white shadow-2xl">
