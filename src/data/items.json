@@ -669,5 +669,120 @@
     "vendors": [
       "shop_village_isla"
     ]
+  },
+  {
+    "id": "item_binhi_kangkong",
+    "name": "Binhi ng Kangkong",
+    "category": "misc",
+    "basePriceCentavos": 1200,
+    "effects": {},
+    "durationMinutes": 1,
+    "vendors": [
+      "shop_sari_sari",
+      "shop_public_market"
+    ]
+  },
+  {
+    "id": "item_binhi_sitaw",
+    "name": "Binhi ng Sitaw",
+    "category": "misc",
+    "basePriceCentavos": 1800,
+    "effects": {},
+    "durationMinutes": 1,
+    "vendors": [
+      "shop_sari_sari",
+      "shop_public_market"
+    ]
+  },
+  {
+    "id": "item_binhi_kamote",
+    "name": "Binhi ng Kamote",
+    "category": "misc",
+    "basePriceCentavos": 2500,
+    "effects": {},
+    "durationMinutes": 1,
+    "vendors": [
+      "shop_sari_sari",
+      "shop_public_market"
+    ]
+  },
+  {
+    "id": "item_binhi_kamatis",
+    "name": "Binhi ng Kamatis",
+    "category": "misc",
+    "basePriceCentavos": 3500,
+    "effects": {},
+    "durationMinutes": 1,
+    "vendors": [
+      "shop_sari_sari",
+      "shop_public_market"
+    ]
+  },
+  {
+    "id": "item_binhi_mais",
+    "name": "Binhi ng Mais",
+    "category": "misc",
+    "basePriceCentavos": 4500,
+    "effects": {},
+    "durationMinutes": 1,
+    "vendors": [
+      "shop_sari_sari",
+      "shop_public_market"
+    ]
+  },
+  {
+    "id": "item_kangkong",
+    "name": "Kangkong (sariwa)",
+    "category": "food",
+    "basePriceCentavos": 2000,
+    "effects": {
+      "hunger": 18
+    },
+    "durationMinutes": 10,
+    "vendors": []
+  },
+  {
+    "id": "item_sitaw",
+    "name": "Sitaw (sariwa)",
+    "category": "food",
+    "basePriceCentavos": 3800,
+    "effects": {
+      "hunger": 20
+    },
+    "durationMinutes": 10,
+    "vendors": []
+  },
+  {
+    "id": "item_kamote",
+    "name": "Kamote (sariwa)",
+    "category": "food",
+    "basePriceCentavos": 5800,
+    "effects": {
+      "hunger": 30
+    },
+    "durationMinutes": 10,
+    "vendors": []
+  },
+  {
+    "id": "item_kamatis",
+    "name": "Kamatis (sariwa)",
+    "category": "food",
+    "basePriceCentavos": 9000,
+    "effects": {
+      "hunger": 22
+    },
+    "durationMinutes": 10,
+    "vendors": []
+  },
+  {
+    "id": "item_mais",
+    "name": "Mais (sariwa)",
+    "category": "food",
+    "basePriceCentavos": 13000,
+    "effects": {
+      "hunger": 28
+    },
+    "durationMinutes": 10,
+    "vendors": []
   }
 ]

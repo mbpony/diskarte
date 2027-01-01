@@ -33,6 +33,17 @@ All notable changes to **DISKARTE** are documented here.
   POI name labels became brown parchment pills; fallback POIs draw a
   generic pixel storefront (roof, door, windows) so nothing is ever a
   blank box.
+- **Bukid (farm) — the Stardew/Harvest-Moon core:** 8 tillable plots at the
+  new Bukid ng Pamilya (south fields, west of the river). Plow → plant →
+  water → sleep → harvest: kangkong (2d, ₱20), sitaw (3d, ₱38), kamote
+  (4d, ₱58), kamatis (5d, ₱90), mais (6d, ₱130). Seeds from the sari-sari
+  or bulk ≥5 at the palengke mornings; harvest is edible (hunger!) or sold
+  in one tap at the public market. **Bagyo nights water every plot for
+  free** (interconnects with the weather engine; the farm modal shows
+  tomorrow's PAGASA-style forecast). Plots render live on the map (soil,
+  sprouts, ripe plants per-crop colored); day/night + rain atmosphere
+  layer over the whole barangay; grass tufts across the south fields.
+  Pure engine: src/game/farming.ts. Saves persist farm state.
 - **GitHub Pages hosting guide** (docs/DEPLOY.md): the repo ships
   Pages-ready — relative Vite `base`, relative Phaser asset base, CI +
   auto-deploy workflows; the guide covers the mobile-friendly push + the

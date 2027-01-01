@@ -16,6 +16,7 @@ import { COMMUTER, commuterTrainsAt, isMetroPoi } from '../metro';
 import { isIslaPoi } from '../travel';
 
 // Metro-district POIs live in their own scene — the barangay never draws them.
+import { cropById, isGrown } from '../farming';
 const POIS: PoiData[] = poiSchema.array().parse(poisJson).filter((p) => !isMetroPoi(p.id) && !isIslaPoi(p.id));
 
 // §16 art direction: chibi sprite pass — generated art with magenta-keyed
@@ -207,6 +208,15 @@ export class BarangayScene extends Phaser.Scene {
     this.drawZoneArches();
     this.drawPalms();
     this.drawDecor();
+    this.farmGfx = this.add.graphics().setDepth(2);
+    this.refreshFarmPlots(true);
+    // Day/night + weather atmosphere: a screen-space MULTIPLY layer above all.
+    this.lightRect = this.add
+      .rectangle(0, 0, this.cameras.main.width, this.cameras.main.height)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(3000)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.spawnVehicles();
 
     // Aparador (wardrobe) beside both boarding houses — where you change clothes.
@@ -396,11 +406,17 @@ export class BarangayScene extends Phaser.Scene {
 
   private interiorLaunched = false;
   private metroLaunched = false;
+  private farmGfx!: Phaser.GameObjects.Graphics;
+  private farmSig = '';
+  private lightRect!: Phaser.GameObjects.Rectangle;
+  private lastLightKey = '';
 
   update(_time: number, delta: number): void {
     const state = useGameStore.getState();
     const { activePoiId, clock, scheduler, data } = state;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
+    this.refreshFarmPlots();
+    this.updateLighting();
 
     // Metropolis: the MRT ride swaps the world for the city district.
     if (state.district === 'metro') {
@@ -990,6 +1006,72 @@ export class BarangayScene extends Phaser.Scene {
     this.add.image(2620, 1636, 'waiting_shed').setOrigin(0.5, 1).setScale(0.66).setDepth(2);
   }
 
+  // Bukid: 2×4 soil plots at the family farm, redrawn on state change.
+  private refreshFarmPlots(force = false): void {
+    const { sim } = useGameStore.getState();
+    const farm = sim.farmPlots();
+    const sig = farm.map((p) => `${p.t}:${p.cropId ?? '-'}:${p.growth}:${p.watered}`).join('|');
+    if (!force && sig === this.farmSig) return;
+    this.farmSig = sig;
+    const g = this.farmGfx;
+    g.clear();
+    // Fence posts around the plot grid.
+    const x0 = 4316, y0 = 1900, tw = 76, th = 52, gx = 84, gy = 62;
+    g.fillStyle(0x8a6b45, 1);
+    for (let c = 0; c <= 4; c++) g.fillRect(x0 - 10 + c * gx, y0 - 10, 5, 10);
+    g.fillStyle(0x8a6b45, 1).fillRect(x0 - 12, y0 - 8, 4 * gx + 12, 4);
+    for (let i = 0; i < farm.length; i++) {
+      const p = farm[i]!;
+      const cx = x0 + (i % 4) * gx;
+      const cy = y0 + Math.floor(i / 4) * gy;
+      if (p.t === 'grass') continue;
+      const soil = p.watered ? 0x4f3620 : 0x6b4a2f;
+      g.fillStyle(soil, 1).fillRoundedRect(cx, cy, tw, th, 6);
+      g.fillStyle(0x5d3f27, 1);
+      for (let r = 0; r < 3; r++) g.fillRect(cx + 6, cy + 10 + r * 14, tw - 12, 5);
+      if (p.t === 'planted' && p.cropId) {
+        const crop = cropById(p.cropId)!;
+        const stage = isGrown(p) ? 3 : Math.min(2, p.growth);
+        if (stage === 0) {
+          g.fillStyle(0x9ccf77, 1).fillRect(cx + tw / 2 - 2, cy + th - 14, 4, 8);
+        } else if (stage < 3) {
+          g.fillStyle(0x7fb35f, 1);
+          g.fillRect(cx + 18, cy + th - 22, 4, 16);
+          g.fillRect(cx + 36, cy + th - 26, 4, 20);
+          g.fillRect(cx + 54, cy + th - 22, 4, 16);
+        } else {
+          g.fillStyle(crop.color, 1);
+          g.fillRect(cx + 16, cy + th - 26, 6, 20);
+          g.fillRect(cx + 34, cy + th - 32, 6, 26);
+          g.fillRect(cx + 52, cy + th - 26, 6, 20);
+          g.fillStyle(0xfff3c4, 0.9);
+          g.fillCircle(cx + 19, cy + th - 28, 3);
+          g.fillCircle(cx + 37, cy + th - 34, 3);
+          g.fillCircle(cx + 55, cy + th - 28, 3);
+        }
+      }
+    }
+  }
+
+  // Atmosphere per clock hour: warm dawn, clear day, ember dusk, blue night,
+  // plus a gray-blue wash while a bagyo pours. Key changes only.
+  private updateLighting(): void {
+    const state = useGameStore.getState();
+    const now = state.clock.now();
+    const h = now.minutes / 60;
+    let color = 0xffffff;
+    let alpha = 0;
+    if (h >= 19 || h < 5) { color = 0x1f2f6e; alpha = 0.34; }
+    else if (h < 6.5) { color = 0xffb36b; alpha = 0.20; }
+    else if (h >= 17) { color = 0xff9c5b; alpha = 0.24; }
+    const raining = state.sim.isRaining();
+    if (raining) { color = 0x5d7fa8; alpha = Math.max(alpha, 0.30); }
+    const key = `${color}:${Math.round(alpha * 100)}`;
+    if (key === this.lastLightKey) return;
+    this.lastLightKey = key;
+    this.lightRect.setFillStyle(color, alpha);
+  }
+
   private drawWorld(): void {
     const g = this.add.graphics();
 
@@ -1004,6 +1086,14 @@ export class BarangayScene extends Phaser.Scene {
       const x = (i * 443 + 60) % WORLD_WIDTH;
       const y = ((i * 257) % 1540) + 10;
       g.fillStyle(FLOWERS[i % FLOWERS.length]!, 0.9).fillCircle(x, y, 3);
+    }
+    // Grass tufts everywhere (incl. the south fields) — three little blades.
+    for (let i = 0; i < 260; i++) {
+      const x = (i * 613 + 29) % WORLD_WIDTH;
+      const y = ((i * 877) % 2100) + 24;
+      g.fillStyle(0x7fb35f, 0.85).fillRect(x, y, 2, 6);
+      g.fillStyle(0x9ccf77, 0.85).fillRect(x + 3, y + 1, 2, 5);
+      g.fillStyle(0x6fa44f, 0.85).fillRect(x + 6, y, 2, 6);
     }
 
     // Countryside between the two barangays: rice paddies, river, bridge.

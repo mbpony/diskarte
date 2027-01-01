@@ -37,7 +37,7 @@ export const brgySchema = z.enum(['san_isidro', 'bagong_silang', 'sta_elena', 'm
 export const poiSchema = z.object({
   id: z.string(), name: z.string(),
   x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int(),
-  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park', 'civic', 'school', 'mall', 'recreation']),
+  kind: z.enum(['home', 'shop', 'documents', 'job_board', 'travel', 'market', 'convenience', 'services', 'rentals', 'park', 'civic', 'school', 'mall', 'recreation', 'farm']),
   brgy: brgySchema,
   vendorIds: z.array(z.string()),
   description: z.string(),

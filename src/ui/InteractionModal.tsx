@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { actions, useGameStore } from '../state/store';
+import { CROPS, cropById, isGrown, type FarmPlot } from '../game/farming';
 import { MarketIntel } from './MarketIntel';
 import { BankSection } from './BankSection';
 import { MallSection } from './MallSection';
@@ -8,7 +10,7 @@ import { ChapelSection } from './ChapelSection';
 import { RecreationSection } from './RecreationSection';
 import { catalogForPoi } from '../core/economy/shop';
 import { EDUCATION_LABELS, EDUCATION_SESSIONS_NEEDED } from '../core/career/career';
-import { formatPesoShort, toCentavos } from '../types/money';
+import { formatPeso, formatPesoShort, toCentavos } from '../types/money';
 import type { FavorData } from '../data/types';
 
 const KIND_CHIP: Record<string, string> = {
@@ -301,6 +303,8 @@ export function InteractionModal(): JSX.Element | null {
             </div>
           </section>
         )}
+        {poi.id === 'poi_bukid' && <FarmSection />}
+        {poi.id === 'poi_public_market' && <ProduceMarketSection />}
         {['poi_commuter_san_isidro', 'poi_commuter_sta_elena'].includes(poi.id) && (
           <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
             <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#2f7d46]">Bituin Commuter — matinik na riles sa tabi ng bukid</h3>
@@ -605,5 +609,107 @@ function JobBoard(): JSX.Element {
         })}
       </ul>
     </Section>
+  );
+}
+
+// 🌾 Bukid: the Stardew loop — plow, plant, water, harvest. Weather-aware:
+// shows tomorrow's forecast so bagyo nights (free watering!) feel earned.
+function FarmSection(): JSX.Element {
+  useGameStore((s) => s.frame);
+  const { sim } = useGameStore.getState();
+  const [seedCrop, setSeedCrop] = useState<string>('kangkong');
+  const plots = sim.farmPlots();
+  const forecast = sim.forecastTomorrow();
+  const seedCount = (cropId: string): number => {
+    const c = cropById(cropId);
+    return c ? sim.seedCount(cropId) : 0;
+  };
+  const plotLine = (p: FarmPlot, i: number): JSX.Element => {
+    const crop = p.cropId ? cropById(p.cropId) : null;
+    const state = (() => {
+      if (p.t === 'grass') return { chip: '🟩 damo', tone: 'bg-white/5' };
+      if (p.t === 'tilled') return { chip: '🟫 lupa', tone: 'bg-amber-900/30' };
+      if (isGrown(p)) return { chip: `🌾 ${crop?.name ?? ''} — handa!`, tone: 'bg-emerald-600/30' };
+      return {
+        chip: p.watered
+          ? `🌱 ${crop?.name ?? ''} ✓ nadilig · ${p.growth}/${crop?.growDays ?? '?'} araw`
+          : `🌱 ${crop?.name ?? ''} · ${p.growth}/${crop?.growDays ?? '?'} araw — uhaw`,
+        tone: p.watered ? 'bg-sky-600/20' : 'bg-amber-800/30',
+      };
+    })();
+    return (
+      <div key={i} className={`rounded-lg p-2 ${state.tone}`}>
+        <p className="text-[11px] font-semibold text-white/85">Lote {i + 1} · {state.chip}</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {p.t === 'grass' && (
+            <button className="rounded bg-amber-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-amber-600" onClick={() => actions.run((s) => s.tillPlot(i))}>🪓 Araro</button>
+          )}
+          {p.t === 'tilled' && (
+            <button
+              className="rounded bg-green-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-green-600 disabled:opacity-40"
+              disabled={seedCount(seedCrop) === 0}
+              onClick={() => actions.run((s) => s.plantPlot(i, seedCrop))}
+            >
+              🌱 Tanim: {cropById(seedCrop)?.name} ({seedCount(seedCrop)} binhi)
+            </button>
+          )}
+          {p.t === 'planted' && !isGrown(p) && !p.watered && (
+            <button className="rounded bg-sky-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-sky-600" onClick={() => actions.run((s) => s.waterPlot(i))}>💧 Dilig</button>
+          )}
+          {p.t === 'planted' && isGrown(p) && (
+            <button className="rounded bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-emerald-500" onClick={() => actions.run((s) => s.harvestPlot(i))}>🌾 Anihin</button>
+          )}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <section className="mt-3 rounded-lg bg-emerald-500/10 p-3 ring-1 ring-emerald-400/30">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-emerald-200">Bukid ng Pamilya — tanim, diligan, anihin</h3>
+      <p className="mb-1.5 text-[11px] text-white/60">
+        Bukas: {forecast.raining ? '🌧️ bagyo — libreng dilig sa lahat ng lote!' : '☀️ maaraw — diligin mo ang mga lote.'}
+        {' '}Binhi mabili sa sari-sari store 🏪
+      </p>
+      <div className="mb-2 flex flex-wrap gap-1.5">
+        {CROPS.map((c) => (
+          <button
+            key={c.id}
+            className={`rounded px-2 py-1 text-[11px] font-bold ${seedCrop === c.id ? 'bg-amber-400 text-black' : 'bg-black/30 text-white/80 hover:bg-black/20'}`}
+            onClick={() => setSeedCrop(c.id)}
+          >
+            {c.name} · ₱{(c.seedCostCentavos / 100).toFixed(0)} → ₱{(c.sellCentavos / 100).toFixed(0)} · {c.growDays}d ({seedCount(c.id)})
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">{plots.map(plotLine)}</div>
+    </section>
+  );
+}
+
+// 💰 Palengke: sell everything the farm grew in one tap.
+function ProduceMarketSection(): JSX.Element {
+  useGameStore((s) => s.frame);
+  const { sim } = useGameStore.getState();
+  const rows = sim.produceCounts();
+  const total = rows.reduce((s, r) => s + r.valueCentavos, 0);
+  return (
+    <section className="mt-3 rounded-lg bg-amber-500/10 p-3 ring-1 ring-amber-400/30">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-200">Talipapa — benta ng ani</h3>
+      {rows.length === 0 ? (
+        <p className="text-[11px] text-white/60">Wala pang ani sa backpack. Sa bukid ka muna magtanim 🌾</p>
+      ) : (
+        <>
+          <p className="text-[11px] text-white/70">
+            {rows.map((r) => `${r.qty}× ${r.name}`).join(', ')} — kabuuan ≈ {formatPeso(toCentavos(total))}
+          </p>
+          <button
+            className="mt-1.5 rounded bg-amber-500 px-3 py-1.5 text-xs font-bold text-black hover:bg-amber-400"
+            onClick={() => actions.run((s) => s.sellProduce())}
+          >
+            💰 Benta lahat
+          </button>
+        </>
+      )}
+    </section>
   );
 }

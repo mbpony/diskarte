@@ -7,6 +7,11 @@ import type { TransactionService } from './finance/transaction';
 import type { Needs } from './needs/needs';
 import type { Inventory } from './inventory/inventory';
 import { WEARABLES, type WearSlot } from './wardrobe';
+import {
+  advanceFarmDay, harvestPlot, newFarm, plantPlot, tillPlot, waterPlot,
+  cropById, CROPS, PLOT_COUNT,
+  type FarmState,
+} from '../game/farming';
 import { SKILL_LABELS } from './career/career';
 import { gossipLine } from './social/gossip';
 import type { TextMessage } from './social/texts';
@@ -93,6 +98,7 @@ export class Simulation {
   private poachRng = new Rng(90210);
   private relocatedRent: number | null = null;
   private pendingPoach: { jobId: string; multiplierBps: number; offeredDay: number; expiresDay: number } | null = null;
+  private farm: FarmState = newFarm();
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
@@ -185,6 +191,9 @@ export class Simulation {
   private endOfDay(completedDay: number): void {
     // Payroll clears worked days as it pays, so capture "did they work?" first.
     const workedToday = this.deps.career.hasWorked(completedDay);
+    // Bukid: the night passes on the farm. Bagyo = free watering for everything.
+    const raining = this.activeEvents().some((e) => e.id === 'evt_bagyo');
+    for (const n of advanceFarmDay(this.farm, raining)) this.pushNotice(n);
     // payroll (uses the promoted job data when a promotion is active)
     const job = this.currentJobData();
     if (job) {
@@ -977,6 +986,74 @@ export class Simulation {
   }
 
   // Minigame side bets & bonuses — every peso still hits the ledger (§9.8).
+  // --- bukid: the Stardew loop, wired to weather + wallet ----------------------
+
+  isRaining(): boolean {
+    return this.activeEvents().some((e) => e.id === 'evt_bagyo');
+  }
+
+  farmPlots(): FarmState {
+    return this.farm;
+  }
+
+  seedCount(cropId: string): number {
+    const c = cropById(cropId);
+    return c ? this.deps.inventory.count(c.seedItemId) : 0;
+  }
+
+  produceCounts(): { itemId: string; name: string; qty: number; valueCentavos: number }[] {
+    const snap = new Map(this.deps.inventory.snapshot());
+    return CROPS.map((c) => ({
+      itemId: c.produceItemId,
+      name: c.name,
+      qty: snap.get(c.produceItemId) ?? 0,
+      valueCentavos: c.sellCentavos * (snap.get(c.produceItemId) ?? 0),
+    })).filter((r) => r.qty > 0);
+  }
+
+  tillPlot(i: number): Result<string> {
+    if (i < 0 || i >= PLOT_COUNT) return err('Walang ganyang lote.');
+    if (!tillPlot(this.farm, i)) return err('Ang lote ay hindi pa maaaring araruhin.');
+    return ok('Nakararo na ang lote — handa nang tamnan.');
+  }
+
+  plantPlot(i: number, cropId: string): Result<string> {
+    const c = cropById(cropId);
+    if (!c) return err('Di-kilalang pananim.');
+    if (i < 0 || i >= PLOT_COUNT) return err('Walang ganyang lote.');
+    const removed = this.deps.inventory.remove(c.seedItemId, 1);
+    if (!removed.ok) return err(`Kailangan mo ng ${c.name} seed — bili sa sari-sari store.`);
+    if (!plantPlot(this.farm, i, cropId)) {
+      this.deps.inventory.add(c.seedItemId, 1); // refund on invalid plot
+      return err('Ang lote ay dapat araro muna bago magtanim.');
+    }
+    return ok(`Naitanim ang ${c.name} — diligan araw-araw (o umulan na lang!).`);
+  }
+
+  waterPlot(i: number): Result<string> {
+    if (i < 0 || i >= PLOT_COUNT) return err('Walang ganyang lote.');
+    if (!waterPlot(this.farm, i)) return err('Dilig na dyan / walang itinanim.');
+    return ok(' Nadilig — dadami kapag gabi na.');
+  }
+
+  harvestPlot(i: number): Result<string> {
+    if (i < 0 || i >= PLOT_COUNT) return err('Walang ganyang lote.');
+    const cropId = harvestPlot(this.farm, i);
+    if (!cropId) return err('Hindi pa handa ang ani dito.');
+    const c = cropById(cropId)!;
+    this.deps.inventory.add(c.produceItemId, 1);
+    return ok(`Ani: 1 ${c.name}! Kainin o ipagbenta sa palengke.`);
+  }
+
+  sellProduce(): Result<string> {
+    const rows = this.produceCounts();
+    if (rows.length === 0) return err('Walang ani sa backpack na maibebenta.');
+    const total = rows.reduce((s, r) => s + r.valueCentavos, 0);
+    const lines = rows.map((r) => `${r.qty}× ${r.name}`);
+    for (const r of rows) this.deps.inventory.remove(r.itemId, r.qty);
+    return this.sellCatch(total, `Benta sa palengke: ${lines.join(', ')}`);
+  }
+
   sellCatch(amountCentavos: number, reason: string): Result<string> {
     const c = toCentavos(amountCentavos);
     this.deps.wallet.credit(c, 'cash');
@@ -1132,6 +1209,7 @@ export class Simulation {
       ...(d.priceEngine.changesSnapshot().length > 0 ? { priceChanges: d.priceEngine.changesSnapshot() } : {}),
       ...(this.pendingPoach ? { poachOffer: this.pendingPoach } : {}),
       events: d.events.snapshot(),
+      farm: this.farm.map((p) => ({ t: p.t, cropId: p.cropId, growth: p.growth, watered: p.watered })),
       favors: d.favors.snapshot(),
       goal: d.goals.snapshot(),
       onboarding: d.onboarding.snapshot(),
@@ -1176,6 +1254,10 @@ export class Simulation {
     });
     this.lastSummary = save.lastDaySummary ?? null;
     this.hobbies = new Map(Object.entries(save.hobbies ?? {}));
+    // Bukid: restore plot states; fall back to fresh grass on old saves.
+    this.farm = save.farm
+      ? Array.from({ length: PLOT_COUNT }, (_, i) => save.farm![i] ?? { t: 'grass', cropId: null, growth: 0, watered: false })
+      : newFarm();
     // Wardrobe: only trust equipped items that are known wearables and still owned.
     this.equipped = new Map();
     if (save.equipped) {

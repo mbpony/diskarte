@@ -55,6 +55,13 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
    banner and star-rated trophies persisted in the save (pure scoring engine
    in src/game/challenges.ts). Still open: per-task micro-challenges (quota
    shifts, rush orders) as a later garnish.
+7. **Stardew/Harvest-Moon direction** — **CORE SHIPPED (round 42, Bukid):**
+   farming loop (plow/plant/water/harvest), weather interconnect (bagyo =
+   free watering), farm-to-palengke economy, day/night + rain atmosphere,
+   live plot rendering. Still open in this direction: crop seasons, farm
+   animals (manok/baboy), NPC gifting with produce, karinderya order board
+   (buy local harvests), and spreading establishments across MORE barangay
+   maps connected by the road pass (user ask: no one-strip clustering).
 
 ## Constraints that carry forward
 - All vehicles: driver + passengers visible, reasonable motion (no sliding).

@@ -889,5 +889,17 @@
     "vendorIds": [],
     "description": "Jeepney terminal ng Bagong Silang — sakay papuntang San Isidro at Sta. Elena.",
     "brgy": "bagong_silang"
+  },
+  {
+    "id": "poi_bukid",
+    "name": "Bukid ng Pamilya (Family Farm)",
+    "x": 4300,
+    "y": 1880,
+    "w": 380,
+    "h": 190,
+    "kind": "farm",
+    "brgy": "sta_elena",
+    "vendorIds": [],
+    "description": "Plow, plant, water, harvest. Dito nagsisimula ang tunay na diskarte sa lupa."
   }
 ]

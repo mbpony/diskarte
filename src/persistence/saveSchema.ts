@@ -144,6 +144,16 @@ export const saveDataSchema = z.object({
       ),
     })
     .optional(),
+  farm: z
+    .array(
+      z.object({
+        t: z.enum(['grass', 'tilled', 'planted']),
+        cropId: z.string().nullable(),
+        growth: z.number().int().nonnegative(),
+        watered: z.boolean(),
+      }),
+    )
+    .optional(),
   challenge: z
     .object({
       id: z.string(),

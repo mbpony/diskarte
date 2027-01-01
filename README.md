@@ -118,7 +118,9 @@ plus the social and survival texture that makes it a life rather than a spreadsh
   arrivals, a beach guide job and halo-halo at the canteen. And **Hamon
   mode**: six scenario runs with deadlines and star-rated trophies —
   survive on ₱300, speedrun a Vocational diploma, land the corporate job,
-  chase ₱30,000 before the month ends. The rest of the metropolis/bangka/
+  chase ₱30,000 before the month ends. Now with a **Stardew-style farm**:
+  plow, plant, water and harvest Filipino staples at the Bukid — bagyo
+  nights water your crops for free. The rest of the metropolis/bangka/
   eroplano vision lives in docs/ROADMAP.md.
 - **Building interiors (§17.2):** chapels and the Rec Hall are real instances —
   press Pumasok at the door to swap into a zoomed top-down room (pews, flickering
