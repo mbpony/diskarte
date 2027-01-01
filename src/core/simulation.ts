@@ -1,3 +1,6 @@
+import {
+  pasalubongSenders, sukiCount, sukiDiscountBps,
+} from '../game/suki';
 import { ok, err, type Result } from '../types/result';
 import { toCentavos, formatPeso, type Centavos } from '../types/money';
 import type { Clock, ClockState } from './time/clock';
@@ -212,6 +215,18 @@ export class Simulation {
     const bako = advanceBakuranDay(this.bakuran);
     if (bako.eggs > 0) this.deps.inventory.add('item_itlog', bako.eggs);
     for (const n of bako.notices) this.pushNotice(n);
+    // Kaibigan: close friends drop off feeds overnight (feeds → bakuran loop).
+    const senders = pasalubongSenders(
+      this.friendships,
+      completedDay + 1,
+      this.deps.npcs.map((n) => n.id),
+    );
+    if (senders.length > 0) {
+      this.deps.inventory.add('item_feeds', senders.length);
+      const names = senders.map((id) => this.deps.npcs.find((n) => n.id === id)?.name ?? 'kaibigan');
+      this.pushNotice(`Pasalubong nina ${names.join(' at ')}: ${senders.length}× feeds para sa bakuran.`);
+      this.deps.needs.apply({ mood: 1 });
+    }
     // payroll (uses the promoted job data when a promotion is active)
     const job = this.currentJobData();
     if (job) {
@@ -305,6 +320,22 @@ export class Simulation {
     };
   }
 
+  // Suki: 10% off at any shop where a close friend works.
+  private sukiBps(poiId: string): number {
+    return sukiDiscountBps(
+      this.friendships,
+      this.deps.npcs.filter((n) => n.poiId === poiId).map((n) => n.id),
+    );
+  }
+
+  friendSummary(): { totalPoints: number; suki: number } {
+    const ids = this.deps.npcs.map((n) => n.id);
+    return {
+      totalPoints: ids.reduce((a, id) => a + (this.friendships[id]?.points ?? 0), 0),
+      suki: sukiCount(this.friendships, ids),
+    };
+  }
+
   // --- shopping -------------------------------------------------------------
 
   buyItem(itemId: string, poiId: string): Result<string> {
@@ -322,12 +353,13 @@ export class Simulation {
         return err(`The market vendors have packed up — ${poi.name} trades mornings only, back before ${MARKET_CLOSE_HOUR}:00.`);
       }
     }
-    const price: Centavos = this.priceOf(itemId);
+    const bps = this.sukiBps(poiId);
+    const price: Centavos = Math.round((this.priceOf(itemId) as number) * (10000 - bps) / 10000) as Centavos;
     const paid = this.deps.tx.purchase(price, `Bought ${item.name}`);
     if (!paid.ok) return paid;
     this.deps.inventory.add(itemId, 1);
     this.advanceMinutes(item.durationMinutes);
-    return ok(`Bought ${item.name} for ${Math.round(price / 100)} pesos.`);
+    return ok(`Bought ${item.name} for ${Math.round(price / 100)} pesos.${bps ? ' (suki −10%)' : ''}`);
   }
 
   // §10.1: "cheaper in bulk" — one transaction, one ledger row, discounted total.
@@ -346,14 +378,16 @@ export class Simulation {
       return err(`The market vendors have packed up — ${poi.name} trades mornings only, back before ${MARKET_CLOSE_HOUR}:00.`);
     }
     const unit = this.priceOf(itemId);
-    const total = bulkTotal(unit, qty);
-    if (total === null) return err(`Bulk price needs at least ${BULK_MIN_QTY}.`);
+    const rawTotal = bulkTotal(unit, qty);
+    if (rawTotal === null) return err(`Bulk price needs at least ${BULK_MIN_QTY}.`);
+    const bps = this.sukiBps(poiId);
+    const total: Centavos = Math.round((rawTotal as number) * (10000 - bps) / 10000) as Centavos;
     const paid = this.deps.tx.purchase(total, `Bought ${item.name} ×${qty}`);
     if (!paid.ok) return paid;
     this.deps.inventory.add(itemId, qty);
     this.advanceMinutes(item.durationMinutes * qty);
     const perUnit = Math.round(total / qty / 100);
-    return ok(`Bought ${item.name} ×${qty} for ${Math.round(total / 100)} pesos (≈${perUnit}/pc, bulk discount).`);
+    return ok(`Bought ${item.name} ×${qty} for ${Math.round(total / 100)} pesos (≈${perUnit}/pc, bulk discount${bps ? ' + suki −10%' : ''}).`);
   }
 
   consumeItem(itemId: string): Result<string> {

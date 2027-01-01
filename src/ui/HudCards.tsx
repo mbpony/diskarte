@@ -36,6 +36,7 @@ export function HudCards(): JSX.Element {
   const events = sim.activeEvents();
   const n = needs.get();
   const food = 100 - n.hunger; // hunger high = Food bar low
+  const friends = sim.friendSummary();
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-1.5 sm:p-2">
@@ -51,6 +52,11 @@ export function HudCards(): JSX.Element {
           <Bar label="Energy" value={n.energy} color="#3f7fbf" />
           <Bar label="Mood" value={n.mood} color="#3f9d55" />
         </div>
+        {friends.totalPoints > 0 && (
+          <p className="mt-1 text-[11px] font-semibold text-[#8a4a58]" title="Kaibigan ng Barangay — friendship points at suki discounts">
+            💛 {friends.totalPoints} kaibigan · {friends.suki} suki (−10%)
+          </p>
+        )}
         {(overdue > 0 || events.length > 0) && (
           <div className="mt-1.5 flex flex-wrap gap-1">
             {overdue > 0 && (

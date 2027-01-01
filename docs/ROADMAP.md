@@ -55,20 +55,17 @@ Vision notes from the designer (round 23+), to be delivered **unti-unti** (step 
    banner and star-rated trophies persisted in the save (pure scoring engine
    in src/game/challenges.ts). Still open: per-task micro-challenges (quota
    shifts, rush orders) as a later garnish.
-7. **Stardew/Harvest-Moon direction** — **CORE + BAKURAN SHIPPED (rounds
-   42–43, Bukid + manok/baboy + Luto ng Araw):** farming loop, weather
-   interconnect (bagyo = free watering), farm-to-palengke economy,
-   karinderya order board (+50% premium), day/night + rain atmosphere,
-   bakuran (manok/baboy), and **NPC friendship gifting (round 44)** —
-   loved-produce gifts, tiers with cash regalos, small talk feeds the
-   meter. Still open: crop seasons, friendship-gated recipes/prices,
-   and more barangay maps.
-   farming loop (plow/plant/water/harvest), weather interconnect (bagyo =
-   free watering), farm-to-palengke economy, day/night + rain atmosphere,
-   live plot rendering. Still open in this direction: crop seasons, farm
-   animals (manok/baboy), NPC gifting with produce, karinderya order board
-   (buy local harvests), and spreading establishments across MORE barangay
-   maps connected by the road pass (user ask: no one-strip clustering).
+7. **Stardew/Harvest-Moon direction** — **SHIPPED (rounds 42–44):** Bukid
+   farming loop (plow/plant/water/harvest, 5 crops), bagyo = free watering
+   (weather interconnect), day/night + rain atmosphere, farm-to-palengke
+   economy, bakuran (manok/baboy) with feeds from harvests, Luto ng Araw
+   karinderya order board (+50% premium), NPC friendship/gifting (loved
+   produce, tiers with cash regalos, small talk feeds the meter), **suki
+   −10% discounts + pasalubong feeds (round 44b)** — every system feeds
+   another. Three spread-out barangays on one world map (user ask: no
+   one-strip clustering). Still open: crop seasons (planting windows),
+   cooking recipes (ani → lutong bahay), farm upgrades, more barangay
+   maps connected by the road pass, and online multiplayer (see §5).
 
 ## Constraints that carry forward
 - All vehicles: driver + passengers visible, reasonable motion (no sliding).

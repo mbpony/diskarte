@@ -5,6 +5,16 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Suki at Pasalubong (friendship → economy interconnects):** reaching
+  60 friendship points with a neighbor makes you a **suki** at their
+  workplace — a real −10% discount on both single and bulk purchases
+  (cash deltas, labeled in the receipt and shown in the Kaibigan card).
+  Close friends also send **pasalubong feeds overnight** (one pack each,
+  every 4 days, deterministic) that go straight to the bakuran: ani →
+  regalo → suki/pasalubong → bakuran → itlog/baboy → palengke. The HUD
+  now shows total friendship points + suki count. Pure engine:
+  src/game/suki.ts, derived from the existing friendships save (no new
+  save field, legacy saves unaffected).
 - **Kaibigan — NPC friendship + gifting (Stardew social layer):** every
   one of the 9 NPCs now has a friendship meter (0–100). Gift items from
   your backpack — each NPC loves particular harvest produce (💛 +8),

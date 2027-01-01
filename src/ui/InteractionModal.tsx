@@ -4,6 +4,7 @@ import { CROPS, cropById, isGrown, type FarmPlot } from '../game/farming';
 import { BABOY_READY_DAYS, BABOY_SELL_PRICE, MANOK_CAP, MANOK_PRICE, BABOY_CAP, BABOY_PRICE, type BakuranState } from '../game/bakuran';
 import type { OrderBoard } from '../game/orders';
 import { LOVED, FRIENDSHIP_MAX, TIERS } from '../game/friends';
+import { SUKI_POINTS } from '../game/suki';
 import { MarketIntel } from './MarketIntel';
 import { BankSection } from './BankSection';
 import { MallSection } from './MallSection';
@@ -824,6 +825,11 @@ function GiftSection({ npcId, poiId }: { npcId: string; poiId: string }): JSX.El
         {f.points}/{FRIENDSHIP_MAX} puntos
         {nextTier ? ` · ${nextTier.min - f.points} pa para sa “${nextTier.name}” (may regalo!)` : ' · pinakamataas na!'}
         {f.giftedToday ? ' · nabigyan na ngayong araw ✓' : ''}
+      </p>
+      <p className="mb-2 text-[10px] font-semibold text-[#8a4a58]">
+        {f.points >= SUKI_POINTS
+          ? '✨ Suki ka na — −10% sa bilihin dito, at may pasalubong na feeds paminsan-minsan!'
+          : `✨ ${SUKI_POINTS - f.points} puntos pa para maging suki (−10% sa tindahan)`}
       </p>
       {!f.giftedToday && giftable.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
