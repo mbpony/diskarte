@@ -176,6 +176,16 @@ export const saveDataSchema = z.object({
       ),
     })
     .optional(),
+  friendships: z
+    .record(
+      z.string(),
+      z.object({
+        points: z.number().int().min(0).max(100),
+        giftedDay: z.number().int().nonnegative(),
+        rewarded: z.number().int().nonnegative(),
+      }),
+    )
+    .optional(),
   challenge: z
     .object({
       id: z.string(),

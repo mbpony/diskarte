@@ -19,6 +19,10 @@ import {
   type BakuranState,
 } from '../game/bakuran';
 import { boardForDay, type OrderBoard } from '../game/orders';
+import {
+  applyGift, applySmallTalk, newFriendship, PRODUCE_IDS, tierFor,
+  type FriendshipMap,
+} from '../game/friends';
 import { SKILL_LABELS } from './career/career';
 import { gossipLine } from './social/gossip';
 import type { TextMessage } from './social/texts';
@@ -108,6 +112,7 @@ export class Simulation {
   private farm: FarmState = newFarm();
   private bakuran: BakuranState = newBakuran();
   private orderBoard: OrderBoard = { day: 0, rows: [] };
+  private friendships: FriendshipMap = {};
 
   constructor(private deps: SimulationDeps) {
     for (const item of deps.items) deps.priceEngine.setBase(item.id, toCentavos(item.basePriceCentavos));
@@ -931,6 +936,7 @@ export class Simulation {
     }
     this.talkedToday.set(npcId, day);
     this.deps.needs.apply({ mood: 1 });
+    applySmallTalk(this.friendRec(npcId)); // kamustahan builds friendship too
     this.advanceMinutes(5);
     return ok(this.npcLine(npcId));
   }
@@ -1167,6 +1173,68 @@ export class Simulation {
     return ok(`Natupad ang order — ${formatPeso(total as Centavos)} + tip ng masayang lasa (mood +6).`);
   }
 
+  // --- kaibigan: friendship + gifting (Stardew social layer) -------------------
+
+  private friendRec(npcId: string): FriendshipMap[string] {
+    if (!this.friendships[npcId]) this.friendships[npcId] = newFriendship();
+    return this.friendships[npcId]!;
+  }
+
+  friendshipFor(npcId: string): { points: number; tierName: string; giftedToday: boolean } {
+    const rec = this.friendRec(npcId);
+    return {
+      points: rec.points,
+      tierName: tierFor(rec.points).tier.name,
+      giftedToday: rec.giftedDay === this.deps.clock.now().day,
+    };
+  }
+
+  /** Giftable backpack items with flags the UI uses for sorting/highlighting. */
+  giftableItems(): { itemId: string; name: string; qty: number; produce: boolean; food: boolean }[] {
+    const snap = this.deps.inventory.snapshot();
+    const rows: { itemId: string; name: string; qty: number; produce: boolean; food: boolean }[] = [];
+    for (const [id, qty] of snap) {
+      if (qty <= 0) continue;
+      const item = this.deps.items.find((i) => i.id === id);
+      if (!item) continue;
+      rows.push({
+        itemId: id, name: item.name, qty,
+        produce: PRODUCE_IDS.includes(id),
+        food: item.category === 'food',
+      });
+    }
+    return rows;
+  }
+
+  giveGift(npcId: string, itemId: string, atPoiId: string): Result<string> {
+    const npc = this.deps.npcs.find((n) => n.id === npcId);
+    if (!npc) return err(`Unknown NPC: ${npcId}`);
+    const hour = Math.floor((this.deps.clock.now().minutes % 1440) / 60);
+    if (this.deps.scheduler.whereIs(npcId, hour) !== atPoiId) {
+      return err(`Wala si ${npc.name} dito ngayon — balik ka sa oras ng duty niya.`);
+    }
+    const day = this.deps.clock.now().day;
+    const rec = this.friendRec(npcId);
+    if (rec.giftedDay === day) return err(`Nabigyan mo na si ${npc.name} ngayong araw — isang regalo lang kada araw.`);
+    const item = this.deps.items.find((i) => i.id === itemId);
+    if (!item) return err(`Unknown item: ${itemId}`);
+    if (this.deps.inventory.count(itemId) < 1) return err(`Wala ka nang ${item.name} sa backpack.`);
+    const removed = this.deps.inventory.remove(itemId, 1);
+    if (!removed.ok) return removed;
+    const outcome = applyGift(rec, npcId, item, day);
+    this.deps.needs.apply({ mood: 2 });
+    let message = `🎁 ${item.name} → ${npc.name}: “${outcome.reaction}” (+${outcome.pts} friendship, mood +2)`;
+    for (const tier of outcome.newTiers) {
+      const paid = this.sellCatch(tier.rewardCentavos, `Regalo ni ${npc.name} — ${tier.name} na kayo!`);
+      if (paid.ok) {
+        this.deps.needs.apply({ mood: tier.rewardMood });
+        message += ` 💛 ${tier.name} kayo ni ${npc.name}! Regalo: ${formatPeso(tier.rewardCentavos as Centavos)}.`;
+      }
+    }
+    this.advanceMinutes(5);
+    return ok(message);
+  }
+
   sellCatch(amountCentavos: number, reason: string): Result<string> {
     const c = toCentavos(amountCentavos);
     this.deps.wallet.credit(c, 'cash');
@@ -1329,6 +1397,9 @@ export class Simulation {
         baboy: this.bakuran.baboy.map((b) => ({ weight: b.weight, fedToday: b.fedToday })),
       },
       orders: { day: this.orderBoard.day, rows: this.orderBoard.rows.map((r) => ({ ...r })) },
+      friendships: Object.fromEntries(
+        Object.entries(this.friendships).map(([k, v]) => [k, { points: v.points, giftedDay: v.giftedDay, rewarded: v.rewarded }]),
+      ),
       favors: d.favors.snapshot(),
       goal: d.goals.snapshot(),
       onboarding: d.onboarding.snapshot(),
@@ -1387,6 +1458,10 @@ export class Simulation {
     this.orderBoard = save.orders && save.orders.day > 0
       ? { day: save.orders.day, rows: save.orders.rows.map((r) => ({ ...r })) }
       : { day: 0, rows: [] };
+    this.friendships = {};
+    for (const [npcId, rec] of Object.entries(save.friendships ?? {})) {
+      this.friendships[npcId] = { points: rec.points, giftedDay: rec.giftedDay, rewarded: rec.rewarded };
+    }
     // Wardrobe: only trust equipped items that are known wearables and still owned.
     this.equipped = new Map();
     if (save.equipped) {

@@ -5,6 +5,17 @@ All notable changes to **DISKARTE** are documented here.
 ## Unreleased
 
 ### Added
+- **Kaibigan — NPC friendship + gifting (Stardew social layer):** every
+  one of the 9 NPCs now has a friendship meter (0–100). Gift items from
+  your backpack — each NPC loves particular harvest produce (💛 +8),
+  other ani +5, food +3, anything else +1; one gift per NPC per day.
+  Kamustahan (small talk) feeds the same meter (+1). Tiers: Kakilala →
+  Kaibigan (30) → Malapit na Kaibigan (60) → Ka-pamilya (100), and each
+  new tier pays a one-time regalo back (₱100/₱250/₱500 + mood) — the
+  barangay takes care of its own. Parchment-styled gift picker under
+  the NPC's dialogue with loved-item highlighting, progress bar and
+  next-tier countdown. Friendships persist in the save. Pure engine:
+  src/game/friends.ts.
 - **Bakuran (backyard animals):** manok (up to 4, ₱80) lay eggs daily when
   fed; baboy (up to 2, ₱350) grow for six fed days and are then sent to
   the bilihan for ₱550. Feeding prefers commercial feeds (₱15, sari-sari

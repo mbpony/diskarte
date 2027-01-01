@@ -3,6 +3,7 @@ import { actions, useGameStore } from '../state/store';
 import { CROPS, cropById, isGrown, type FarmPlot } from '../game/farming';
 import { BABOY_READY_DAYS, BABOY_SELL_PRICE, MANOK_CAP, MANOK_PRICE, BABOY_CAP, BABOY_PRICE, type BakuranState } from '../game/bakuran';
 import type { OrderBoard } from '../game/orders';
+import { LOVED, FRIENDSHIP_MAX, TIERS } from '../game/friends';
 import { MarketIntel } from './MarketIntel';
 import { BankSection } from './BankSection';
 import { MallSection } from './MallSection';
@@ -112,6 +113,8 @@ export function InteractionModal(): JSX.Element | null {
             </span>
           </blockquote>
         )}
+
+        {speaker && <GiftSection npcId={speaker.id} poiId={poi.id} />}
 
         {speaker && favorHere && <FavorCard favor={favorHere} poiId={poi.id} />}
 
@@ -791,6 +794,58 @@ function OrderBoardSection(): JSX.Element {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+// 💛 Kaibigan: friendship meter + gifting — regaluhan mo ng sariling ani ang NPC.
+function GiftSection({ npcId, poiId }: { npcId: string; poiId: string }): JSX.Element | null {
+  useGameStore((s) => s.frame);
+  const { sim } = useGameStore.getState();
+  const f = sim.friendshipFor(npcId);
+  const items = sim.giftableItems();
+  const lovedSet = new Set(LOVED[npcId] ?? []);
+  const rank = (i: { itemId: string; produce: boolean; food: boolean }): number =>
+    lovedSet.has(i.itemId) ? 0 : i.produce ? 1 : i.food ? 2 : 3;
+  const giftable = items.filter((i) => i.qty > 0).sort((a, b) => rank(a) - rank(b));
+  if (giftable.length === 0 && f.points === 0) return null; // nothing to give yet
+  const loved = LOVED[npcId] ?? [];
+  const nextTier = TIERS.find((t) => t.min > f.points);
+  return (
+    <section className="mb-3 rounded-lg border border-[#c9b287] bg-[#f3e7c9] p-3">
+      <h3 className="mb-1 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-[#4a2c14]">
+        <span>💛 Kaibigan</span>
+        <span className="normal-case text-[#8a6a45]">{f.tierName}</span>
+      </h3>
+      <div className="mb-1 h-2 overflow-hidden rounded-full bg-[#e0cfa4] ring-1 ring-[#c9b287]">
+        <div className="h-full bg-[#d99a3d]" style={{ width: `${(f.points / FRIENDSHIP_MAX) * 100}%` }} />
+      </div>
+      <p className="mb-2 text-[10px] text-[#8a6a45]">
+        {f.points}/{FRIENDSHIP_MAX} puntos
+        {nextTier ? ` · ${nextTier.min - f.points} pa para sa “${nextTier.name}” (may regalo!)` : ' · pinakamataas na!'}
+        {f.giftedToday ? ' · nabigyan na ngayong araw ✓' : ''}
+      </p>
+      {!f.giftedToday && giftable.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {giftable.map((i) => (
+            <button
+              key={i.itemId}
+              className={`rounded px-2 py-1 text-[11px] font-semibold ring-1 transition ${
+                loved.includes(i.itemId)
+                  ? 'bg-[#d99a3d] text-white ring-[#b57e2c] hover:bg-[#c98c33]'
+                  : 'bg-[#e6d2a6] text-[#4a2c14] ring-[#c9b287] hover:bg-[#dcc694]'
+              }`}
+              title={loved.includes(i.itemId) ? 'Paborito niya ito! (+8)' : 'Pwede nang regalo'}
+              onClick={() => actions.run((s) => s.giveGift(npcId, i.itemId, poiId))}
+            >
+              {loved.includes(i.itemId) ? '💛 ' : '🎁 '}{i.name} ×{i.qty}
+            </button>
+          ))}
+        </div>
+      )}
+      {f.giftedToday && (
+        <p className="text-[11px] italic text-[#8a6a45]">Balik bukas para sa susunod na regalo — o kamustahin mo muna.</p>
+      )}
     </section>
   );
 }
