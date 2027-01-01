@@ -2,7 +2,7 @@
 
 A single-player Filipino life & economic simulation set in a fictional, parallel-universe Philippines. You start with **₱5,000**, no family help, and one barangay to build a life in.
 
-> 🎮 **Play it:** free hosting via GitHub Pages — see [`docs/DEPLOY.md`](docs/DEPLOY.md) for the 5-minute setup (works great from a phone).
+> 🎮 **PLAY NOW: <https://mbpony.github.io/diskarte/>** — free hosting via GitHub Pages, works on desktop *and* mobile (touch controls included). Setup guide: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 > Start with what you have. Build what comes next.
 

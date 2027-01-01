@@ -1,5 +1,7 @@
 # Pag-host nang libre: GitHub Pages (5-minute setup)
 
+> ✅ **STATUS: LIVE na ang laro — <https://mbpony.github.io/diskarte/>** (Pages: Source = GitHub Actions, auto-deploy sa bawat push sa `main`). Ang gabay sa ibaba ay para sa reference/ulit.
+
 Handa na ang buong repo para sa hosting — walang kailangang baguhin sa code:
 
 - `vite.config.ts` → `base: './'` (relative assets, gumagana sa `/<repo>/` subpath)
